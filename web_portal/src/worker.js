@@ -191,17 +191,17 @@ async function ensureSeeded(env) {
         drought_measures,immediate_fodder_needed_mt,remarks,status,verified_by,verified_at,updated_at
       ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     `).bind(
-      crypto.randomUUID(), vid, period, ...s.slice(1, 33), s[33] ? now : null, now
+      crypto.randomUUID(), vid, period, ...s.slice(1, 34), s[33] ? now : null, now
     ).run();
   }
 
   await env.DB.prepare(
     'INSERT OR IGNORE INTO app_releases(version,build_number,download_url,release_notes,force_update,published_at) VALUES(?,?,?,?,0,?)'
   ).bind(
-    '1.1.0',
-    2,
-    `https://github.com/${env.GITHUB_REPO || 'fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management'}/releases/download/v1.1.0-pilot/SSS-RSK-FMIS-v1.1.0-pilot.apk`,
-    'SSS District Government UI redesign, WCAG 2.2 AA contrast polish, official logos, workflow steppers, and 48dp touch targets.',
+    '1.2.0',
+    3,
+    `https://github.com/${env.GITHUB_REPO || 'fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management'}/releases/download/v1.2.0-pilot/SSS-RSK-FMIS-v1.2.0-pilot.apk`,
+    'In-app auto-update check, shared Cloudflare D1 cloud sync, unified web portal link, and Google Sign-In option.',
     now
   ).run();
 }

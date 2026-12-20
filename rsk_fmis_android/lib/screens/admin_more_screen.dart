@@ -3,10 +3,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/app_state.dart';
 import '../data/csv_service.dart';
 import '../l10n/app_strings.dart';
+import '../services/update_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'user_admin_screen.dart';
@@ -94,6 +96,56 @@ class AdminMoreScreen extends StatelessWidget {
     if (saved != null) {
       await state.setSyncUrl(saved);
     }
+  }
+
+  Future<void> _syncCloud(BuildContext context) async {
+    final res = await state.syncWithCloud();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res.message)));
+    }
+  }
+
+  Future<void> _checkUpdates(BuildContext context) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Checking for updates...')),
+    );
+    final info = await state.checkForUpdates(silent: false);
+    if (!context.mounted) return;
+    if (info == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('You are on the latest version (v${state.appVersion}).')),
+      );
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: !info.forceUpdate,
+      builder: (ctx) => AlertDialog(
+        title: Text('Update available: v${info.version}'),
+        content: Text(
+          'Installed: v${state.appVersion}\nLatest: v${info.version}\n\n${info.releaseNotes}',
+        ),
+        actions: [
+          if (!info.forceUpdate)
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
+          ElevatedButton.icon(
+            onPressed: () async {
+              final uri = Uri.tryParse(info.downloadUrl);
+              if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
+              if (ctx.mounted && !info.forceUpdate) Navigator.pop(ctx);
+            },
+            icon: const Icon(Icons.system_update_rounded, size: 18),
+            label: const Text('Update now'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openWebPortal() async {
+    final base = state.syncUrl.isEmpty ? UpdateService.defaultServerUrl : state.syncUrl;
+    final uri = Uri.tryParse(base);
+    if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   void _showRules(BuildContext context) {
@@ -239,6 +291,47 @@ class AdminMoreScreen extends StatelessWidget {
                         title: Text(s.exportCsv, style: const TextStyle(fontWeight: FontWeight.w600)),
                         subtitle: const Text('49-column Excel-compatible report export'),
                         onTap: () => _exportCsv(context),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.sync_rounded, color: AppColors.teal),
+                        title: const Text('Sync with cloud database', style: TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text(
+                          state.syncing
+                              ? 'Syncing...'
+                              : (state.lastSyncTime != null
+                                  ? 'Last synced: ${state.lastSyncTime}'
+                                  : 'Push local reports & pull shared villages'),
+                        ),
+                        trailing: state.syncing
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.chevron_right_rounded),
+                        onTap: state.syncing ? null : () => _syncCloud(context),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.system_update_rounded, color: AppColors.orangeAction),
+                        title: const Text('Check for app updates', style: TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text(
+                          state.availableUpdate != null
+                              ? 'New version v${state.availableUpdate!.version} available'
+                              : 'Installed version: v${state.appVersion}',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => _checkUpdates(context),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.open_in_browser_rounded, color: AppColors.navy),
+                        title: const Text('Open web portal', style: TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text(
+                          state.syncUrl.isEmpty ? UpdateService.defaultServerUrl : state.syncUrl,
+                        ),
+                        onTap: _openWebPortal,
                       ),
                       const Divider(height: 1),
                       ListTile(

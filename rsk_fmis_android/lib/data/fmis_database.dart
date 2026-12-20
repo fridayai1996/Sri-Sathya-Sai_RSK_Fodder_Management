@@ -170,6 +170,50 @@ class FmisDatabase {
     return rows.isEmpty ? null : FmisUser.fromMap(rows.first);
   }
 
+  /// Inserts or refreshes a cloud-authenticated user (including Google Sign-In)
+  /// into local SQLite so the user continues working offline seamlessly.
+  Future<FmisUser> upsertCloudUser({
+    required String username,
+    required String displayName,
+    required UserRole role,
+    String mandal = '',
+    String rskCode = '',
+  }) async {
+    final d = await db;
+    final existing = await d.query(
+      'users',
+      where: 'username = ?',
+      whereArgs: [username],
+      limit: 1,
+    );
+    if (existing.isNotEmpty) {
+      await d.update(
+        'users',
+        {
+          'display_name': displayName,
+          'role': role.code,
+          'mandal': mandal,
+          'rsk_code': rskCode,
+          'active': 1,
+        },
+        where: 'id = ?',
+        whereArgs: [existing.first['id']],
+      );
+      return (await getUserById(existing.first['id'] as int))!;
+    }
+    final id = await d.insert('users', {
+      'username': username,
+      'display_name': displayName,
+      'password_hash': '',
+      'password_salt': '',
+      'role': role.code,
+      'mandal': mandal,
+      'rsk_code': rskCode,
+      'active': 1,
+    });
+    return (await getUserById(id))!;
+  }
+
   Future<List<FmisUser>> listUsers() async {
     final d = await db;
     final rows = await d.query('users', orderBy: 'role, username');

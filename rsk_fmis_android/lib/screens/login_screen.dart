@@ -341,6 +341,30 @@ class _LoginScreenState extends State<LoginScreen> {
                                         : const Icon(Icons.login_rounded, size: 19),
                                     label: Text(s.signIn),
                                   ),
+                                  const SizedBox(height: 10),
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size.fromHeight(48),
+                                      backgroundColor: Colors.white,
+                                      side: const BorderSide(color: AppColors.borderInput),
+                                    ),
+                                    onPressed: widget.state.loading
+                                        ? null
+                                        : () async {
+                                            setState(() => _error = null);
+                                            final errMsg =
+                                                await widget.state.loginWithGoogle();
+                                            if (errMsg != null && mounted) {
+                                              setState(() => _error = errMsg);
+                                            }
+                                          },
+                                    icon: const Icon(
+                                      Icons.g_mobiledata_rounded,
+                                      size: 26,
+                                      color: AppColors.navy,
+                                    ),
+                                    label: const Text('Continue with Google'),
+                                  ),
                                   const SizedBox(height: 14),
                                   const Divider(height: 1),
                                   const SizedBox(height: 10),

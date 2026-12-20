@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/app_state.dart';
 import '../models/fodder_report.dart';
 import '../models/village.dart';
+import '../services/update_service.dart';
 import '../theme/app_theme.dart';
 import 'admin_more_screen.dart';
 import 'dashboard_screen.dart';
@@ -22,6 +24,70 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
   String? _reportFilter;
   String? _mandalFilter;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _silentUpdateCheck());
+  }
+
+  Future<void> _silentUpdateCheck() async {
+    final info = await widget.state.checkForUpdates(silent: true);
+    if (info != null && mounted) {
+      await showUpdateDialog(context, widget.state.appVersion, info);
+    }
+  }
+
+  static Future<void> showUpdateDialog(
+    BuildContext context,
+    String currentVersion,
+    AppUpdateInfo info,
+  ) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: !info.forceUpdate,
+      builder: (ctx) => AlertDialog(
+        title: Text('Update available: v${info.version}'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Installed: v$currentVersion → Latest: v${info.version}',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              if (info.releaseNotes.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  info.releaseNotes,
+                  style: const TextStyle(fontSize: 13, height: 1.4),
+                ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          if (!info.forceUpdate)
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Later'),
+            ),
+          ElevatedButton.icon(
+            onPressed: () async {
+              final uri = Uri.tryParse(info.downloadUrl);
+              if (uri != null) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+              if (ctx.mounted && !info.forceUpdate) Navigator.pop(ctx);
+            },
+            icon: const Icon(Icons.system_update_rounded, size: 18),
+            label: const Text('Update now'),
+          ),
+        ],
+      ),
+    );
+  }
 
   Future<void> _openReportForm({Village? village, FodderReport? existing}) async {
     await Navigator.of(context).push(

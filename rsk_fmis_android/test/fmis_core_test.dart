@@ -6,6 +6,7 @@ import 'package:rsk_fmis_app/data/seed_data.dart';
 import 'package:rsk_fmis_app/models/fodder_report.dart';
 import 'package:rsk_fmis_app/models/summary.dart';
 import 'package:rsk_fmis_app/models/village.dart';
+import 'package:rsk_fmis_app/services/update_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -205,6 +206,17 @@ RSK-002,Sample Two,Hindupur,GP B,Village B,N
       final h = PasswordHasher.hash('SecretPass123!', s1);
       expect(PasswordHasher.verify('SecretPass123!', s1, h), isTrue);
       expect(PasswordHasher.verify('WrongPass!', s1, h), isFalse);
+    });
+  });
+
+  group('UpdateService semver comparison', () {
+    test('detects newer versions including pilot suffixes', () {
+      expect(UpdateService.isNewer('1.1.0', '1.2.0'), isTrue);
+      expect(UpdateService.isNewer('1.1.0', 'v1.2.0-pilot'), isTrue);
+      expect(UpdateService.isNewer('1.2.0', '2.0.0'), isTrue);
+      expect(UpdateService.isNewer('1.2.0', '1.2.1'), isTrue);
+      expect(UpdateService.isNewer('1.2.0', '1.2.0'), isFalse);
+      expect(UpdateService.isNewer('1.2.0', 'v1.1.9-pilot'), isFalse);
     });
   });
 }
