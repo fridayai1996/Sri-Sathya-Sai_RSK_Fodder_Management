@@ -13,6 +13,9 @@ Thumbs.db
 .idea/
 *.iml
 
+# Abandoned empty scaffold (not the real app)
+rsk_fmis_app/
+
 # Flutter / Android generated
 rsk_fmis_android/build/
 rsk_fmis_android/.dart_tool/
