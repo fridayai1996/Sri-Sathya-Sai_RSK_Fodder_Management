@@ -1,5 +1,3 @@
-import UI_HTML from './ui_html.js';
-
 /**
  * Sri Sathya Sai District — RSK Fodder Management (FMIS)
  * Unified Cloudflare Worker API + Branded Web Portal + Central D1 Database.
@@ -271,10 +269,35 @@ export default {
           return await env.ASSETS.fetch(request);
         } catch (_) {}
       }
-      return new Response(UI_HTML, {
+      const repo = env.GITHUB_REPO || 'fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management';
+      const rel = path === '/' ? '/index.html' : path;
+      if (rel !== '/index.html' && !rel.startsWith('/assets/')) {
+        return new Response('Not found', { status: 404, headers: SEC_HEADERS });
+      }
+      const rawUrl = `https://raw.githubusercontent.com/${repo}/main/web_portal/public${rel}`;
+      const mime = rel.endsWith('.html')
+        ? 'text/html; charset=utf-8'
+        : rel.endsWith('.png')
+          ? 'image/png'
+          : rel.endsWith('.jpg') || rel.endsWith('.jpeg')
+            ? 'image/jpeg'
+            : 'application/octet-stream';
+      const cache = caches.default;
+      const cacheKey = new Request(url.toString(), { method: 'GET' });
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+      const upstream = await fetch(rawUrl);
+      if (!upstream.ok) return new Response('Asset unavailable', { status: 502, headers: SEC_HEADERS });
+      const resp = new Response(upstream.body, {
         status: 200,
-        headers: { 'Content-Type': 'text/html; charset=utf-8', ...SEC_HEADERS },
+        headers: {
+          'Content-Type': mime,
+          'Cache-Control': rel.endsWith('.html') ? 'public, max-age=300' : 'public, max-age=86400',
+          ...SEC_HEADERS,
+        },
       });
+      await cache.put(cacheKey, resp.clone());
+      return resp;
     }
 
     try {
