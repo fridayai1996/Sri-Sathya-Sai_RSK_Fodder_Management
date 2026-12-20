@@ -1,0 +1,25 @@
+# Python / Flask
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.sqlite3
+*.db
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+*.iml
+
+# Flutter / Android generated
+rsk_fmis_android/build/
+rsk_fmis_android/.dart_tool/
+rsk_fmis_android/.flutter-plugins-dependencies
+rsk_fmis_android/android/local.properties
+rsk_fmis_android/android/.gradle/
+rsk_fmis_android/android/app/release/
+rsk_fmis_android/android/app/debug/
+rsk_fmis_android/android/app/profile/
+*.log
