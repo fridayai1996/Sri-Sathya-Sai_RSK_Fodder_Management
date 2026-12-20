@@ -1,0 +1,41 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rsk_fmis_android/**'
+      - '.github/workflows/flutter_ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'rsk_fmis_android/**'
+      - '.github/workflows/flutter_ci.yml'
+
+jobs:
+  analyze-and-test:
+    name: Analyze & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rsk_fmis_android
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install SQLite3 (for sqflite_common_ffi tests)
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: dart analyze --fatal-infos
+
+      - name: Run unit and widget tests
+        run: flutter test

@@ -1,0 +1,28 @@
+name: Flask Pilot Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'SSS_RSK_FMIS_Web_App_Prototype (1)/**'
+      - '.github/workflows/python_check.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'SSS_RSK_FMIS_Web_App_Prototype (1)/**'
+      - '.github/workflows/python_check.yml'
+
+jobs:
+  syntax-check:
+    name: Python Syntax Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compile-check app.py
+        run: python -m py_compile "SSS_RSK_FMIS_Web_App_Prototype (1)/rsk_fmis/app.py"
