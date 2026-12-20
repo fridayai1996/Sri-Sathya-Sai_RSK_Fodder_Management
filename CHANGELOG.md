@@ -4,6 +4,20 @@ All notable changes to the **SSS RSK Fodder Management (FMIS)** project are docu
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0-pilot] - 2026-12-20
+
+### Added
+- **Unified Web Portal & Shared Cloud Database (`web_portal/`)**:
+  - Deployed live Cloudflare Worker + D1 database (`sss-rsk-fmis-db`) at `https://sss-rsk-fmis.sss-collector-peshi.workers.dev`.
+  - Complete REST API (`/api/config`, `/api/version`, `/api/auth/login`, `/api/auth/google`, `/api/dashboard`, `/api/villages`, `/api/villages/import`, `/api/reports`, `/api/reports/:id/verify`, `/api/reports/:id/return`, `/api/releases`, `/api/export/csv`).
+  - Branded web portal matching the Android design system with 37-field report entry, Mandal Summary, RSK CSV bulk import, 49-col Excel export, and APK release manager.
+- **In-App Auto-Update (`rsk_fmis_android/lib/services/update_service.dart`)**:
+  - Silent startup check + manual **More → Check for app updates** querying `/api/version` with GitHub Releases fallback and semver comparison.
+- **Cloud Sync (`rsk_fmis_android/lib/services/cloud_sync_service.dart`)**:
+  - Preserves 100% offline-first SQLite while adding one-tap sync with the shared D1 database (`client_uuid` idempotent upsert).
+- **Google Sign-In Option**:
+  - Wired on both Web (Google Identity Services) and Android (`google_sign_in 7.2.0`) with real server-side ID token verification on `/api/auth/google` (activates as soon as `GOOGLE_CLIENT_ID` is set on the Worker).
+
 ## [1.1.0-pilot] - 2026-12-20
 
 ### Changed

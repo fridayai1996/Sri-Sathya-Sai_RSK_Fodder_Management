@@ -15,12 +15,12 @@ Unified fodder monitoring toolkit designed for **348 Rythu Seva Kendras (RSKs)**
 
 ---
 
-## Download Android App (Pilot APK)
+## Live Web Portal & Android App
 
-- **Latest APK:** [SSS-RSK-FMIS-v1.1.0-pilot.apk](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest)
-- **What's new in `v1.1.0-pilot`:** Complete Sri Sathya Sai District Government UI redesign with official AP Government & District emblems, bespoke Rayalaseema fodder banners, WCAG 2.2 AA contrast tokens, 48dp touch targets, TalkBack semantics, horizontal workflow steppers, and icon-labeled unit inputs.
-- **Install:** Copy to an Android device, tap the file, and allow *Install unknown apps* if prompted.
-- **Note:** Signed with a debug keystore for pilot evaluation only.
+- **Web App & Shared API:** [https://sss-rsk-fmis.sss-collector-peshi.workers.dev](https://sss-rsk-fmis.sss-collector-peshi.workers.dev) *(Cloudflare Workers + D1 `sss-rsk-fmis-db`)*
+- **Latest Android APK:** [SSS-RSK-FMIS-v1.2.0-pilot.apk (54.5 MB)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest)
+- **What's new in `v1.2.0-pilot`:** In-app **auto-update checker** (`/api/version` + GitHub Releases fallback), **one-tap Cloud Sync** with the shared Cloudflare D1 database, **Open web portal** shortcut, and **Google Sign-In** ready on both Web and Android (activates once `GOOGLE_CLIENT_ID` is set on the Worker).
+- **Install:** Copy the APK to an Android device, tap the file, and allow *Install unknown apps* if prompted. Signed with a debug keystore for pilot evaluation only.
 
 ---
 
