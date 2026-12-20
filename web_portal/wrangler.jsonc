@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sss-rsk-fmis",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sss-rsk-fmis-db",
+      "database_id": "72f4c416-2a58-410e-acf0-d2aabab074b7"
+    }
+  ],
+  "vars": {
+    "PILOT_MODE": "true",
+    "GITHUB_REPO": "fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}
