@@ -4,6 +4,22 @@ All notable changes to the **SSS RSK Fodder Management (FMIS)** project are docu
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0-pilot] - 2026-12-20
+
+### Changed
+- **Complete Sri Sathya Sai District Government UI Redesign** (`rsk_fmis_android/`):
+  - Integrated official **Government of Andhra Pradesh emblem** (`ap_govt_logo.png`) and **Sri Sathya Sai District logo** (`sss_district_logo.jpg`) across the top brand bar, login screen, and government footer.
+  - Added bespoke Rayalaseema fodder landscape hero (`dashboard_hero.jpg`) and airy login background (`login_bg.jpg`).
+  - Redesigned **Brand Palette & Tokens** (`AppColors` — deep Navy `#0B2D5C`, sunlight-safe WCAG AA Saffron-Orange `#B54B06`, ice-blue canvas `#F2F6FA`, soft tinted status cards).
+  - **Dashboard**: hero banner with dark readable scrim, overlapping scope/month card, 3-up `Adequate` / `Deficit` / `Critical` snapshot row, 2×3 quick action tiles, separate Dry/Green 30-day progress bars, alert badge unified across bell & bottom nav.
+  - **Reports**: segmented `All reports | Pending` tabs, 4-step horizontal workflow stepper (`Draft → Submitted → Review → Verified`), colored left accent strip, aligned `Alerts` / `Adequate` filters, and filtered empty states with `Clear filters`.
+  - **Report Form**: branded mini-header, light-blue Village/RSK + calendar context card, icon-labeled `UnitInputField` with integrated unit pills (`MT`, `kg`, `ac`, `head`, `no.`), responsive single-column collapse on narrow/scaled screens, `readOnly` outdoor-readable locked fields, and `Submit report →` CTA.
+  - **Bottom Navigation**: crisp top orange indicator bar with live alert badge.
+- **Design Division Multi-Agent Review Sign-Off** (all 3 approved):
+  - Visual & Color Critic: `Approve` (0 HIGH / 0 MEDIUM)
+  - UX Writer & Copy Critic: `Approve` (0 HIGH blockers)
+  - Accessibility & Usability Auditor: `Approve` (0 HIGH / 0 MEDIUM; 48dp touch targets, TalkBack semantics, 320px @ 1.35x text-scale test passing).
+
 ## [1.0.0-pilot] - 2026-12-20
 
 ### Added

@@ -17,7 +17,8 @@ Unified fodder monitoring toolkit designed for **348 Rythu Seva Kendras (RSKs)**
 
 ## Download Android App (Pilot APK)
 
-- **Latest APK:** [SSS-RSK-FMIS-v1.0.0-pilot.apk (50.94 MB)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/tag/v1.0.0-pilot)
+- **Latest APK:** [SSS-RSK-FMIS-v1.1.0-pilot.apk](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest)
+- **What's new in `v1.1.0-pilot`:** Complete Sri Sathya Sai District Government UI redesign with official AP Government & District emblems, bespoke Rayalaseema fodder banners, WCAG 2.2 AA contrast tokens, 48dp touch targets, TalkBack semantics, horizontal workflow steppers, and icon-labeled unit inputs.
 - **Install:** Copy to an Android device, tap the file, and allow *Install unknown apps* if prompted.
 - **Note:** Signed with a debug keystore for pilot evaluation only.
 

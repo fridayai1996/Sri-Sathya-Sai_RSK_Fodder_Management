@@ -42,8 +42,8 @@ class FodderComparisonCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,13 +62,16 @@ class FodderComparisonCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.navy,
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -81,7 +84,7 @@ class FodderComparisonCard extends StatelessWidget {
                   '${pct.toStringAsFixed(0)}% met',
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     color: pct < 50
                         ? AppColors.critical
                         : (pct < 100 ? AppColors.warn : AppColors.ok),
@@ -102,26 +105,30 @@ class FodderComparisonCard extends StatelessWidget {
             label: reqLabel,
             value: '${requiredMt.toStringAsFixed(1)} MT',
             fraction: reqFrac,
-            color: AppColors.navy.withValues(alpha: 0.45),
+            color: AppColors.navy,
           ),
           const SizedBox(height: 10),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
               color: localDeficitMt > 0 ? AppColors.warnBg : AppColors.okBg,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppTheme.radiusChip),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '$deficitLabel (sum of village deficits)',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: localDeficitMt > 0 ? AppColors.warn : AppColors.ok,
+                Expanded(
+                  child: Text(
+                    '$deficitLabel (sum of village deficits)',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: localDeficitMt > 0 ? AppColors.warn : AppColors.ok,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '${localDeficitMt.toStringAsFixed(1)} MT',
                   style: TextStyle(
@@ -158,22 +165,26 @@ class _BarRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w500,
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Text(
               value,
               style: const TextStyle(
                 fontSize: 12.5,
                 color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],
@@ -184,7 +195,8 @@ class _BarRow extends StatelessWidget {
           child: LinearProgressIndicator(
             value: fraction,
             minHeight: 9,
-            backgroundColor: const Color(0xFFE8EEF3),
+            semanticsLabel: '$label $value',
+            backgroundColor: AppColors.unitBg,
             valueColor: AlwaysStoppedAnimation<Color>(color),
           ),
         ),

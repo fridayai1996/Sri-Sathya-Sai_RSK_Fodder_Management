@@ -22,12 +22,12 @@ class MandalSummaryScreen extends StatelessWidget {
     if (user.isField) {
       final villages = state.villages;
       return Scaffold(
-        appBar: AppBar(title: Text('${s.navVillages} · ${user.rskCode}')),
+        appBar: BrandedTopBar(title: s.navVillages, rightTagline: user.rskCode),
         body: villages.isEmpty
             ? const EmptyState(
                 icon: Icons.location_off_outlined,
                 title: 'No villages mapped',
-                message: 'Your District Admin has not mapped villages to this RSK yet.',
+                message: 'Contact the District Admin to map villages to this RSK.',
               )
             : ListView.builder(
                 padding: const EdgeInsets.all(16),
@@ -39,7 +39,7 @@ class MandalSummaryScreen extends StatelessWidget {
                     child: Card(
                       child: ListTile(
                         leading: const CircleAvatar(
-                          backgroundColor: AppColors.tealLight,
+                          backgroundColor: AppColors.infoBg,
                           child: Icon(Icons.location_on, color: AppColors.teal),
                         ),
                         title: Text(v.village, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -55,12 +55,14 @@ class MandalSummaryScreen extends StatelessWidget {
 
     final rows = state.mandalSummaries;
     return Scaffold(
-      appBar: AppBar(title: Text('${s.navMandals} · ${state.period}')),
+      appBar: BrandedTopBar(title: s.navMandals, rightTagline: state.period),
       body: rows.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.map_outlined,
               title: 'No mandal data yet',
-              message: 'Add villages or import the RSK Master CSV to see mandal summaries.',
+              message: user.isAdmin
+                  ? 'Add villages or import the RSK Master CSV in More to view mandal summaries.'
+                  : 'Contact the District Admin to load official RSK village mappings.',
             )
           : ListView.builder(
               padding: const EdgeInsets.all(16),
@@ -115,9 +117,9 @@ class MandalSummaryScreen extends StatelessWidget {
                                 if (m.reviewFlags > 0) ...[
                                   const SizedBox(width: 6),
                                   StatusBadge(
-                                    label: '${m.reviewFlags} REV',
-                                    fg: const Color(0xFF6D28D9),
-                                    bg: const Color(0xFFEDE9FE),
+                                    label: '${m.reviewFlags} REVIEW',
+                                    fg: AppColors.review,
+                                    bg: AppColors.reviewBg,
                                   ),
                                 ],
                               ],
@@ -137,17 +139,17 @@ class MandalSummaryScreen extends StatelessWidget {
                               spacing: 14,
                               runSpacing: 6,
                               children: [
-                                _StatChip('Dry deficit', '${m.dryDeficitMt.toStringAsFixed(1)} MT',
+                                _StatChip(s.dryDeficit, '${m.dryDeficitMt.toStringAsFixed(1)} MT',
                                     m.dryDeficitMt > 0 ? AppColors.critical : AppColors.ok),
-                                _StatChip('Green deficit', '${m.greenDeficitMt.toStringAsFixed(1)} MT',
+                                _StatChip(s.greenDeficit, '${m.greenDeficitMt.toStringAsFixed(1)} MT',
                                     m.greenDeficitMt > 0 ? AppColors.critical : AppColors.ok),
-                                _StatChip('Expected', '${m.expectedProductionMt.toStringAsFixed(1)} MT',
+                                _StatChip('Expected future', '${m.expectedProductionMt.toStringAsFixed(1)} MT',
                                     AppColors.teal),
-                                _StatChip('Seed bal', '${m.seedBalanceKg.toStringAsFixed(0)} kg',
+                                _StatChip(s.seedBalance, '${m.seedBalanceKg.toStringAsFixed(0)} kg',
                                     AppColors.navy),
-                                _StatChip('Empty troughs', '${m.troughEmpty}',
+                                _StatChip(s.emptyTroughs, '${m.troughEmpty}',
                                     m.troughEmpty > 0 ? AppColors.warn : AppColors.ok),
-                                _StatChip('Repair', '${m.troughRepair}', AppColors.textPrimary),
+                                _StatChip(s.repairTroughs, '${m.troughRepair}', AppColors.textPrimary),
                               ],
                             ),
                           ],

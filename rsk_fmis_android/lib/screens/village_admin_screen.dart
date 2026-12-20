@@ -149,15 +149,14 @@ class _VillageAdminScreenState extends State<VillageAdminScreen> {
   Widget build(BuildContext context) {
     final villages = widget.state.villages;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.state.s.manageVillages),
-        actions: [
-          IconButton(
-            tooltip: widget.state.s.importRskCsv,
-            onPressed: _importCsv,
-            icon: const Icon(Icons.upload_file),
-          ),
-        ],
+      appBar: BrandedTopBar(
+        showBack: true,
+        title: widget.state.s.manageVillages,
+        trailing: IconButton(
+          tooltip: widget.state.s.importRskCsv,
+          onPressed: _importCsv,
+          icon: const Icon(Icons.upload_file_rounded),
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddDialog,

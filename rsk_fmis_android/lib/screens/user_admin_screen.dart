@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/app_state.dart';
 import '../models/user.dart';
 import '../theme/app_theme.dart';
+import '../widgets/common_widgets.dart';
 
 class UserAdminScreen extends StatefulWidget {
   final AppState state;
@@ -135,7 +136,7 @@ class _UserAdminScreenState extends State<UserAdminScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.state.s.manageUsers)),
+      appBar: BrandedTopBar(showBack: true, title: widget.state.s.manageUsers),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddDialog,
         icon: const Icon(Icons.person_add_alt_1),

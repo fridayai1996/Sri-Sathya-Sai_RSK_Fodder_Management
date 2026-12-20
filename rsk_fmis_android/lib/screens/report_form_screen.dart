@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../data/app_state.dart';
 import '../data/password_hasher.dart';
@@ -153,9 +152,7 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
     if (!mounted) return;
     setState(() {
       _loadedExisting = found;
-      if (found != null) {
-        _applyReport(found);
-      }
+      if (found != null) _applyReport(found);
     });
   }
 
@@ -198,7 +195,8 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
     _remarksCtrl.text = r.remarks;
   }
 
-  String _fmt(double v) => v == v.truncateToDouble() ? v.toInt().toString() : v.toString();
+  String _fmt(double v) =>
+      v == v.truncateToDouble() ? v.toInt().toString() : v.toString();
   double _d(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
   int _i(TextEditingController c) => int.tryParse(c.text.trim()) ?? 0;
 
@@ -255,9 +253,12 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
 
   Future<void> _save(ReportStatus status) async {
     if (_selectedVillage == null) return;
-    if (status == ReportStatus.submitted && !(_formKey.currentState?.validate() ?? false)) {
+    if (status == ReportStatus.submitted &&
+        !(_formKey.currentState?.validate() ?? false)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fix highlighted fields before submitting.')),
+        const SnackBar(
+          content: Text('Review highlighted fields and enter valid values before submitting.'),
+        ),
       );
       return;
     }
@@ -266,17 +267,20 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
       final proceed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Data Review Warnings'),
+          title: const Text('Submit with review warnings?'),
           content: Text(
-            'This report has Excel REVIEW check warnings:\n\n'
+            'Data checks flagged:\n\n'
             '${report.reviewIssues.map((e) => '• $e').join('\n')}\n\n'
-            'Submit anyway for mandal verification, or go back to correct?',
+            'You can fix these values now or submit for Mandal verification.',
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Fix Now')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Fix values'),
+            ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Submit Flagged'),
+              child: const Text('Submit with warnings'),
             ),
           ],
         ),
@@ -291,17 +295,17 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
           SnackBar(
             content: Text(
               status == ReportStatus.draft
-                  ? 'Draft saved locally for ${report.village}'
+                  ? 'Draft saved for ${report.village}'
                   : 'Report submitted for ${report.village}',
             ),
           ),
         );
         Navigator.pop(context);
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save: $e')),
+          SnackBar(content: Text(widget.state.s.saveReportError)),
         );
       }
     } finally {
@@ -317,24 +321,28 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
     });
     final picked = await showModalBottomSheet<String>(
       context: context,
-      builder: (ctx) => ListView(
-        shrinkWrap: true,
-        children: [
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              'Select Reporting Month',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                widget.state.s.reportingMonth,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              ),
             ),
-          ),
-          ...periods.map(
-            (p) => ListTile(
-              title: Text(p),
-              trailing: p == _period ? const Icon(Icons.check, color: AppColors.teal) : null,
-              onTap: () => Navigator.pop(ctx, p),
+            ...periods.map(
+              (p) => ListTile(
+                title: Text(p, style: const TextStyle(fontWeight: FontWeight.w600)),
+                trailing: p == _period
+                    ? const Icon(Icons.check_rounded, color: AppColors.orangeAction)
+                    : null,
+                onTap: () => Navigator.pop(ctx, p),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
     if (picked != null && picked != _period) {
@@ -349,11 +357,11 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
     final user = widget.state.currentUser!;
     if (_villages.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(s.editReport)),
+        appBar: BrandedTopBar(showBack: true, title: s.editReport),
         body: const EmptyState(
           icon: Icons.location_off_outlined,
           title: 'No assigned villages',
-          message: 'Ask the District Admin to add or import official RSK village master rows.',
+          message: 'Ask the District Admin to add or import official RSK village mappings.',
         ),
       );
     }
@@ -361,50 +369,47 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
     final live = _buildDraft(_loadedExisting?.status ?? ReportStatus.draft);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_loadedExisting == null ? s.newReport : s.editReport),
-        actions: [
-          if (_loadedExisting != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Center(child: StatusBadge.forReportStatus(_loadedExisting!.status)),
-            ),
-        ],
+      appBar: BrandedTopBar(
+        showBack: true,
+        rightTagline: s.tagline,
+        trailing: _loadedExisting != null
+            ? StatusBadge.forReportStatus(_loadedExisting!.status)
+            : null,
       ),
       body: Column(
         children: [
-          // Live sticky calculated summary strip
+          // Live sticky gap & flag bar with semantic-grouped dark tokens
           Container(
             width: double.infinity,
-            color: AppColors.navyDark,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            color: AppColors.navy,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: [
                 _LivePill(
-                  'Dry Gap',
+                  'DRY GAP',
                   '${live.dryGap.toStringAsFixed(1)} MT',
-                  live.dryGap < 0 ? const Color(0xFFFCA5A5) : const Color(0xFF86EFAC),
+                  live.dryGap < 0 ? AppColors.criticalOnDark : AppColors.okOnDark,
                 ),
                 _LivePill(
-                  'Green Gap',
+                  'GREEN GAP',
                   '${live.greenGap.toStringAsFixed(1)} MT',
-                  live.greenGap < 0 ? const Color(0xFFFCA5A5) : const Color(0xFF86EFAC),
+                  live.greenGap < 0 ? AppColors.criticalOnDark : AppColors.okOnDark,
                 ),
                 _LivePill(
-                  'Empty',
-                  '${live.troughsEmpty}',
-                  live.troughsEmpty > 0 ? const Color(0xFFFDE68A) : const Color(0xFF86EFAC),
+                  'EMPTY',
+                  live.troughsEmpty > 0 ? '${live.troughsEmpty} empty' : '0 ok',
+                  live.troughsEmpty > 0 ? AppColors.warnOnDark : AppColors.okOnDark,
                 ),
                 _LivePill(
-                  'Check',
+                  'FLAG',
                   live.isCritical
                       ? 'CRITICAL'
                       : (live.needsDataReview ? 'REVIEW' : live.deficitFlag),
                   live.isCritical
-                      ? const Color(0xFFFCA5A5)
+                      ? AppColors.criticalOnDark
                       : (live.needsDataReview || live.hasDeficit
-                          ? const Color(0xFFFDE68A)
-                          : const Color(0xFF86EFAC)),
+                          ? AppColors.warnOnDark
+                          : AppColors.okOnDark),
                 ),
               ],
             ),
@@ -414,40 +419,168 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
             child: Form(
               key: _formKey,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
                 children: [
+                  // Page Title matching Image 3
+                  Text(
+                    s.editReport,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.navy,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    s.formSubtitle,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Light blue Village + Calendar context pill matching Image 3
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.infoBg,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.infoBorder),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.eco_rounded,
+                            color: AppColors.navy,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _selectedVillage?.rskCode ?? '',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.navy,
+                                ),
+                              ),
+                              Text(
+                                _selectedVillage == null
+                                    ? ''
+                                    : '${_selectedVillage!.village} · ${_selectedVillage!.mandal}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Semantics(
+                          button: !_lockedForField,
+                          excludeSemantics: true,
+                          label: 'Change reporting month, currently $_period',
+                          child: InkWell(
+                            onTap: _lockedForField ? null : _pickPeriod,
+                            borderRadius: BorderRadius.circular(AppTheme.radiusChip),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(AppTheme.radiusChip),
+                                  border: Border.all(color: AppColors.infoBorder),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.calendar_month_rounded,
+                                      size: 16,
+                                      color: AppColors.navy,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      _period,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.navy,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
                   if (_lockedForField) ...[
                     const PilotBanner(
-                      text: 'This report is VERIFIED and locked for Field users. Contact Mandal verifier to reopen.',
+                      text: 'This report is verified and locked for Field officers. Contact the Mandal verifier to reopen.',
                     ),
                     const SizedBox(height: 10),
                   ],
+
                   if (live.needsDataReview) ...[
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEDE9FE),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF8B5CF6)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'REVIEW Check Warnings',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF5B21B6),
+                    Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: Container(
+                        padding: const EdgeInsets.all(11),
+                        decoration: BoxDecoration(
+                          color: AppColors.reviewBg,
+                          borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+                          border: Border.all(color: AppColors.review.withValues(alpha: 0.45)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              children: [
+                                Icon(Icons.rule_rounded, size: 16, color: AppColors.review),
+                                SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'Data check warnings',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.review,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                          ...live.reviewIssues.map(
-                            (msg) => Text(
-                              '• $msg',
-                              style: const TextStyle(fontSize: 12, color: Color(0xFF5B21B6)),
+                            const SizedBox(height: 4),
+                            ...live.reviewIssues.map(
+                              (msg) => Text(
+                                '• $msg',
+                                style: const TextStyle(fontSize: 12, color: AppColors.review),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -481,43 +614,9 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
                               },
                       ),
                       const SizedBox(height: 10),
-                      InkWell(
-                        onTap: _lockedForField ? null : _pickPeriod,
-                        child: InputDecorator(
-                          decoration: InputDecoration(
-                            labelText: '${s.reportingMonth} *',
-                            suffixIcon: const Icon(Icons.calendar_month, size: 18),
-                          ),
-                          child: Text(_period, style: const TextStyle(fontSize: 15)),
-                        ),
-                      ),
-                      if (_selectedVillage != null) ...[
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: AppColors.background,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'Mandal: ${_selectedVillage!.mandal}  ·  RSK: ${_selectedVillage!.rskName}\nGP: ${_selectedVillage!.gp}  ·  Code: ${_selectedVillage!.rskCode}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.4),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 10),
-                      _TextRow(
-                        label: 'VAA name *',
-                        controller: _vaaCtrl,
-                        requiredField: true,
-                        enabled: !_lockedForField,
-                      ),
-                      const SizedBox(height: 10),
-                      _TextRow(
-                        label: 'VAHA name *',
-                        controller: _vahaCtrl,
-                        requiredField: true,
-                        enabled: !_lockedForField,
+                      _TwoCol(
+                        _textField('VAA name', _vaaCtrl, requiredField: true),
+                        _textField('VAHA name', _vahaCtrl, requiredField: true),
                       ),
                     ],
                   ),
@@ -525,34 +624,94 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
                   // Section B: Livestock
                   _SectionCard(
                     title: s.secB,
-                    icon: Icons.pets,
+                    icon: Icons.pets_rounded,
                     children: [
                       _TwoCol(
-                        _numField('Cattle (head)', _cattleCtrl, isInt: true),
-                        _numField('Buffaloes (head)', _buffaloCtrl, isInt: true),
+                        UnitInputField(
+                          label: 'Cattle',
+                          unit: 'head',
+                          icon: Icons.pets_rounded,
+                          controller: _cattleCtrl,
+                          isInt: true,
+                          requiredField: true,
+                          enabled: !_lockedForField,
+                        ),
+                        UnitInputField(
+                          label: 'Buffaloes',
+                          unit: 'head',
+                          icon: Icons.pets_outlined,
+                          controller: _buffaloCtrl,
+                          isInt: true,
+                          requiredField: true,
+                          enabled: !_lockedForField,
+                        ),
                       ),
                       const SizedBox(height: 10),
                       _TwoCol(
-                        _numField('Sheep (head)', _sheepCtrl, isInt: true),
-                        _numField('Goats (head)', _goatsCtrl, isInt: true),
+                        UnitInputField(
+                          label: 'Sheep',
+                          unit: 'head',
+                          icon: Icons.groups_rounded,
+                          controller: _sheepCtrl,
+                          isInt: true,
+                          requiredField: true,
+                          enabled: !_lockedForField,
+                        ),
+                        UnitInputField(
+                          label: 'Goats',
+                          unit: 'head',
+                          icon: Icons.groups_outlined,
+                          controller: _goatsCtrl,
+                          isInt: true,
+                          requiredField: true,
+                          enabled: !_lockedForField,
+                        ),
                       ),
                     ],
                   ),
 
-                  // Section C: Fodder (30-day physical stock)
+                  // Section C: Fodder (30-day physical stock — kept separate!)
                   _SectionCard(
                     title: s.secC,
-                    icon: Icons.grass,
-                    subtitle: 'Dry and Green kept separate. Enter physical stock available now.',
+                    icon: Icons.grass_rounded,
+                    subtitle: 'Keep Dry and Green fodder separate. Physical stock available now.',
                     children: [
                       _TwoCol(
-                        _numField('Dry available (MT)', _dryAvailCtrl),
-                        _numField('Dry req. 30d (MT)', _dryReqCtrl),
+                        UnitInputField(
+                          label: s.dryAvailable,
+                          unit: 'MT',
+                          icon: Icons.inventory_2_outlined,
+                          controller: _dryAvailCtrl,
+                          requiredField: true,
+                          enabled: !_lockedForField,
+                        ),
+                        UnitInputField(
+                          label: s.dryRequired,
+                          unit: 'MT',
+                          icon: Icons.scale_outlined,
+                          controller: _dryReqCtrl,
+                          requiredField: true,
+                          enabled: !_lockedForField,
+                        ),
                       ),
                       const SizedBox(height: 10),
                       _TwoCol(
-                        _numField('Green available (MT)', _greenAvailCtrl),
-                        _numField('Green req. 30d (MT)', _greenReqCtrl),
+                        UnitInputField(
+                          label: s.greenAvailable,
+                          unit: 'MT',
+                          icon: Icons.eco_outlined,
+                          controller: _greenAvailCtrl,
+                          requiredField: true,
+                          enabled: !_lockedForField,
+                        ),
+                        UnitInputField(
+                          label: s.greenRequired,
+                          unit: 'MT',
+                          icon: Icons.scale_rounded,
+                          controller: _greenReqCtrl,
+                          requiredField: true,
+                          enabled: !_lockedForField,
+                        ),
                       ),
                     ],
                   ),
@@ -560,28 +719,77 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
                   // Section D: Cultivation (future production)
                   _SectionCard(
                     title: s.secD,
-                    icon: Icons.eco_outlined,
+                    icon: Icons.timeline_rounded,
                     subtitle:
-                        'Expected production is excluded from current stock (${live.expectedProductionMt.toStringAsFixed(1)} MT total).',
+                        'Excluded from current stock (${live.expectedProductionMt.toStringAsFixed(1)} MT total expected).',
                     children: [
                       _TwoCol(
-                        _numField('Ind. farmers growing', _indFarmersCtrl, isInt: true),
-                        _numField('Ind. area sown (ac)', _indAcresCtrl),
+                        UnitInputField(
+                          label: 'Individual farmers',
+                          unit: 'no.',
+                          icon: Icons.person_outline_rounded,
+                          controller: _indFarmersCtrl,
+                          isInt: true,
+                          enabled: !_lockedForField,
+                        ),
+                        UnitInputField(
+                          label: 'Individual area',
+                          unit: 'ac',
+                          icon: Icons.square_foot_rounded,
+                          controller: _indAcresCtrl,
+                          enabled: !_lockedForField,
+                        ),
                       ),
                       const SizedBox(height: 10),
-                      _numField('Expected individual production (MT)', _indExpCtrl),
+                      UnitInputField(
+                        label: 'Expected individual production',
+                        unit: 'MT',
+                        icon: Icons.trending_up_rounded,
+                        controller: _indExpCtrl,
+                        enabled: !_lockedForField,
+                      ),
                       const SizedBox(height: 10),
                       _TwoCol(
-                        _numField('Community area (ac)', _commAcresCtrl),
-                        _numField('Community exp. (MT)', _commExpCtrl),
+                        UnitInputField(
+                          label: 'Community area',
+                          unit: 'ac',
+                          icon: Icons.landscape_outlined,
+                          controller: _commAcresCtrl,
+                          enabled: !_lockedForField,
+                        ),
+                        UnitInputField(
+                          label: 'Expected community',
+                          unit: 'MT',
+                          icon: Icons.trending_up_rounded,
+                          controller: _commExpCtrl,
+                          enabled: !_lockedForField,
+                        ),
                       ),
                       const SizedBox(height: 10),
                       _TwoCol(
-                        _numField('Tank-bed proposed (ac)', _tankPropCtrl),
-                        _numField('Actually sown (ac)', _tankSownCtrl),
+                        UnitInputField(
+                          label: 'Proposed tank-bed',
+                          unit: 'ac',
+                          icon: Icons.water_outlined,
+                          controller: _tankPropCtrl,
+                          enabled: !_lockedForField,
+                        ),
+                        UnitInputField(
+                          label: 'Tank-bed sown',
+                          unit: 'ac',
+                          icon: Icons.check_box_outlined,
+                          controller: _tankSownCtrl,
+                          enabled: !_lockedForField,
+                        ),
                       ),
                       const SizedBox(height: 10),
-                      _numField('Expected tank-bed production (MT)', _tankExpCtrl),
+                      UnitInputField(
+                        label: 'Expected tank-bed production',
+                        unit: 'MT',
+                        icon: Icons.trending_up_rounded,
+                        controller: _tankExpCtrl,
+                        enabled: !_lockedForField,
+                      ),
                     ],
                   ),
 
@@ -590,7 +798,7 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
                     title: s.secE,
                     icon: Icons.spa_outlined,
                     subtitle:
-                        'Calculated seed balance: ${live.seedBalanceKg.toStringAsFixed(1)} kg (no individual farmer names).',
+                        'Balance: ${live.seedBalanceKg.toStringAsFixed(1)} kg. Counts only — do not enter farmer names or phone numbers.',
                     children: [
                       DropdownButtonFormField<String>(
                         initialValue: _seedVariety,
@@ -607,13 +815,38 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
                       ),
                       const SizedBox(height: 10),
                       _TwoCol(
-                        _numField('Seed received (kg)', _seedRecCtrl),
-                        _numField('Seed distributed (kg)', _seedDistCtrl),
+                        UnitInputField(
+                          label: 'Seed received',
+                          unit: 'kg',
+                          icon: Icons.call_received_rounded,
+                          controller: _seedRecCtrl,
+                          enabled: !_lockedForField,
+                        ),
+                        UnitInputField(
+                          label: 'Distributed',
+                          unit: 'kg',
+                          icon: Icons.call_made_rounded,
+                          controller: _seedDistCtrl,
+                          enabled: !_lockedForField,
+                        ),
                       ),
                       const SizedBox(height: 10),
                       _TwoCol(
-                        _numField('Additional req. (kg)', _seedAddCtrl),
-                        _numField('Farmers given seed', _farmersSeedCtrl, isInt: true),
+                        UnitInputField(
+                          label: 'Additional req.',
+                          unit: 'kg',
+                          icon: Icons.add_box_outlined,
+                          controller: _seedAddCtrl,
+                          enabled: !_lockedForField,
+                        ),
+                        UnitInputField(
+                          label: 'Farmers given seed',
+                          unit: 'no.',
+                          icon: Icons.people_outline_rounded,
+                          controller: _farmersSeedCtrl,
+                          isInt: true,
+                          enabled: !_lockedForField,
+                        ),
                       ),
                     ],
                   ),
@@ -623,23 +856,55 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
                     title: s.secF,
                     icon: Icons.water_drop_outlined,
                     subtitle:
-                        'Empty troughs: ${live.troughsEmpty} · Fill rate: ${live.waterFillPct?.toStringAsFixed(0) ?? '-'}%',
+                        'Empty: ${live.troughsEmpty} · Fill rate: ${live.waterFillPct?.toStringAsFixed(0) ?? '-'}%',
                     children: [
                       _TwoCol(
-                        _numField('Total troughs', _troughTotalCtrl, isInt: true),
-                        _numField('Troughs with water', _troughWaterCtrl, isInt: true),
+                        UnitInputField(
+                          label: 'Total troughs',
+                          unit: 'no.',
+                          icon: Icons.water_drop_outlined,
+                          controller: _troughTotalCtrl,
+                          isInt: true,
+                          enabled: !_lockedForField,
+                        ),
+                        UnitInputField(
+                          label: 'With water',
+                          unit: 'no.',
+                          icon: Icons.water_drop_rounded,
+                          controller: _troughWaterCtrl,
+                          isInt: true,
+                          enabled: !_lockedForField,
+                        ),
                       ),
                       const SizedBox(height: 10),
                       _TwoCol(
-                        _numField('Needing repair', _troughRepairCtrl, isInt: true),
-                        _numField('Additional required', _troughAddCtrl, isInt: true),
+                        UnitInputField(
+                          label: s.repairTroughs,
+                          unit: 'no.',
+                          icon: Icons.build_outlined,
+                          controller: _troughRepairCtrl,
+                          isInt: true,
+                          enabled: !_lockedForField,
+                        ),
+                        UnitInputField(
+                          label: 'Additional req.',
+                          unit: 'no.',
+                          icon: Icons.add_circle_outline,
+                          controller: _troughAddCtrl,
+                          isInt: true,
+                          enabled: !_lockedForField,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text(
-                          'Livestock drinking water shortage?',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                          'Livestock drinking water shortage',
+                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: const Text(
+                          'Turn on when tankers or alternate sources are needed.',
+                          style: TextStyle(fontSize: 11.5),
                         ),
                         value: _waterShortage,
                         onChanged: _lockedForField
@@ -669,15 +934,25 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
                               },
                       ),
                       const SizedBox(height: 10),
-                      _numField('Additional fodder needed immediately (MT)', _immFodderCtrl),
+                      UnitInputField(
+                        label: 'Additional fodder needed immediately',
+                        unit: 'MT',
+                        icon: Icons.local_shipping_outlined,
+                        controller: _immFodderCtrl,
+                        enabled: !_lockedForField,
+                      ),
                       const SizedBox(height: 10),
                       TextFormField(
                         controller: _remarksCtrl,
-                        enabled: !_lockedForField,
+                        readOnly: _lockedForField,
                         maxLines: 3,
-                        decoration: const InputDecoration(
+                        maxLength: 500,
+                        style: const TextStyle(color: AppColors.textPrimary),
+                        decoration: InputDecoration(
                           labelText: 'Remarks / urgent issues (optional)',
-                          hintText: 'Specify other seed variety or urgent requirements. Do NOT enter farmer phone numbers.',
+                          hintText: 'e.g. Co-5 cuttings needed for 4 acres',
+                          filled: true,
+                          fillColor: _lockedForField ? AppColors.unitBg : AppColors.surface,
                         ),
                       ),
                     ],
@@ -687,41 +962,60 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
             ),
           ),
 
-          // Sticky bottom actions
+          // Sticky bold Orange CTA bar matching Image 3
           if (!_lockedForField)
             SafeArea(
               top: false,
               child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
                 decoration: const BoxDecoration(
                   color: Colors.white,
-                  border: Border(top: BorderSide(color: AppColors.border)),
+                  border: Border(top: BorderSide(color: AppColors.borderSubtle)),
                 ),
                 child: Row(
                   children: [
                     Expanded(
+                      flex: 3,
                       child: OutlinedButton(
                         onPressed: _saving ? null : () => _save(ReportStatus.draft),
-                        child: Text(s.saveDraft),
+                        child: Text(
+                          s.saveDraft,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      flex: 2,
-                      child: ElevatedButton.icon(
+                      flex: 5,
+                      child: ElevatedButton(
                         onPressed: _saving ? null : () => _save(ReportStatus.submitted),
-                        icon: _saving
+                        child: _saving
                             ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                  semanticsLabel: 'Saving report',
+                                ),
                               )
-                            : const Icon(Icons.check_circle_outline, size: 18),
-                        label: Text(
-                          user.canVerify && (_loadedExisting?.isVerified ?? false)
-                              ? 'Update Report'
-                              : s.submitReport,
-                        ),
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      user.canVerify && (_loadedExisting?.isVerified ?? false)
+                                          ? s.updateReport
+                                          : s.submitReport,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  const Icon(Icons.arrow_forward_rounded, size: 18),
+                                ],
+                              ),
                       ),
                     ),
                   ],
@@ -733,22 +1027,20 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
     );
   }
 
-  Widget _numField(String label, TextEditingController ctrl, {bool isInt = false}) {
+  Widget _textField(String label, TextEditingController ctrl, {bool requiredField = false}) {
     return TextFormField(
       controller: ctrl,
-      enabled: !_lockedForField,
-      keyboardType: TextInputType.numberWithOptions(decimal: !isInt),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(isInt ? RegExp(r'[0-9]') : RegExp(r'[0-9.]')),
-      ],
-      decoration: InputDecoration(labelText: label),
-      validator: (val) {
-        final t = (val ?? '').trim();
-        if (t.isEmpty) return 'Required';
-        final parsed = isInt ? int.tryParse(t) : double.tryParse(t);
-        if (parsed == null || parsed < 0) return '≥ 0';
-        return null;
-      },
+      readOnly: _lockedForField,
+      textInputAction: TextInputAction.next,
+      style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+      decoration: InputDecoration(
+        labelText: requiredField ? '$label *' : label,
+        filled: true,
+        fillColor: _lockedForField ? AppColors.unitBg : AppColors.surface,
+      ),
+      validator: requiredField
+          ? (v) => (v == null || v.trim().isEmpty) ? 'This field is required' : null
+          : null,
     );
   }
 }
@@ -762,16 +1054,28 @@ class _LivePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Column(
-        children: [
-          Text(label, style: const TextStyle(fontSize: 10, color: Colors.white60)),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: color),
-          ),
-        ],
+      child: MergeSemantics(
+        child: Column(
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 10.5,
+                color: AppColors.onDarkMuted,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.3,
+              ),
+            ),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: color),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -801,7 +1105,14 @@ class _SectionCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(icon, size: 18, color: AppColors.teal),
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: AppColors.infoBg,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(icon, size: 17, color: AppColors.navy),
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -816,7 +1127,7 @@ class _SectionCard extends StatelessWidget {
                 ],
               ),
               if (subtitle != null) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: 5),
                 Text(
                   subtitle!,
                   style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
@@ -839,38 +1150,28 @@ class _TwoCol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: left),
-        const SizedBox(width: 10),
-        Expanded(child: right),
-      ],
-    );
-  }
-}
-
-class _TextRow extends StatelessWidget {
-  final String label;
-  final TextEditingController controller;
-  final bool requiredField;
-  final bool enabled;
-  const _TextRow({
-    required this.label,
-    required this.controller,
-    this.requiredField = false,
-    this.enabled = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      enabled: enabled,
-      decoration: InputDecoration(labelText: label),
-      validator: requiredField
-          ? (v) => (v == null || v.trim().isEmpty) ? 'Required' : null
-          : null,
+    final scaled = MediaQuery.textScalerOf(context).scale(14) > 18;
+    return LayoutBuilder(
+      builder: (ctx, constraints) {
+        if (constraints.maxWidth < 320 || scaled) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              left,
+              const SizedBox(height: 10),
+              right,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: left),
+            const SizedBox(width: 10),
+            Expanded(child: right),
+          ],
+        );
+      },
     );
   }
 }

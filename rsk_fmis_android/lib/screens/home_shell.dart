@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/app_state.dart';
 import '../models/fodder_report.dart';
 import '../models/village.dart';
+import '../theme/app_theme.dart';
 import 'admin_more_screen.dart';
 import 'dashboard_screen.dart';
 import 'mandal_summary_screen.dart';
@@ -42,10 +43,19 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  void _goToTab(int idx) => setState(() => _index = idx);
+
   @override
   Widget build(BuildContext context) {
     final s = widget.state.s;
     final user = widget.state.currentUser!;
+    final alertCount = widget.state.reports
+        .where((r) =>
+            r.status != ReportStatus.draft &&
+            (r.isCritical ||
+                r.needsDataReview ||
+                r.status == ReportStatus.needsRevision))
+        .length;
 
     final pages = [
       DashboardScreen(
@@ -53,6 +63,8 @@ class _HomeShellState extends State<HomeShell> {
         onNewReport: () => _openReportForm(),
         onOpenReport: (r) => _openReportForm(existing: r),
         onFilterReports: (f) => _goToReports(filter: f),
+        onOpenMandals: () => _goToTab(2),
+        onOpenMore: () => _goToTab(3),
       ),
       ReportsScreen(
         state: widget.state,
@@ -73,40 +85,141 @@ class _HomeShellState extends State<HomeShell> {
       AdminMoreScreen(state: widget.state),
     ];
 
+    final tabs = [
+      (s.navDashboard, Icons.home_outlined, Icons.home_rounded, 0),
+      (s.navReports, Icons.assignment_outlined, Icons.assignment_rounded, alertCount),
+      (
+        user.isField ? s.navVillages : s.navMandals,
+        user.isField ? Icons.location_on_outlined : Icons.map_outlined,
+        user.isField ? Icons.location_on_rounded : Icons.map_rounded,
+        0,
+      ),
+      (s.navMore, Icons.more_horiz_rounded, Icons.more_horiz_rounded, 0),
+    ];
+
     return Scaffold(
       body: IndexedStack(index: _index, children: pages),
-      floatingActionButton: (_index == 0 || _index == 1)
-          ? FloatingActionButton.extended(
-              onPressed: () => _openReportForm(),
-              icon: const Icon(Icons.add),
-              label: Text(s.newReport),
-            )
-          : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.dashboard_outlined),
-            selectedIcon: const Icon(Icons.dashboard),
-            label: s.navDashboard,
+      // Branded bottom navigation bar with crisp top orange indicator bar (matching Images 3, 5, 7)
+      bottomNavigationBar: Material(
+        color: AppColors.surface,
+        elevation: 8,
+        child: Container(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: AppColors.borderSubtle)),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.assignment_outlined),
-            selectedIcon: const Icon(Icons.assignment),
-            label: s.navReports,
+          child: SafeArea(
+            top: false,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Row(
+                children: List.generate(tabs.length, (i) {
+                  final selected = i == _index;
+                  final (label, icon, activeIcon, badge) = tabs[i];
+                  return Expanded(
+                    child: Semantics(
+                      selected: selected,
+                      button: true,
+                      excludeSemantics: true,
+                      label: badge > 0 ? '$label, $badge alerts' : label,
+                      child: InkWell(
+                        onTap: () => _goToTab(i),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Top orange active indicator line
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              height: 3.5,
+                              width: selected ? 44 : 0,
+                              decoration: BoxDecoration(
+                                color: selected ? AppColors.orangeTab : Colors.transparent,
+                                borderRadius: const BorderRadius.vertical(
+                                  bottom: Radius.circular(3),
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: selected
+                                              ? AppColors.orangeSoft
+                                              : Colors.transparent,
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        child: Icon(
+                                          selected ? activeIcon : icon,
+                                          size: 22,
+                                          color: selected
+                                              ? AppColors.orangeAction
+                                              : AppColors.textSecondary,
+                                        ),
+                                      ),
+                                      if (badge > 0)
+                                        Positioned(
+                                          right: 4,
+                                          top: -2,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 5,
+                                              vertical: 1,
+                                            ),
+                                            decoration: const BoxDecoration(
+                                              color: AppColors.critical,
+                                              borderRadius: BorderRadius.all(
+                                                Radius.circular(999),
+                                              ),
+                                            ),
+                                            child: Text(
+                                              '$badge',
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: selected
+                                          ? FontWeight.w800
+                                          : FontWeight.w600,
+                                      color: selected
+                                          ? AppColors.orangeAction
+                                          : AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(user.isField ? Icons.location_on_outlined : Icons.map_outlined),
-            selectedIcon: Icon(user.isField ? Icons.location_on : Icons.map),
-            label: user.isField ? s.navVillages : s.navMandals,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.tune_outlined),
-            selectedIcon: const Icon(Icons.tune),
-            label: s.navMore,
-          ),
-        ],
+        ),
       ),
     );
   }
