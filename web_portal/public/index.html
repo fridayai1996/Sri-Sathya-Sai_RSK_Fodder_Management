@@ -539,11 +539,8 @@
         <button class="btn btn-navy" style="width:100%;margin-top:6px" type="submit" data-i18n="sign_in">Sign In</button>
       </form>
 
-      <div class="google-box">
+      <div id="googleBox" class="google-box hidden">
         <div id="googleBtnWrap"></div>
-        <div id="googleSetupNote" class="hidden muted-note" data-i18n="google_setup_note">
-          Google Login ready: set GOOGLE_CLIENT_ID on the Cloudflare Worker to activate live Google Sign-In.
-        </div>
       </div>
 
       <div id="pilotQuickWrap" style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px">
@@ -1291,7 +1288,6 @@ const I18N = {
     pilot_banner: 'Pilot mode: shared cloud database (Cloudflare D1) with synthetic sample data. Import the official 348 RSK CSV before district rollout.',
     username: 'Username', password: 'Password', password_min12: 'Password (12+ chars) *',
     sign_in: 'Sign In', sign_out: 'Sign Out',
-    google_setup_note: 'Google Login ready: set GOOGLE_CLIENT_ID on the Cloudflare Worker to activate live Google Sign-In.',
     quick_pilot: 'Quick pilot sign-in',
     role_admin: 'District Admin', role_mandal: 'Mandal Verifier', role_field: 'Field / RSK',
     download_apk: 'Download Android APK', download_latest_apk: 'Download Latest APK', android_apk: 'Android APK',
@@ -1377,7 +1373,6 @@ const I18N = {
     pilot_banner: 'పైలట్ మోడ్: నమూనా డేటాతో కూడిన Cloudflare D1 క్లౌడ్ డేటాబేస్. జిల్లా వ్యాప్తంగా ప్రారంభించే ముందు అధికారిక 348 RSK CSVని దిగుమతి చేయండి.',
     username: 'వినియోగదారు పేరు', password: 'పాస్‌వర్డ్', password_min12: 'పాస్‌వర్డ్ (కనీసం 12 అక్షరాలు) *',
     sign_in: 'సైన్ ఇన్', sign_out: 'సైన్ అవుట్',
-    google_setup_note: 'గూగుల్ లాగిన్ సిద్ధంగా ఉంది: యాక్టివేట్ చేయడానికి Cloudflare Worker‌లో GOOGLE_CLIENT_ID సెట్ చేయండి.',
     quick_pilot: 'త్వరిత పైలట్ సైన్ ఇన్',
     role_admin: 'జిల్లా అడ్మిన్', role_mandal: 'మండల ధృవీకరణ అధికారి', role_field: 'క్షేత్ర స్థాయి / RSK',
     download_apk: 'ఆండ్రాయిడ్ APK డౌన్‌లోడ్', download_latest_apk: 'తాజా APK డౌన్‌లోడ్', android_apk: 'ఆండ్రాయిడ్ APK',
@@ -1667,6 +1662,7 @@ async function boot() {
 }
 
 function setupGoogleLogin() {
+  const box = document.getElementById('googleBox');
   if (state.config?.google_enabled && state.config?.google_client_id) {
     if (document.getElementById('gsi-script')) return;
     const sc = document.createElement('script');
@@ -1687,15 +1683,16 @@ function setupGoogleLogin() {
             } catch (e) { showLoginError(e.message); }
           },
         });
+        box.classList.remove('hidden');
         google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), { theme: 'outline', size: 'large', width: 280, text: 'continue_with' });
       } catch {
-        document.getElementById('googleSetupNote').classList.remove('hidden');
+        box.classList.add('hidden');
       }
     };
-    sc.onerror = () => document.getElementById('googleSetupNote').classList.remove('hidden');
+    sc.onerror = () => box.classList.add('hidden');
     document.head.appendChild(sc);
   } else {
-    document.getElementById('googleSetupNote').classList.remove('hidden');
+    box.classList.add('hidden');
   }
 }
 
