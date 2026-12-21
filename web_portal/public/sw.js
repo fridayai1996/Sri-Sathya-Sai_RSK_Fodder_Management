@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'sss-rsk-fmis-shell-v3';
+const CACHE_NAME = 'sss-rsk-fmis-shell-v4';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

@@ -124,6 +124,14 @@ RSK-002,Sample Two,Hindupur,GP B,Village B,N
       expect(villages[1].mandal, 'Hindupur');
       expect(villages[1].active, isFalse);
     });
+
+    test('neutralizes CSV spreadsheet formula injection while keeping negative numbers', () {
+      expect(CsvService.escape('=SUM(A1:A2)'), "'=SUM(A1:A2)");
+      expect(CsvService.escape('@cmd'), "'@cmd");
+      expect(CsvService.escape('+1+1'), "'+1+1");
+      expect(CsvService.escape('-12.50'), '-12.50');
+      expect(CsvService.escape(-5), '-5');
+    });
   });
 
   group('FmisDatabase RBAC & workflow', () {

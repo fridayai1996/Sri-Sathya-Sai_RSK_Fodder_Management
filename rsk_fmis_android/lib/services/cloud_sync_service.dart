@@ -5,6 +5,13 @@ import '../models/fodder_report.dart';
 import '../models/village.dart';
 import 'update_service.dart';
 
+class CloudAuthException implements Exception {
+  final String message;
+  const CloudAuthException(this.message);
+  @override
+  String toString() => message;
+}
+
 class CloudConfig {
   final bool googleEnabled;
   final String? googleClientId;
@@ -186,6 +193,21 @@ class CloudSyncService {
     return body;
   }
 
+  static Future<void> logout({
+    required String baseUrl,
+    required String token,
+  }) async {
+    if (token.isEmpty) return;
+    try {
+      await http
+          .post(
+            Uri.parse('${_base(baseUrl)}/api/auth/logout'),
+            headers: {'Authorization': 'Bearer $token'},
+          )
+          .timeout(const Duration(seconds: 6));
+    } catch (_) {}
+  }
+
   static Future<List<Village>> pullVillages({
     required String baseUrl,
     required String token,
@@ -194,6 +216,9 @@ class CloudSyncService {
       Uri.parse('${_base(baseUrl)}/api/villages'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 12));
+    if (res.statusCode == 401) {
+      throw const CloudAuthException('Cloud session expired. Sign in online again to sync.');
+    }
     if (res.statusCode != 200) {
       throw StateError('Unable to fetch villages (${res.statusCode})');
     }
@@ -309,6 +334,10 @@ class CloudSyncService {
         continue;
       }
 
+      if (res.statusCode == 401) {
+        throw const CloudAuthException('Cloud session expired. Sign in online again to sync.');
+      }
+
       throw StateError('Batch sync failed (${res.statusCode})');
     }
 
@@ -331,6 +360,9 @@ class CloudSyncService {
       Uri.parse('${_base(baseUrl)}/api/reports$q'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 12));
+    if (res.statusCode == 401) {
+      throw const CloudAuthException('Cloud session expired. Sign in online again to sync.');
+    }
     if (res.statusCode != 200) {
       throw StateError('Unable to fetch cloud reports (${res.statusCode})');
     }

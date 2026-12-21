@@ -522,7 +522,7 @@
     </div>
 
     <div class="login-card">
-      <div id="loginPilotBanner" class="pilot-banner" data-i18n="pilot_banner">
+      <div id="loginPilotBanner" class="pilot-banner hidden" data-i18n="pilot_banner">
         Pilot mode: shared cloud database (Cloudflare D1) with synthetic sample data. Import the official 348 RSK CSV before district rollout.
       </div>
 
@@ -543,13 +543,8 @@
         <div id="googleBtnWrap"></div>
       </div>
 
-      <div id="pilotQuickWrap" style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px">
-        <div style="font-size:11.5px;font-weight:700;color:var(--muted)" data-i18n="quick_pilot">Quick pilot sign-in</div>
-        <div class="demo-chips">
-          <button type="button" class="demo-btn" data-quick-u="admin" data-quick-p="PilotAdmin#2026" data-i18n="role_admin">District Admin</button>
-          <button type="button" class="demo-btn" data-quick-u="mandal_ptp" data-quick-p="PilotMandal#2026" data-i18n="role_mandal">Mandal Verifier</button>
-          <button type="button" class="demo-btn" data-quick-u="field_ptp01" data-quick-p="PilotField#2026" data-i18n="role_field">Field / RSK</button>
-        </div>
+      <div id="pilotQuickWrap" class="hidden" style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px">
+        <div class="muted-note" data-i18n="pilot_hint">Pilot environment is active. Use your assigned officer credentials to sign in.</div>
       </div>
 
       <div style="text-align:center;margin-top:14px">
@@ -1286,6 +1281,7 @@ const I18N = {
     username: 'Username', password: 'Password', password_min12: 'Password (12+ chars) *',
     sign_in: 'Sign In', sign_out: 'Sign Out',
     quick_pilot: 'Quick pilot sign-in',
+    pilot_hint: 'Pilot environment is active. Use your assigned officer credentials to sign in.',
     role_admin: 'District Admin', role_mandal: 'Mandal Verifier', role_field: 'Field / RSK',
     download_apk: 'Download Android APK', download_latest_apk: 'Download Latest APK', android_apk: 'Android APK',
     gov_ap: 'Government of Andhra Pradesh',
@@ -1371,6 +1367,7 @@ const I18N = {
     username: 'వినియోగదారు పేరు', password: 'పాస్‌వర్డ్', password_min12: 'పాస్‌వర్డ్ (కనీసం 12 అక్షరాలు) *',
     sign_in: 'సైన్ ఇన్', sign_out: 'సైన్ అవుట్',
     quick_pilot: 'త్వరిత పైలట్ సైన్ ఇన్',
+    pilot_hint: 'పైలట్ పర్యావరణం సక్రియంగా ఉంది. మీ కేటాయించిన ఖాతాతో సైన్ ఇన్ చేయండి.',
     role_admin: 'జిల్లా అడ్మిన్', role_mandal: 'మండల ధృవీకరణ అధికారి', role_field: 'క్షేత్ర స్థాయి / RSK',
     download_apk: 'ఆండ్రాయిడ్ APK డౌన్‌లోడ్', download_latest_apk: 'తాజా APK డౌన్‌లోడ్', android_apk: 'ఆండ్రాయిడ్ APK',
     gov_ap: 'ఆంధ్రప్రదేశ్ ప్రభుత్వం',
@@ -1505,15 +1502,35 @@ function closeDrawer() {
 async function api(path, opts = {}) {
   const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
-  const res = await fetch(path, { ...opts, headers });
-  if (res.headers.get('Content-Type')?.includes('text/csv')) return res.text();
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const error = new Error(data.error || `Request failed (${res.status})`);
-    error.status = res.status;
-    throw error;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), opts.timeoutMs || 20000);
+  try {
+    const res = await fetch(path, { ...opts, headers, signal: controller.signal });
+    if (res.headers.get('Content-Type')?.includes('text/csv')) {
+      if (!res.ok) {
+        const error = new Error(`Export failed (${res.status})`);
+        error.status = res.status;
+        throw error;
+      }
+      return res.text();
+    }
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && state.token && !path.startsWith('/api/auth/login') && !path.startsWith('/api/auth/me')) {
+      await logout(true);
+      toast('Session expired. Please sign in again.');
+    }
+    if (!res.ok) {
+      const error = new Error(data.error || `Request failed (${res.status})`);
+      error.status = res.status;
+      throw error;
+    }
+    return data;
+  } catch (err) {
+    if (err?.name === 'AbortError') throw new Error('Request timed out. Please check your connection and try again.');
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
-  return data;
 }
 
 /* ==================== BILINGUAL I18N ==================== */
@@ -1631,7 +1648,10 @@ async function boot() {
       gStatus.textContent = 'Username & Password';
       gStatus.className = 'pill pill-info';
     }
-    if (state.config && state.config.pilot_mode === false) {
+    if (state.config && state.config.pilot_mode === true) {
+      document.getElementById('pilotQuickWrap').classList.remove('hidden');
+      document.getElementById('loginPilotBanner').classList.remove('hidden');
+    } else {
       document.getElementById('pilotQuickWrap').classList.add('hidden');
       document.getElementById('loginPilotBanner').classList.add('hidden');
     }
@@ -1710,8 +1730,10 @@ async function doLogin(username, password) {
   } catch (e) { showLoginError(e.message); }
 }
 
-async function logout() {
-  try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+async function logout(skipServer = false) {
+  if (!skipServer && state.token) {
+    try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+  }
   localStorage.removeItem('fmis_token');
   state.token = '';
   state.user = null;
@@ -2490,11 +2512,12 @@ async function deleteRep(id) {
 
 async function downloadCsv() {
   try {
-    const csv = await api('/api/export/csv');
+    const period = document.getElementById('periodInput').value || nowPeriod();
+    const csv = await api(`/api/export/csv?period=${encodeURIComponent(period)}`);
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `sss_rsk_fodder_reports_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `sss_rsk_fodder_reports_${period}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -2797,7 +2820,7 @@ document.getElementById('loginForm').addEventListener('submit', e => {
   e.preventDefault();
   doLogin(document.getElementById('loginUser').value, document.getElementById('loginPass').value);
 });
-document.getElementById('logoutBtn').addEventListener('click', logout);
+document.getElementById('logoutBtn').addEventListener('click', () => logout(false));
 document.getElementById('heroNewReportBtn').addEventListener('click', () => openReportModal());
 document.getElementById('repNewBtn').addEventListener('click', () => openReportModal());
 document.getElementById('periodInput').addEventListener('change', loadAll);

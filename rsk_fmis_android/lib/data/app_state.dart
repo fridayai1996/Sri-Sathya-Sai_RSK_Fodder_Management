@@ -28,7 +28,7 @@ class AppState extends ChangeNotifier {
   String period = SeedData.currentPeriod();
   String syncUrl = UpdateService.defaultServerUrl;
   String cloudToken = '';
-  String appVersion = '1.3.1';
+  String appVersion = '1.3.2';
   String? lastSyncTime;
   int pendingSyncCount = 0;
   bool? cloudOnline; // null = unchecked, true = online, false = offline
@@ -210,8 +210,8 @@ class AppState extends ChangeNotifier {
       await reloadData();
       unawaited(_autoSyncIfOnline());
       return null;
-    } catch (e) {
-      return 'Google Sign-In could not complete: $e';
+    } catch (_) {
+      return 'Google Sign-In could not complete. Please check your connection and try again.';
     } finally {
       loading = false;
       notifyListeners();
@@ -338,6 +338,11 @@ class AppState extends ChangeNotifier {
         pulledReports: pulledReports,
         message: 'Synced: ${parts.join(', ')}.',
       );
+    } on CloudAuthException catch (e) {
+      cloudToken = '';
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('fmis_cloud_token');
+      return SyncResult(message: e.message);
     } catch (_) {
       cloudOnline = false;
       return const SyncResult(
@@ -350,6 +355,10 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    final prevToken = cloudToken;
+    if (prevToken.isNotEmpty) {
+      unawaited(CloudSyncService.logout(baseUrl: syncUrl, token: prevToken));
+    }
     currentUser = null;
     cloudToken = '';
     villages = [];

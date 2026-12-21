@@ -1,0 +1,30 @@
+{
+  "name": "sss_rsk_fodder_management_forms_and_dashboard",
+  "version": "1.0.0",
+  "description": "Sri Sathya Sai District RSK Fodder Management (FMIS) — Android app, Web Portal, Cloudflare D1 API, and Excel toolkit",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/issues"
+  },
+  "homepage": "https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management#readme",
+  "dependencies": {
+    "@astryxdesign/cli": "^0.7.31",
+    "@astryxdesign/core": "^0.7.31",
+    "@astryxdesign/theme-neutral": "^0.7.31",
+    "@stylexjs/stylex": "^0.19.2"
+  }
+}

@@ -56,8 +56,15 @@ class CsvService {
     'Verified by',
   ];
 
+  static final _formulaStartRe = RegExp(r'^[=+\-@\t\r]');
+  static final _numericRe = RegExp(r'^-?\d+(\.\d+)?$');
+
   static String escape(Object? v) {
-    final s = (v ?? '').toString();
+    var s = (v ?? '').toString();
+    // Neutralize spreadsheet formula injection on non-numeric strings (keeps valid negative numbers intact).
+    if (v is String && _formulaStartRe.hasMatch(s) && !_numericRe.hasMatch(s)) {
+      s = "'$s";
+    }
     if (s.contains(',') || s.contains('"') || s.contains('\n') || s.contains('\r')) {
       return '"${s.replaceAll('"', '""')}"';
     }

@@ -7,7 +7,7 @@
  * Set GOOGLE_CLIENT_ID secret/var to enable live Google Sign-In verification.
  */
 
-export const WORKER_VERSION = '1.3.0';
+export const WORKER_VERSION = '1.3.2';
 
 const RATE_LIMIT_MAX_ATTEMPTS = 20;
 const RATE_LIMIT_WINDOW_SECONDS = 15 * 60;
@@ -36,6 +36,8 @@ const SEC_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'DENY',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
 export const CSV_HEADERS = [
@@ -602,10 +604,10 @@ async function ensureSeeded(env) {
   await env.DB.prepare(
     'INSERT OR IGNORE INTO app_releases(version,build_number,download_url,release_notes,force_update,published_at) VALUES(?,?,?,?,0,?)'
   ).bind(
-    '1.2.0',
-    3,
-    `https://github.com/${env.GITHUB_REPO || 'fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management'}/releases/download/v1.2.0-pilot/SSS-RSK-FMIS-v1.2.0-pilot.apk`,
-    'In-app auto-update check, shared Cloudflare D1 cloud sync, unified web portal link, and Google Sign-In option.',
+    '1.3.2',
+    6,
+    `https://github.com/${env.GITHUB_REPO || 'fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management'}/releases/download/v1.3.2-pilot/SSS-RSK-FMIS-v1.3.2-pilot.apk`,
+    'Production hardening: HSTS & Permissions-Policy headers, CI/CD fixes, Android backup disabled, CSV formula neutralization, session revocation & expiry handling.',
     now
   ).run();
 }
