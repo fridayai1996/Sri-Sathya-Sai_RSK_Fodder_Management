@@ -1,0 +1,210 @@
+name: Deploy Web Portal & Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web_portal/**'
+      - '.github/workflows/deploy_web.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'web_portal/**'
+      - '.github/workflows/deploy_web.yml'
+  workflow_dispatch:
+    inputs:
+      apply_migrations:
+        description: 'Apply pending D1 migrations (--remote) before deploying Worker'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate Worker, Portal & D1 Migrations
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Syntax-check Worker script
+        run: node -c web_portal/src/worker.js
+
+      - name: Validate wrangler.jsonc syntax (comments stripped)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "web_portal/wrangler.jsonc";
+            if (!fs.existsSync(path)) { console.log("No wrangler.jsonc found, skipping."); process.exit(0); }
+            const raw = fs.readFileSync(path, "utf8");
+            const cleaned = raw.replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+            const cfg = JSON.parse(cleaned);
+            if (!cfg.name || !cfg.main) {
+              throw new Error("wrangler.jsonc must define name and main");
+            }
+            console.log("Valid wrangler.jsonc:", cfg.name, "main:", cfg.main);
+          '
+
+      - name: Validate PWA manifest.json (if present)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "web_portal/public/manifest.json";
+            if (!fs.existsSync(path)) {
+              console.log("::notice::web_portal/public/manifest.json not present yet; skipping.");
+              process.exit(0);
+            }
+            const manifest = JSON.parse(fs.readFileSync(path, "utf8"));
+            if (!manifest.name || !manifest.short_name || !manifest.start_url) {
+              throw new Error("manifest.json must define name, short_name, and start_url");
+            }
+            console.log("Valid manifest.json:", manifest.name, "(", manifest.short_name, ")");
+          '
+
+      - name: Validate inline <script> syntax in index.html
+        run: |
+          node -e '
+            const fs = require("fs");
+            const os = require("os");
+            const path = require("path");
+            const { execFileSync } = require("child_process");
+
+            const htmlPath = "web_portal/public/index.html";
+            const html = fs.readFileSync(htmlPath, "utf8");
+            const regex = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+            let match;
+            let idx = 0;
+            let checked = 0;
+            while ((match = regex.exec(html)) !== null) {
+              const attrs = match[1] || "";
+              const body = match[2] || "";
+              idx++;
+              if (/\bsrc\s*=/i.test(attrs) || !body.trim()) continue;
+              const tmp = path.join(os.tmpdir(), `portal_inline_${idx}.js`);
+              fs.writeFileSync(tmp, body, "utf8");
+              try {
+                execFileSync(process.execPath, ["--check", tmp], { stdio: "inherit" });
+                checked++;
+              } finally {
+                fs.rmSync(tmp, { force: true });
+              }
+            }
+            console.log(`Checked ${checked} inline <script> block(s) in ${htmlPath}.`);
+          '
+
+      - name: Syntax-check Service Worker (if present)
+        run: |
+          if [ -f web_portal/public/sw.js ]; then
+            node --check web_portal/public/sw.js
+            echo "Valid web_portal/public/sw.js"
+          else
+            echo "::notice::web_portal/public/sw.js not present yet; skipping."
+          fi
+
+      - name: Validate D1 SQL migrations in order
+        run: |
+          python3 - <<'PY'
+          import glob, sqlite3, sys
+
+          files = sorted(glob.glob("web_portal/migrations/*.sql"))
+          if not files:
+              print("ERROR: No SQL migration files found under web_portal/migrations/")
+              sys.exit(1)
+
+          conn = sqlite3.connect(":memory:")
+          conn.execute("PRAGMA foreign_keys = ON;")
+          for f in files:
+              with open(f, "r", encoding="utf-8") as fh:
+                  sql = fh.read().strip()
+              if not sql:
+                  print(f"ERROR: Empty migration file: {f}")
+                  sys.exit(1)
+              conn.executescript(sql)
+              print(f"OK: {f}")
+
+          tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
+          print("Tables created:", ", ".join(tables))
+          PY
+
+      - name: Run Worker unit tests
+        run: |
+          if compgen -G "web_portal/tests/*.test.mjs" > /dev/null; then
+            node --test web_portal/tests/*.test.mjs
+          else
+            echo "::notice::No web_portal/tests/*.test.mjs files found yet; skipping."
+          fi
+
+  deploy:
+    name: Deploy to Cloudflare Workers
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Cloudflare deploy secret
+        id: cf_check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CF_TOKEN" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CLOUDFLARE_API_TOKEN secret is not set — skipping Cloudflare Workers deployment so CI stays green. Add it under Settings > Secrets and variables > Actions (see docs/PRODUCTION_GUIDE.md)."
+            {
+              echo "### Cloudflare Workers Deploy Skipped"
+              echo ""
+              echo "All validation and unit tests passed. Add \`CLOUDFLARE_API_TOKEN\` (and optionally \`CLOUDFLARE_ACCOUNT_ID\`) in **Settings → Secrets and variables → Actions** to enable automatic free-tier deployments. See \`docs/PRODUCTION_GUIDE.md\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Apply D1 migrations (manual dispatch opt-in)
+        if: steps.cf_check.outputs.configured == 'true' && inputs.apply_migrations == true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: web_portal
+          command: d1 migrations apply sss-rsk-fmis-db --remote
+
+      - name: Deploy Worker & PWA assets
+        if: steps.cf_check.outputs.configured == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: web_portal
+          command: deploy
+
+      - name: Post-deploy smoke test
+        if: steps.cf_check.outputs.configured == 'true'
+        run: |
+          BASE="https://sss-rsk-fmis.sss-collector-peshi.workers.dev"
+          echo "Checking ${BASE}/api/health ..."
+          curl -sf --max-time 15 "${BASE}/api/health" || echo "::warning::/api/health check did not return 200."
+          echo ""
+          echo "Checking ${BASE}/api/config ..."
+          curl -sf --max-time 15 "${BASE}/api/config"
+          echo ""
+          {
+            echo "### Cloudflare Workers Deploy Succeeded"
+            echo ""
+            echo "- **URL:** ${BASE}"
+            echo "- **D1 Database:** \`sss-rsk-fmis-db\`"
+          } >> "$GITHUB_STEP_SUMMARY"

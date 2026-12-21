@@ -207,16 +207,187 @@ RSK-002,Sample Two,Hindupur,GP B,Village B,N
       expect(PasswordHasher.verify('SecretPass123!', s1, h), isTrue);
       expect(PasswordHasher.verify('WrongPass!', s1, h), isFalse);
     });
+
+    test('tracks sync_status lifecycle (pending_sync -> synced)', () async {
+      final admin = (await fmis.authenticate(
+        SeedData.demoAdminUser,
+        SeedData.demoAdminPass,
+      ))!;
+      final villages = await fmis.listVillagesForUser(admin);
+      final target = villages.firstWhere((v) => v.village == 'Kotnur');
+      final period = SeedData.currentPeriod();
+
+      expect(await fmis.countPendingSyncReports(user: admin), 0);
+
+      // Save new report offline -> pending_sync
+      final report = FodderReport(
+        clientUuid: 'uuid-sync-001',
+        villageId: target.id!,
+        period: period,
+        cattle: 120,
+        dryAvailable: 80,
+        dryRequired: 100,
+        status: ReportStatus.submitted,
+        updatedAt: '2026-12-20T09:00:00Z',
+      );
+      await fmis.saveReport(report, actor: admin);
+
+      var saved = await fmis.getReportForVillagePeriod(target.id!, period);
+      expect(saved, isNotNull);
+      expect(saved!.syncStatus, 'pending_sync');
+      expect(saved.updatedAt, endsWith('Z'));
+      expect(await fmis.countPendingSyncReports(user: admin), 1);
+
+      final pendingList = await fmis.listPendingSyncReports(user: admin);
+      expect(pendingList.map((r) => r.clientUuid), contains('uuid-sync-001'));
+
+      // Server confirms sync -> synced
+      await fmis.markReportsSynced(['uuid-sync-001']);
+      saved = await fmis.getReportForVillagePeriod(target.id!, period);
+      expect(saved!.syncStatus, 'synced');
+      expect(await fmis.countPendingSyncReports(user: admin), 0);
+
+      // Verify action marks report pending_sync again with UTC timestamp
+      await fmis.verifyReport(saved.id!, admin);
+      saved = await fmis.getReportForVillagePeriod(target.id!, period);
+      expect(saved!.status, ReportStatus.verified);
+      expect(saved.syncStatus, 'pending_sync');
+      expect(saved.updatedAt, endsWith('Z'));
+      expect(saved.verifiedAt, endsWith('Z'));
+      expect(await fmis.countPendingSyncReports(user: admin), 1);
+    });
+
+    test('upsertReportFromCloud preserves local pending_sync edits and merges newer cloud reports', () async {
+      final admin = (await fmis.authenticate(
+        SeedData.demoAdminUser,
+        SeedData.demoAdminPass,
+      ))!;
+      final villages = await fmis.listVillagesForUser(admin);
+      final kotnur = villages.firstWhere((v) => v.village == 'Kotnur');
+      final rAnant = villages.firstWhere((v) => v.village == 'R. Anantapuram');
+      final period = SeedData.currentPeriod();
+
+      // 1. Insert brand-new report from cloud -> stored as synced
+      final inserted = await fmis.upsertReportFromCloud({
+        'client_uuid': 'cloud-uuid-001',
+        'rsk_code': rAnant.rskCode,
+        'village': rAnant.village,
+        'period': period,
+        'cattle': 210,
+        'dry_available': 100,
+        'dry_required': 120,
+        'water_shortage': true,
+        'status': 'Submitted',
+        'updated_at': '2026-12-20T10:00:00Z',
+      });
+      expect(inserted, isTrue);
+      var pulled = await fmis.getReportForVillagePeriod(rAnant.id!, period);
+      expect(pulled, isNotNull);
+      expect(pulled!.syncStatus, 'synced');
+      expect(pulled.cattle, 210);
+      expect(pulled.waterShortage, isTrue);
+
+      // 2. Older cloud snapshot does NOT overwrite newer synced local copy
+      final skippedOlder = await fmis.upsertReportFromCloud({
+        'client_uuid': 'cloud-uuid-001',
+        'rsk_code': rAnant.rskCode,
+        'village': rAnant.village,
+        'period': period,
+        'cattle': 99,
+        'status': 'Draft',
+        'updated_at': '2026-12-19T10:00:00Z',
+      });
+      expect(skippedOlder, isFalse);
+      pulled = await fmis.getReportForVillagePeriod(rAnant.id!, period);
+      expect(pulled!.cattle, 210);
+
+      // 3. Newer cloud verification DOES update synced local copy
+      final updatedNewer = await fmis.upsertReportFromCloud({
+        'client_uuid': 'cloud-uuid-001',
+        'rsk_code': rAnant.rskCode,
+        'village': rAnant.village,
+        'period': period,
+        'cattle': 215,
+        'status': 'Verified',
+        'verified_by': 'admin',
+        'verified_at': '2026-12-21T08:00:00Z',
+        'updated_at': '2026-12-21T08:00:00Z',
+      });
+      expect(updatedNewer, isTrue);
+      pulled = await fmis.getReportForVillagePeriod(rAnant.id!, period);
+      expect(pulled!.cattle, 215);
+      expect(pulled.status, ReportStatus.verified);
+      expect(pulled.verifiedBy, 'admin');
+
+      // 4. Local pending_sync edit MUST NOT be overwritten even by a future cloud timestamp
+      await fmis.saveReport(
+        FodderReport(
+          clientUuid: 'local-pending-001',
+          villageId: kotnur.id!,
+          period: period,
+          cattle: 333,
+          status: ReportStatus.submitted,
+          updatedAt: '2026-12-20T09:00:00Z',
+        ),
+        actor: admin,
+      );
+      final overwritten = await fmis.upsertReportFromCloud({
+        'client_uuid': 'local-pending-001',
+        'rsk_code': kotnur.rskCode,
+        'village': kotnur.village,
+        'period': period,
+        'cattle': 5,
+        'status': 'Verified',
+        'updated_at': '2099-01-01T00:00:00Z',
+      });
+      expect(overwritten, isFalse);
+      final localRow = await fmis.getReportForVillagePeriod(kotnur.id!, period);
+      expect(localRow!.cattle, 333);
+      expect(localRow.syncStatus, 'pending_sync');
+    });
   });
 
-  group('UpdateService semver comparison', () {
-    test('detects newer versions including pilot suffixes', () {
+  group('UpdateService & AppUpdateInfo', () {
+    test('detects newer versions including v-prefix, pilot suffixes, and build numbers', () {
       expect(UpdateService.isNewer('1.1.0', '1.2.0'), isTrue);
       expect(UpdateService.isNewer('1.1.0', 'v1.2.0-pilot'), isTrue);
       expect(UpdateService.isNewer('1.2.0', '2.0.0'), isTrue);
       expect(UpdateService.isNewer('1.2.0', '1.2.1'), isTrue);
       expect(UpdateService.isNewer('1.2.0', '1.2.0'), isFalse);
       expect(UpdateService.isNewer('1.2.0', 'v1.1.9-pilot'), isFalse);
+      expect(UpdateService.isNewer('1.3.0+3', '1.3.0+4'), isTrue);
+      expect(UpdateService.isNewer('1.3.0+4', 'v1.3.0+4'), isFalse);
+      expect(UpdateService.isNewer('1.3.0+4', 'v1.3.0+2-pilot'), isFalse);
+      expect(UpdateService.isNewer('1.2.0+9', '1.3.0+1'), isTrue);
+    });
+
+    test('parses AppUpdateInfo JSON including optional sha256 and enforces HTTPS', () {
+      final info = AppUpdateInfo.fromJson({
+        'version': '1.3.0',
+        'build_number': 4,
+        'download_url': 'https://github.com/example/app.apk',
+        'release_notes': 'Two-way sync',
+        'force_update': true,
+        'sha256': 'abc123def456',
+      });
+      expect(info.version, '1.3.0');
+      expect(info.buildNumber, 4);
+      expect(info.forceUpdate, isTrue);
+      expect(info.sha256, 'abc123def456');
+      expect(info.source, 'server');
+
+      final blankHash = AppUpdateInfo.fromJson({
+        'version': '1.3.1',
+        'download_url': 'https://github.com/example/app.apk',
+        'sha256': '   ',
+      });
+      expect(blankHash.sha256, isNull);
+      expect(blankHash.forceUpdate, isFalse);
+
+      expect(UpdateService.isHttpsUrl('https://sss-rsk-fmis.sss-collector-peshi.workers.dev'), isTrue);
+      expect(UpdateService.isHttpsUrl('http://insecure.example.com/app.apk'), isFalse);
+      expect(UpdateService.isHttpsUrl('javascript:alert(1)'), isFalse);
+      expect(UpdateService.isHttpsUrl(''), isFalse);
     });
   });
 }

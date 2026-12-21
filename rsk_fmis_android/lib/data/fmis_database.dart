@@ -365,9 +365,10 @@ class FmisDatabase {
       throw StateError('Verified reports cannot be modified by Field users.');
     }
 
-    final now = DateTime.now().toIso8601String();
+    final now = DateTime.now().toUtc().toIso8601String();
     final data = report.toDbMap();
     data['updated_at'] = now;
+    data['sync_status'] = 'pending_sync';
     if (existing != null) {
       data['id'] = existing.id;
       data['client_uuid'] = existing.clientUuid;
@@ -386,16 +387,209 @@ class FmisDatabase {
     }
   }
 
+  Future<int> countPendingSyncReports({required FmisUser user}) async {
+    final d = await db;
+    final whereParts = <String>["r.sync_status = 'pending_sync'"];
+    final args = <Object?>[];
+    if (user.isMandal) {
+      whereParts.add('v.mandal = ?');
+      args.add(user.mandal);
+    } else if (user.isField) {
+      whereParts.add('v.rsk_code = ?');
+      args.add(user.rskCode);
+    }
+    final rows = await d.rawQuery('''
+      SELECT COUNT(*) AS n
+      FROM reports r
+      JOIN villages v ON v.id = r.village_id
+      WHERE ${whereParts.join(' AND ')}
+    ''', args);
+    return Sqflite.firstIntValue(rows) ?? 0;
+  }
+
+  Future<List<FodderReport>> listPendingSyncReports({
+    required FmisUser user,
+  }) async {
+    final d = await db;
+    final whereParts = <String>["r.sync_status = 'pending_sync'"];
+    final args = <Object?>[];
+    if (user.isMandal) {
+      whereParts.add('v.mandal = ?');
+      args.add(user.mandal);
+    } else if (user.isField) {
+      whereParts.add('v.rsk_code = ?');
+      args.add(user.rskCode);
+    }
+    final rows = await d.rawQuery('''
+      SELECT r.*, v.mandal, v.rsk_code, v.rsk_name, v.gp, v.village
+      FROM reports r
+      JOIN villages v ON v.id = r.village_id
+      WHERE ${whereParts.join(' AND ')}
+      ORDER BY r.updated_at ASC
+    ''', args);
+    return rows.map(FodderReport.fromMap).toList();
+  }
+
+  Future<void> markReportsSynced(Iterable<String> clientUuids) async {
+    final ids = clientUuids.where((u) => u.trim().isNotEmpty).toSet().toList();
+    if (ids.isEmpty) return;
+    final d = await db;
+    final placeholders = List.filled(ids.length, '?').join(',');
+    await d.update(
+      'reports',
+      {'sync_status': 'synced'},
+      where: 'client_uuid IN ($placeholders)',
+      whereArgs: ids,
+    );
+  }
+
+  /// Inserts or updates a report pulled from the shared cloud database (D1).
+  /// - Never silently overwrites local `pending_sync` edits.
+  /// - Only overwrites existing `synced` / `local_only` rows when cloud
+  ///   `updated_at` is newer (or equal when upgrading `local_only` -> `synced`).
+  /// Returns true if a local row was inserted or updated.
+  Future<bool> upsertReportFromCloud(Map<String, dynamic> cloud) async {
+    final d = await db;
+    final rskCode = (cloud['rsk_code'] ?? '').toString().trim();
+    final villageName = (cloud['village'] ?? '').toString().trim();
+    final period = (cloud['period'] ?? '').toString().trim();
+    if (period.isEmpty || villageName.isEmpty) return false;
+
+    final vRows = rskCode.isNotEmpty
+        ? await d.query(
+            'villages',
+            where: 'rsk_code = ? AND village = ?',
+            whereArgs: [rskCode, villageName],
+            limit: 1,
+          )
+        : await d.query(
+            'villages',
+            where: 'village = ?',
+            whereArgs: [villageName],
+            limit: 1,
+          );
+    if (vRows.isEmpty) return false;
+    final villageId = vRows.first['id'] as int;
+
+    final cloudUuid = (cloud['client_uuid'] ?? '').toString().trim();
+    FodderReport? existing;
+    if (cloudUuid.isNotEmpty) {
+      final byUuid = await d.rawQuery('''
+        SELECT r.*, v.mandal, v.rsk_code, v.rsk_name, v.gp, v.village
+        FROM reports r
+        JOIN villages v ON v.id = r.village_id
+        WHERE r.client_uuid = ?
+        LIMIT 1
+      ''', [cloudUuid]);
+      if (byUuid.isNotEmpty) existing = FodderReport.fromMap(byUuid.first);
+    }
+    existing ??= await getReportForVillagePeriod(villageId, period);
+
+    final cloudUpdated = (cloud['updated_at'] ?? '').toString().trim();
+    if (existing != null) {
+      if (existing.syncStatus == 'pending_sync') {
+        // Preserve un-synced local offline edits.
+        return false;
+      }
+      final cmp = _compareTimestamps(cloudUpdated, existing.updatedAt);
+      if (existing.syncStatus == 'synced' && cmp <= 0) {
+        return false;
+      }
+      if (existing.syncStatus == 'local_only' && cmp < 0) {
+        return false;
+      }
+    }
+
+    int asInt(String k) {
+      final v = cloud[k];
+      if (v is num) return v.toInt();
+      return int.tryParse('$v') ?? 0;
+    }
+
+    double asDouble(String k) {
+      final v = cloud[k];
+      if (v is num) return v.toDouble();
+      return double.tryParse('$v') ?? 0.0;
+    }
+
+    final rawWater = cloud['water_shortage'];
+    final waterShortage =
+        (rawWater == true || rawWater == 1 || '$rawWater' == '1') ? 1 : 0;
+
+    final data = <String, Object?>{
+      'village_id': villageId,
+      'period': period,
+      'vaa_name': (cloud['vaa_name'] ?? '').toString(),
+      'vaha_name': (cloud['vaha_name'] ?? '').toString(),
+      'cattle': asInt('cattle'),
+      'buffalo': asInt('buffalo'),
+      'sheep': asInt('sheep'),
+      'goats': asInt('goats'),
+      'dry_available': asDouble('dry_available'),
+      'green_available': asDouble('green_available'),
+      'dry_required': asDouble('dry_required'),
+      'green_required': asDouble('green_required'),
+      'ind_farmers': asInt('ind_farmers'),
+      'ind_acres': asDouble('ind_acres'),
+      'ind_expected_mt': asDouble('ind_expected_mt'),
+      'comm_acres': asDouble('comm_acres'),
+      'comm_expected_mt': asDouble('comm_expected_mt'),
+      'tank_proposed_acres': asDouble('tank_proposed_acres'),
+      'tank_sown_acres': asDouble('tank_sown_acres'),
+      'tank_expected_mt': asDouble('tank_expected_mt'),
+      'seed_variety': (cloud['seed_variety'] ?? FodderReport.seedVarieties.first).toString(),
+      'seed_received_kg': asDouble('seed_received_kg'),
+      'seed_distributed_kg': asDouble('seed_distributed_kg'),
+      'seed_additional_kg': asDouble('seed_additional_kg'),
+      'farmers_given_seed': asInt('farmers_given_seed'),
+      'trough_total': asInt('trough_total'),
+      'trough_water': asInt('trough_water'),
+      'trough_repair': asInt('trough_repair'),
+      'trough_additional': asInt('trough_additional'),
+      'water_shortage': waterShortage,
+      'drought_measures':
+          (cloud['drought_measures'] ?? FodderReport.droughtMeasureOptions.first).toString(),
+      'immediate_fodder_needed_mt': asDouble('immediate_fodder_needed_mt'),
+      'remarks': (cloud['remarks'] ?? '').toString(),
+      'status': ReportStatus.fromLabel((cloud['status'] ?? 'Submitted').toString()).label,
+      'sync_status': 'synced',
+      'review_note': (cloud['review_note'] ?? '').toString(),
+      'verified_by': cloud['verified_by']?.toString(),
+      'verified_at': cloud['verified_at']?.toString(),
+      'updated_at': cloudUpdated.isNotEmpty ? cloudUpdated : DateTime.now().toUtc().toIso8601String(),
+    };
+
+    if (existing != null) {
+      await d.update('reports', data, where: 'id = ?', whereArgs: [existing.id]);
+      return true;
+    } else {
+      data['client_uuid'] =
+          cloudUuid.isNotEmpty ? cloudUuid : PasswordHasher.generateUuid();
+      await d.insert('reports', data);
+      return true;
+    }
+  }
+
+  static int _compareTimestamps(String a, String b) {
+    final da = DateTime.tryParse(a);
+    final db = DateTime.tryParse(b);
+    if (da != null && db != null) {
+      return da.toUtc().compareTo(db.toUtc());
+    }
+    return a.compareTo(b);
+  }
+
   Future<void> verifyReport(int reportId, FmisUser actor) async {
     if (!actor.canVerify) {
       throw StateError('Only Mandal verifiers or District Admin can verify reports.');
     }
     final d = await db;
-    final now = DateTime.now().toIso8601String();
+    final now = DateTime.now().toUtc().toIso8601String();
     await d.update(
       'reports',
       {
         'status': ReportStatus.verified.label,
+        'sync_status': 'pending_sync',
         'verified_by': actor.username,
         'verified_at': now,
         'review_note': '',
@@ -416,11 +610,12 @@ class FmisDatabase {
       throw StateError('Only Mandal verifiers or District Admin can return reports.');
     }
     final d = await db;
-    final now = DateTime.now().toIso8601String();
+    final now = DateTime.now().toUtc().toIso8601String();
     await d.update(
       'reports',
       {
         'status': ReportStatus.needsRevision.label,
+        'sync_status': 'pending_sync',
         'review_note': note.trim(),
         'updated_at': now,
       },
@@ -442,7 +637,7 @@ class FmisDatabase {
       'actor': actor,
       'action': action,
       'note': note,
-      'created_at': DateTime.now().toIso8601String(),
+      'created_at': DateTime.now().toUtc().toIso8601String(),
     });
   }
 

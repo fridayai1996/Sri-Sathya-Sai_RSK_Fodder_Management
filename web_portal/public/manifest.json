@@ -1,0 +1,32 @@
+{
+  "name": "SSS RSK FMIS — Fodder Management Portal",
+  "short_name": "RSK-FMIS",
+  "description": "Sri Sathya Sai District RSK Fodder Management Information System — Unified Web Portal, Central D1 Database & Android APK.",
+  "start_url": "/",
+  "scope": "/",
+  "id": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F2F6FA",
+  "theme_color": "#0B2D5C",
+  "lang": "en-IN",
+  "categories": [
+    "government",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/assets/ap_govt_logo.png",
+      "sizes": "600x600",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/sss_district_logo.jpg",
+      "sizes": "1254x1254",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

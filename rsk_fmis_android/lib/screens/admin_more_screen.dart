@@ -11,12 +11,28 @@ import '../l10n/app_strings.dart';
 import '../services/update_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
+import 'home_shell.dart';
 import 'user_admin_screen.dart';
 import 'village_admin_screen.dart';
 
-class AdminMoreScreen extends StatelessWidget {
+class AdminMoreScreen extends StatefulWidget {
   final AppState state;
   const AdminMoreScreen({super.key, required this.state});
+
+  @override
+  State<AdminMoreScreen> createState() => _AdminMoreScreenState();
+}
+
+class _AdminMoreScreenState extends State<AdminMoreScreen> {
+  AppState get state => widget.state;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) state.refreshCloudHealth();
+    });
+  }
 
   Future<void> _exportCsv(BuildContext context) async {
     try {
@@ -80,8 +96,8 @@ class AdminMoreScreen extends StatelessWidget {
             ElevatedButton(
               onPressed: () {
                 final v = ctrl.text.trim();
-                if (v.isNotEmpty && !v.startsWith('https://')) {
-                  setLocal(() => urlError = 'Enter a URL starting with https://');
+                if (v.isNotEmpty && !UpdateService.isHttpsUrl(v)) {
+                  setLocal(() => urlError = 'Enter a valid URL starting with https://');
                   return;
                 }
                 Navigator.pop(ctx, v);
@@ -95,6 +111,7 @@ class AdminMoreScreen extends StatelessWidget {
     ctrl.dispose();
     if (saved != null) {
       await state.setSyncUrl(saved);
+      await state.refreshCloudHealth();
     }
   }
 
@@ -117,35 +134,24 @@ class AdminMoreScreen extends StatelessWidget {
       );
       return;
     }
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: !info.forceUpdate,
-      builder: (ctx) => AlertDialog(
-        title: Text('Update available: v${info.version}'),
-        content: Text(
-          'Installed: v${state.appVersion}\nLatest: v${info.version}\n\n${info.releaseNotes}',
-        ),
-        actions: [
-          if (!info.forceUpdate)
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
-          ElevatedButton.icon(
-            onPressed: () async {
-              final uri = Uri.tryParse(info.downloadUrl);
-              if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
-              if (ctx.mounted && !info.forceUpdate) Navigator.pop(ctx);
-            },
-            icon: const Icon(Icons.system_update_rounded, size: 18),
-            label: const Text('Update now'),
-          ),
-        ],
-      ),
-    );
+    await HomeShell.showUpdateDialog(context, state.appVersion, info);
   }
 
-  Future<void> _openWebPortal() async {
-    final base = state.syncUrl.isEmpty ? UpdateService.defaultServerUrl : state.syncUrl;
-    final uri = Uri.tryParse(base);
-    if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
+  Future<void> _openWebPortal({String fragment = ''}) async {
+    final base = state.syncUrl.trim().isEmpty
+        ? UpdateService.defaultServerUrl
+        : state.syncUrl.trim();
+    final target = fragment.isEmpty ? base : '$base$fragment';
+    if (!UpdateService.isHttpsUrl(target)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Blocked non-HTTPS portal URL.')),
+        );
+      }
+      return;
+    }
+    final uri = Uri.parse(target);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   void _showRules(BuildContext context) {
@@ -295,7 +301,38 @@ class AdminMoreScreen extends StatelessWidget {
                       const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.sync_rounded, color: AppColors.teal),
-                        title: const Text('Sync with cloud database', style: TextStyle(fontWeight: FontWeight.w600)),
+                        title: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                state.pendingSyncCount > 0
+                                    ? 'Sync with cloud database · ${state.pendingSyncCount} pending'
+                                    : 'Sync with cloud database',
+                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                            if (state.cloudOnline != null)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: state.cloudOnline!
+                                      ? AppColors.okBg
+                                      : AppColors.criticalBg,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  state.cloudOnline! ? 'Online' : 'Offline',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: state.cloudOnline!
+                                        ? AppColors.ok
+                                        : AppColors.critical,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                         subtitle: Text(
                           state.syncing
                               ? 'Syncing...'
@@ -373,11 +410,19 @@ class AdminMoreScreen extends StatelessWidget {
                         ListTile(
                           leading: const Icon(Icons.manage_accounts_rounded, color: AppColors.navy),
                           title: Text(s.manageUsers, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: const Text('Create Field, Mandal, and Admin accounts'),
+                          subtitle: const Text('Create local Field, Mandal, and Admin accounts'),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(builder: (_) => UserAdminScreen(state: state)),
                           ),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.admin_panel_settings_rounded, color: AppColors.teal),
+                          title: const Text('Cloud User Management (Web)', style: TextStyle(fontWeight: FontWeight.w600)),
+                          subtitle: const Text('Manage cloud & Google accounts, scopes, and audit log'),
+                          trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                          onTap: () => _openWebPortal(),
                         ),
                         const Divider(height: 1),
                         ListTile(

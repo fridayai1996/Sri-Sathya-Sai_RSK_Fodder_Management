@@ -2,12 +2,14 @@
 
 [![Latest Release](https://img.shields.io/github/v/release/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management?label=Android%20APK&color=126c79)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest)
 [![Flutter CI](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/flutter_ci.yml/badge.svg)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/flutter_ci.yml)
-[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Web%20Pilot-163d55)](rsk_fmis_android)
-[![Offline First](https://img.shields.io/badge/Storage-Offline--First%20SQLite-15803d)](docs/ARCHITECTURE.md)
+[![Release APK](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/release_apk.yml/badge.svg)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/release_apk.yml)
+[![Deploy Web Portal](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/deploy_web.yml/badge.svg)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/deploy_web.yml)
+[![Flask Pilot Check](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/python_check.yml/badge.svg)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/python_check.yml)
+[![Offline First](https://img.shields.io/badge/Storage-Offline--First%20SQLite%20%2B%20D1-15803d)](docs/ARCHITECTURE.md)
 [![Bilingual](https://img.shields.io/badge/Language-English%20%7C%20%E0%B0%A4%E0%B1%86%E0%B0%B2%E0%B1%81%E0%B0%97%E0%B1%81-d97706)](rsk_fmis_android/lib/l10n/app_strings.dart)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Unified fodder monitoring toolkit designed for **348 Rythu Seva Kendras (RSKs)** across **Sri Sathya Sai District, Andhra Pradesh** — combining an offline-first **Flutter Android app**, a **Flask + SQLite web pilot**, and the **Excel master workbook template**.
+Unified fodder monitoring toolkit designed for **348 Rythu Seva Kendras (RSKs)** across **Sri Sathya Sai District, Andhra Pradesh** — combining an offline-first **Flutter Android app**, an installable **PWA Web Portal** on **Cloudflare Workers + D1** (₹0/month free tier), a legacy **Flask + SQLite web pilot**, and the **Excel master workbook template**.
 
 > [!IMPORTANT]
 > **Pilot Status & Data Disclaimer**
@@ -17,24 +19,65 @@ Unified fodder monitoring toolkit designed for **348 Rythu Seva Kendras (RSKs)**
 
 ## Live Web Portal & Android App
 
-- **Web App & Shared API:** [https://sss-rsk-fmis.sss-collector-peshi.workers.dev](https://sss-rsk-fmis.sss-collector-peshi.workers.dev) *(Cloudflare Workers + D1 `sss-rsk-fmis-db`)*
-- **Latest Android APK:** [SSS-RSK-FMIS-v1.2.0-pilot.apk (54.5 MB)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest)
-- **What's new in `v1.2.0-pilot`:** In-app **auto-update checker** (`/api/version` + GitHub Releases fallback), **one-tap Cloud Sync** with the shared Cloudflare D1 database, **Open web portal** shortcut, and **Google Sign-In** ready on both Web and Android (activates once `GOOGLE_CLIENT_ID` is set on the Worker).
-- **Install:** Copy the APK to an Android device, tap the file, and allow *Install unknown apps* if prompted. Signed with a debug keystore for pilot evaluation only.
+- **Web App (Installable PWA) & Shared API:** [https://sss-rsk-fmis.sss-collector-peshi.workers.dev](https://sss-rsk-fmis.sss-collector-peshi.workers.dev) *(Cloudflare Workers + D1 `sss-rsk-fmis-db`)*
+- **Latest Android APK:** [GitHub Releases (latest)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest)
+- **What's new in `v1.3.0+4`:** True **two-way offline sync** (push `pending_sync` via batch `/api/reports/sync` + pull web-created/verified reports without overwriting local unsynced edits), **live health & pending-sync indicators**, **SHA-256 checksum & force-update support** in the auto-updater, **installable EN/Telugu PWA** with Admin User Management & Audit Log viewer, and automated **₹0 free-tier CI/CD**.
+- **Install Android APK:** Download the `.apk` from Releases, open it on an Android phone, and allow *Install unknown apps* if prompted. *(Pilot tags use debug signing unless release keystore secrets are configured — see [`docs/PRODUCTION_GUIDE.md`](docs/PRODUCTION_GUIDE.md).)*
+
+> [!TIP]
+> **Install the Web Portal as a Desktop / Android App (PWA)**
+> Open [`https://sss-rsk-fmis.sss-collector-peshi.workers.dev`](https://sss-rsk-fmis.sss-collector-peshi.workers.dev) in Chrome or Edge and tap **Install App** (address bar icon on desktop, or **⋮ → Install app / Add to Home screen** on Android). The service worker caches the app shell and logos for fast launches while never caching `/api/*` auth responses.
 
 ---
 
-## System Overview
+## Two-Way Sync Architecture
 
 ```mermaid
 flowchart LR
-    VAA["Field Officer (VAA / VAHA)"] --> APP["Android App (Offline SQLite)"]
-    APP -->|"Submit report (YYYY-MM)"| MV["Mandal Verifier"]
-    MV -->|"Verify or Return"| DA["District Admin Dashboard"]
-    DA -->|"49-col Excel CSV"| XL["District / Mandal Workbook"]
-    DA -.->|"Import 348 RSKs CSV"| APP
-    APP -.->|"Future HTTPS API"| SRV["Production Backend"]
+    subgraph Field["Field Officers (Offline-First)"]
+        APP["Android App (v1.3.0+4)\nLocal SQLite · pending_sync"]
+    end
+
+    subgraph Cloud["₹0 Free-Tier Cloud (Cloudflare)"]
+        API["Cloudflare Worker\nsss-rsk-fmis (/api/*)"]
+        D1[("Cloudflare D1\nsss-rsk-fmis-db")]
+    end
+
+    subgraph Office["Mandal Verifiers & District Admin"]
+        PWA["Installable Web Portal (PWA)\nEN / తెలుగు · Admin & APK"]
+        XL["Excel Workbook\n(49-col CSV Export / 348 RSK Import)"]
+    end
+
+    subgraph CI["₹0 Free-Tier CI/CD (GitHub)"]
+        GHA["GitHub Actions\nrelease_apk.yml · deploy_web.yml"]
+        REL["GitHub Releases\n.apk + .sha256"]
+    end
+
+    APP -->|"Push batch (client_uuid)\nPOST /api/reports/sync"| API
+    API -->|"Pull newer / verified reports\nGET /api/reports"| APP
+    API <--> D1
+    PWA <-->|"HTTPS JSON API\n(Bearer / Google OAuth)"| API
+    PWA -->|"Export 49-col CSV"| XL
+    XL -.->|"Import 348 RSK CSV"| PWA
+    GHA -->|"Auto-build on v* tag"| REL
+    REL -.->|"Paste URL + SHA-256 in Admin & APK"| PWA
+    API -->|"GET /api/version\n(auto-update prompt)"| APP
 ```
+
+---
+
+## v1.3.0 Automated Release & Auto-Update Flow
+
+1. **Bump version** in `rsk_fmis_android/pubspec.yaml` (e.g., `version: 1.3.0+4`).
+2. **Tag & push:**
+   ```bash
+   git tag v1.3.0-pilot
+   git push origin main --tags
+   ```
+3. **GitHub Actions** ([`release_apk.yml`](.github/workflows/release_apk.yml)) runs `dart analyze --fatal-infos`, `flutter test`, builds `flutter build apk --release`, computes its SHA-256 checksum, and uploads `SSS-RSK-FMIS-v1.3.0-pilot.apk` + `.sha256` to the GitHub Release (using optional keystore secrets with clean debug fallback for pilot tags).
+4. **Broadcast update:** Open **Web Portal → Admin & APK**, paste the Release Download URL and SHA-256 checksum (both printed in the Action summary), and save. Every installed Android device checks `GET /api/version` and prompts officers to update.
+
+See [`docs/PRODUCTION_GUIDE.md`](docs/PRODUCTION_GUIDE.md) for the complete ₹0 free-tier setup (Cloudflare quotas, 5-minute Google Sign-In activation, release keystore generation, D1 backups, and the 348 RSK CSV rollout).
 
 ---
 
@@ -42,24 +85,15 @@ flowchart LR
 
 | Path | Description |
 | --- | --- |
-| [`rsk_fmis_android/`](rsk_fmis_android/) | Offline-first **Flutter Android app** (37-question form, RBAC, live calculations, EN/Telugu toggle, CSV import/export) |
-| [`SSS_RSK_FMIS_Web_App_Prototype (1)/rsk_fmis/`](SSS_RSK_FMIS_Web_App_Prototype%20(1)/rsk_fmis/) | **Flask + SQLite web pilot** (`app.py`) with role-scoped entry, mandal verification, and CSV export |
+| [`rsk_fmis_android/`](rsk_fmis_android/) | Offline-first **Flutter Android app** (`v1.3.0+4`: 37-question form, RBAC, two-way D1 sync, auto-updater with SHA-256, EN/Telugu toggle, CSV import/export) |
+| [`web_portal/`](web_portal/) | **Cloudflare Workers + D1 API & installable PWA** (`src/worker.js`, `migrations/`, `public/`, `tests/`) |
+| [`SSS_RSK_FMIS_Web_App_Prototype (1)/rsk_fmis/`](SSS_RSK_FMIS_Web_App_Prototype%20(1)/rsk_fmis/) | Legacy **Flask + SQLite web pilot** (`app.py`) kept for local prototyping |
 | [`SSS_RSK_Fodder_Management_Forms_and_Dashboard.xlsx`](SSS_RSK_Fodder_Management_Forms_and_Dashboard.xlsx) | 7-sheet **Excel template** (`DISTRICT DASHBOARD`, `START HERE`, `FORM QUESTIONS`, `FORM RESPONSES`, `CALCULATED`, `RSK MASTER`, `MANDAL SUMMARY`) |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | SQLite schema, RBAC scoping, report workflow state diagram, and future sync design |
+| [`.github/workflows/`](.github/workflows/) | Automated CI/CD: [`flutter_ci.yml`](.github/workflows/flutter_ci.yml), [`release_apk.yml`](.github/workflows/release_apk.yml), [`deploy_web.yml`](.github/workflows/deploy_web.yml), [`python_check.yml`](.github/workflows/python_check.yml) |
+| [`docs/PRODUCTION_GUIDE.md`](docs/PRODUCTION_GUIDE.md) | Complete ₹0 free-tier ops manual: quotas, Google OAuth, keystore signing, APK auto-update loop, D1 backups & 348 RSK rollout |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | SQLite schema, RBAC scoping, report workflow state diagram, and sync design |
 | [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md) | Complete specification of all 37 form inputs + 11 calculated/audit CSV columns |
 | [`docs/rsk_master_template.csv`](docs/rsk_master_template.csv) | Ready-to-populate CSV template for importing official RSK/village mappings |
-
----
-
-## Key Features (Android App)
-
-- **Offline-first SQLite** (`sss_rsk_fmis.db`) — reliable village data entry with zero mobile network dependency.
-- **Role-Based Access Control (RBAC)** — `admin` (district), `mandal` (assigned mandal), and `field` (assigned RSK).
-- **Complete 37-Question Guided Form (Sections A–G)** — Identity, Livestock, Fodder (30-day stock), Cultivation (future production), Seed, Water Troughs, and Drought & Remarks.
-- **Live Sticky Calculation Strip** — instant Dry gap, Green gap, Empty troughs, and `OK` / `DEFICIT` / `CRITICAL` / `REVIEW` flags while typing.
-- **Verification Workflow** — `Draft → Submitted → Verified / Needs Revision` with revision notes (verified records locked for Field users).
-- **Bilingual UI (English & తెలుగు)** — instant toggle across login, navigation, dashboard, reports, form headers, and settings.
-- **Excel Interoperability** — 49-column CSV export matching `FORM RESPONSES` + audit fields (shared via Android Share Sheet), plus header-aware `RSK MASTER` CSV import.
 
 ---
 
@@ -106,7 +140,17 @@ Output APK: `rsk_fmis_android/build/app/outputs/flutter-apk/app-release.apk`
 
 > **Windows note:** Use `dart analyze` instead of `flutter analyze` if your Flutter SDK path triggers the Windows 260-character path limit.
 
-### Flask Web Pilot
+### Cloudflare Worker & Web Portal
+
+```bash
+node -c web_portal/src/worker.js
+node --test web_portal/tests/*.test.mjs
+cd web_portal
+npx wrangler d1 migrations apply sss-rsk-fmis-db --local
+npx wrangler dev
+```
+
+### Flask Web Pilot (Legacy)
 
 ```bash
 cd "SSS_RSK_FMIS_Web_App_Prototype (1)/rsk_fmis"
@@ -120,17 +164,7 @@ python app.py
 
 ---
 
-## Production Rollout Checklist
-
-1. Import the verified official **348 RSK Master CSV** using [`docs/rsk_master_template.csv`](docs/rsk_master_template.csv) and clear synthetic sample reports.
-2. Obtain Animal Husbandry / Agriculture / District Administration approvals, security review, and hosting authorization.
-3. Deploy an approved **HTTPS backend** (managed PostgreSQL, backups, monitored logs, MFA/lockout, CSRF, audit logs, and secret management).
-4. Replace debug APK signing with a secured production release keystore.
-5. Conduct a 10-RSK field pilot and reconcile digital entries against physical registers before district-wide rollout.
-
----
-
 ## Documentation & Governance
 
-- [Architecture & Schema](docs/ARCHITECTURE.md) · [Data Dictionary](docs/DATA_DICTIONARY.md) · [RSK CSV Template](docs/rsk_master_template.csv)
+- [Production Guide (₹0 Free-Tier)](docs/PRODUCTION_GUIDE.md) · [Architecture & Schema](docs/ARCHITECTURE.md) · [Data Dictionary](docs/DATA_DICTIONARY.md) · [RSK CSV Template](docs/rsk_master_template.csv)
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [MIT License](LICENSE)

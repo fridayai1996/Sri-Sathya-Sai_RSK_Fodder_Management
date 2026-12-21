@@ -1,0 +1,164 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional release tag (e.g. v1.3.0-pilot). Leave empty to only upload build artifact.'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Analyze, Test & Release APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rsk_fmis_android
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        working-directory: .
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+            PUBLISH="true"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+            PUBLISH="true"
+          else
+            TAG="dev-${GITHUB_SHA::7}"
+            PUBLISH="false"
+          fi
+          case "$TAG" in
+            *[!A-Za-z0-9._-]*|"")
+              echo "::error::Invalid release tag '${TAG}'. Use only letters, digits, '.', '_', or '-'."
+              exit 1
+              ;;
+          esac
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "publish=${PUBLISH}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=SSS-RSK-FMIS-${TAG}.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install SQLite3 (for sqflite_common_ffi tests)
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Install Dart/Flutter dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: dart analyze --fatal-infos
+
+      - name: Run unit and widget tests
+        run: flutter test
+
+      - name: Configure optional release keystore signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+            cat > android/key.properties <<EOF
+          storePassword=${KEYSTORE_PASSWORD}
+          keyPassword=${KEY_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          storeFile=upload-keystore.jks
+          EOF
+            echo "Release keystore configured at android/app/upload-keystore.jks."
+            if ! grep -q "key.properties" android/app/build.gradle.kts; then
+              echo "::warning::android/app/build.gradle.kts does not yet load android/key.properties; APK will use debug signing until Gradle signingConfig is updated. See docs/PRODUCTION_GUIDE.md."
+            fi
+          else
+            echo "::notice::Release keystore secrets not set. Building with debug keystore fallback (suitable for pilot tags only). See docs/PRODUCTION_GUIDE.md."
+          fi
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Package APK and SHA-256 checksum
+        id: pkg
+        env:
+          APK_NAME: ${{ steps.meta.outputs.apk_name }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          REPO: ${{ github.repository }}
+          PUBLISH: ${{ steps.meta.outputs.publish }}
+        run: |
+          mkdir -p ../dist
+          cp build/app/outputs/flutter-apk/app-release.apk "../dist/${APK_NAME}"
+          cd ../dist
+          sha256sum "${APK_NAME}" > "${APK_NAME}.sha256"
+          SHA256=$(awk '{print $1}' "${APK_NAME}.sha256")
+          SIZE=$(du -h "${APK_NAME}" | awk '{print $1}')
+          echo "sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+          echo "size=${SIZE}" >> "$GITHUB_OUTPUT"
+          cat "${APK_NAME}.sha256"
+          {
+            echo "### Android APK Build Summary"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Tag | \`${TAG}\` |"
+            echo "| File | \`${APK_NAME}\` (${SIZE}) |"
+            echo "| SHA-256 | \`${SHA256}\` |"
+            if [ "$PUBLISH" = "true" ]; then
+              echo "| Download URL | https://github.com/${REPO}/releases/download/${TAG}/${APK_NAME} |"
+            fi
+            echo ""
+            echo "Paste the **Download URL** and **SHA-256** into the Web Portal **Admin & APK** tab to prompt installed phones to update."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove temporary signing credentials
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.apk_name }}
+          path: |
+            dist/${{ steps.meta.outputs.apk_name }}
+            dist/${{ steps.meta.outputs.apk_name }}.sha256
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: steps.meta.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: SSS RSK FMIS ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            dist/${{ steps.meta.outputs.apk_name }}
+            dist/${{ steps.meta.outputs.apk_name }}.sha256
+          fail_on_unmatched_files: true

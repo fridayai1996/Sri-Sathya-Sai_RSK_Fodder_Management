@@ -17,14 +17,55 @@ class CloudConfig {
   });
 }
 
+class CloudHealth {
+  final bool ok;
+  final bool dbOk;
+  final String? version;
+  final String? time;
+
+  const CloudHealth({
+    required this.ok,
+    this.dbOk = false,
+    this.version,
+    this.time,
+  });
+
+  factory CloudHealth.fromJson(Map<String, dynamic> d) => CloudHealth(
+        ok: d['ok'] == true,
+        dbOk: d['db'] == true || d['db'] == 'ok',
+        version: d['version']?.toString(),
+        time: d['time']?.toString(),
+      );
+}
+
+class BatchSyncResult {
+  final List<String> syncedUuids;
+  final List<String> alreadySyncedUuids;
+  final int skipped;
+  final int conflicts;
+  final bool usedFallback;
+
+  const BatchSyncResult({
+    this.syncedUuids = const [],
+    this.alreadySyncedUuids = const [],
+    this.skipped = 0,
+    this.conflicts = 0,
+    this.usedFallback = false,
+  });
+}
+
 class SyncResult {
   final int pushed;
+  final int skipped;
+  final int conflicts;
   final int pulledVillages;
   final int pulledReports;
   final String message;
 
   const SyncResult({
     this.pushed = 0,
+    this.skipped = 0,
+    this.conflicts = 0,
     this.pulledVillages = 0,
     this.pulledReports = 0,
     required this.message,
@@ -36,6 +77,63 @@ class CloudSyncService {
     final trimmed = url.trim().isEmpty ? UpdateService.defaultServerUrl : url.trim();
     return trimmed.endsWith('/') ? trimmed.substring(0, trimmed.length - 1) : trimmed;
   }
+
+  static Future<CloudHealth> checkCloudHealth(String baseUrl) async {
+    try {
+      final res = await http
+          .get(Uri.parse('${_base(baseUrl)}/api/health'))
+          .timeout(const Duration(seconds: 6));
+      if (res.statusCode != 200) {
+        return const CloudHealth(ok: false);
+      }
+      final d = jsonDecode(res.body) as Map<String, dynamic>;
+      return CloudHealth.fromJson(d);
+    } catch (_) {
+      return const CloudHealth(ok: false);
+    }
+  }
+
+  static Map<String, dynamic> reportToPayload(FodderReport r) => {
+        'client_uuid': r.clientUuid,
+        'rsk_code': r.rskCode,
+        'gp': r.gp,
+        'village': r.village,
+        'period': r.period,
+        'vaa_name': r.vaaName,
+        'vaha_name': r.vahaName,
+        'cattle': r.cattle,
+        'buffalo': r.buffalo,
+        'sheep': r.sheep,
+        'goats': r.goats,
+        'dry_available': r.dryAvailable,
+        'green_available': r.greenAvailable,
+        'dry_required': r.dryRequired,
+        'green_required': r.greenRequired,
+        'ind_farmers': r.indFarmers,
+        'ind_acres': r.indAcres,
+        'ind_expected_mt': r.indExpectedMt,
+        'comm_acres': r.commAcres,
+        'comm_expected_mt': r.commExpectedMt,
+        'tank_proposed_acres': r.tankProposedAcres,
+        'tank_sown_acres': r.tankSownAcres,
+        'tank_expected_mt': r.tankExpectedMt,
+        'seed_variety': r.seedVariety,
+        'seed_received_kg': r.seedReceivedKg,
+        'seed_distributed_kg': r.seedDistributedKg,
+        'seed_additional_kg': r.seedAdditionalKg,
+        'farmers_given_seed': r.farmersGivenSeed,
+        'trough_total': r.troughTotal,
+        'trough_water': r.troughWater,
+        'trough_repair': r.troughRepair,
+        'trough_additional': r.troughAdditional,
+        'water_shortage': r.waterShortage,
+        'drought_measures': r.droughtMeasures,
+        'immediate_fodder_needed_mt': r.immediateFodderNeededMt,
+        'remarks': r.remarks,
+        'status': r.status.label,
+        'review_note': r.reviewNote,
+        'updated_at': r.updatedAt,
+      };
 
   static Future<CloudConfig> fetchConfig(String baseUrl) async {
     try {
@@ -126,47 +224,101 @@ class CloudSyncService {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token',
           },
-          body: jsonEncode({
-            'client_uuid': r.clientUuid,
-            'rsk_code': r.rskCode,
-            'village': r.village,
-            'period': r.period,
-            'vaa_name': r.vaaName,
-            'vaha_name': r.vahaName,
-            'cattle': r.cattle,
-            'buffalo': r.buffalo,
-            'sheep': r.sheep,
-            'goats': r.goats,
-            'dry_available': r.dryAvailable,
-            'green_available': r.greenAvailable,
-            'dry_required': r.dryRequired,
-            'green_required': r.greenRequired,
-            'ind_farmers': r.indFarmers,
-            'ind_acres': r.indAcres,
-            'ind_expected_mt': r.indExpectedMt,
-            'comm_acres': r.commAcres,
-            'comm_expected_mt': r.commExpectedMt,
-            'tank_proposed_acres': r.tankProposedAcres,
-            'tank_sown_acres': r.tankSownAcres,
-            'tank_expected_mt': r.tankExpectedMt,
-            'seed_variety': r.seedVariety,
-            'seed_received_kg': r.seedReceivedKg,
-            'seed_distributed_kg': r.seedDistributedKg,
-            'seed_additional_kg': r.seedAdditionalKg,
-            'farmers_given_seed': r.farmersGivenSeed,
-            'trough_total': r.troughTotal,
-            'trough_water': r.troughWater,
-            'trough_repair': r.troughRepair,
-            'trough_additional': r.troughAdditional,
-            'water_shortage': r.waterShortage,
-            'drought_measures': r.droughtMeasures,
-            'immediate_fodder_needed_mt': r.immediateFodderNeededMt,
-            'remarks': r.remarks,
-            'status': r.status.label,
-          }),
+          body: jsonEncode(reportToPayload(r)),
         )
         .timeout(const Duration(seconds: 12));
     return res.statusCode == 200 || res.statusCode == 201;
+  }
+
+  /// Batch idempotent offline sync (`POST /api/reports/sync`, chunked <= 100/request).
+  /// Gracefully falls back to individual `POST /api/reports` if the server
+  /// returns 404/405/501 (older worker deployment).
+  static Future<BatchSyncResult> syncReportsBatch({
+    required String baseUrl,
+    required String token,
+    required List<FodderReport> reports,
+  }) async {
+    if (reports.isEmpty) return const BatchSyncResult();
+    const maxBatch = 100;
+    final syncedUuids = <String>[];
+    final alreadySyncedUuids = <String>[];
+    var skipped = 0;
+    var conflicts = 0;
+    var usedFallback = false;
+
+    for (var i = 0; i < reports.length; i += maxBatch) {
+      final end = (i + maxBatch < reports.length) ? i + maxBatch : reports.length;
+      final chunk = reports.sublist(i, end);
+
+      if (usedFallback) {
+        for (final r in chunk) {
+          final ok = await pushReport(baseUrl: baseUrl, token: token, r: r);
+          if (ok) {
+            syncedUuids.add(r.clientUuid);
+          } else {
+            conflicts++;
+          }
+        }
+        continue;
+      }
+
+      final res = await http
+          .post(
+            Uri.parse('${_base(baseUrl)}/api/reports/sync'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({
+              'reports': chunk.map(reportToPayload).toList(),
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
+
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        final syncedRaw = (data['synced'] as List?) ?? const [];
+        final skippedRaw = (data['skipped'] as List?) ?? const [];
+        final conflictsRaw = (data['conflicts'] as List?) ?? const [];
+        syncedUuids.addAll(
+          syncedRaw
+              .map((item) => item is Map ? (item['client_uuid'] ?? '').toString() : item.toString())
+              .where((id) => id.isNotEmpty),
+        );
+        for (final item in skippedRaw) {
+          skipped++;
+          if (item is Map && item['reason'] == 'already_synced') {
+            final id = (item['client_uuid'] ?? '').toString();
+            if (id.isNotEmpty) alreadySyncedUuids.add(id);
+          }
+        }
+        conflicts += conflictsRaw.length;
+        continue;
+      }
+
+      if (res.statusCode == 404 || res.statusCode == 405 || res.statusCode == 501) {
+        usedFallback = true;
+        for (final r in chunk) {
+          final ok = await pushReport(baseUrl: baseUrl, token: token, r: r);
+          if (ok) {
+            syncedUuids.add(r.clientUuid);
+          } else {
+            conflicts++;
+          }
+        }
+        continue;
+      }
+
+      throw StateError('Batch sync failed (${res.statusCode})');
+    }
+
+    return BatchSyncResult(
+      syncedUuids: syncedUuids,
+      alreadySyncedUuids: alreadySyncedUuids,
+      skipped: skipped,
+      conflicts: conflicts,
+      usedFallback: usedFallback,
+    );
   }
 
   static Future<List<Map<String, dynamic>>> pullReports({

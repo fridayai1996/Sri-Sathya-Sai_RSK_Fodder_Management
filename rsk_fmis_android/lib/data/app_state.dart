@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -26,8 +28,11 @@ class AppState extends ChangeNotifier {
   String period = SeedData.currentPeriod();
   String syncUrl = UpdateService.defaultServerUrl;
   String cloudToken = '';
-  String appVersion = '1.2.0';
+  String appVersion = '1.3.0';
   String? lastSyncTime;
+  int pendingSyncCount = 0;
+  bool? cloudOnline; // null = unchecked, true = online, false = offline
+  bool checkingHealth = false;
   AppUpdateInfo? availableUpdate;
   bool _updateCheckedThisSession = false;
 
@@ -128,6 +133,7 @@ class AppState extends ChangeNotifier {
             if (localUser.id != null) await prefs.setInt('fmis_uid', localUser.id!);
             if (cloudToken.isNotEmpty) await prefs.setString('fmis_cloud_token', cloudToken);
             await reloadData();
+            unawaited(_autoSyncIfOnline());
             return true;
           }
         } catch (_) {}
@@ -147,6 +153,7 @@ class AppState extends ChangeNotifier {
         if (cloud != null) {
           cloudToken = (cloud['token'] ?? '').toString();
           await prefs.setString('fmis_cloud_token', cloudToken);
+          unawaited(_autoSyncIfOnline());
         }
       } catch (_) {}
       return true;
@@ -189,6 +196,7 @@ class AppState extends ChangeNotifier {
       if (localUser.id != null) await prefs.setInt('fmis_uid', localUser.id!);
       await prefs.setString('fmis_cloud_token', cloudToken);
       await reloadData();
+      unawaited(_autoSyncIfOnline());
       return null;
     } catch (e) {
       return 'Google Sign-In could not complete: $e';
@@ -210,6 +218,34 @@ class AppState extends ChangeNotifier {
     return info;
   }
 
+  Future<void> refreshCloudHealth() async {
+    if (checkingHealth) return;
+    final target = syncUrl.trim();
+    if (target.isEmpty) {
+      cloudOnline = false;
+      notifyListeners();
+      return;
+    }
+    checkingHealth = true;
+    notifyListeners();
+    try {
+      final health = await CloudSyncService.checkCloudHealth(target);
+      cloudOnline = health.ok && health.dbOk;
+    } catch (_) {
+      cloudOnline = false;
+    } finally {
+      checkingHealth = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _autoSyncIfOnline() async {
+    if (currentUser == null || cloudToken.isEmpty || syncing) return;
+    try {
+      await syncWithCloud();
+    } catch (_) {}
+  }
+
   Future<SyncResult> syncWithCloud() async {
     final user = currentUser;
     if (user == null) return const SyncResult(message: 'Sign in first.');
@@ -218,9 +254,13 @@ class AppState extends ChangeNotifier {
         message: 'Sign in while online to activate cloud sync with the shared D1 database.',
       );
     }
+    if (syncing) {
+      return const SyncResult(message: 'Sync already in progress.');
+    }
     syncing = true;
     notifyListeners();
     try {
+      // 1. Pull latest shared villages first so cloud reports map cleanly.
       final cloudVillages = await CloudSyncService.pullVillages(
         baseUrl: syncUrl,
         token: cloudToken,
@@ -228,28 +268,66 @@ class AppState extends ChangeNotifier {
       if (cloudVillages.isNotEmpty) {
         await database.upsertVillagesBulk(cloudVillages);
       }
-      final allLocal = await database.listReports(user: user, period: null);
+
+      // 2. Push local pending_sync reports via batch endpoint (with single-POST fallback).
+      final pendingLocal = await database.listPendingSyncReports(user: user);
       var pushed = 0;
-      for (final r in allLocal) {
-        if (await CloudSyncService.pushReport(
+      var skipped = 0;
+      var conflicts = 0;
+      if (pendingLocal.isNotEmpty) {
+        final batch = await CloudSyncService.syncReportsBatch(
           baseUrl: syncUrl,
           token: cloudToken,
-          r: r,
-        )) {
-          pushed++;
+          reports: pendingLocal,
+        );
+        final toMarkSynced = [
+          ...batch.syncedUuids,
+          ...batch.alreadySyncedUuids,
+        ];
+        if (toMarkSynced.isNotEmpty) {
+          await database.markReportsSynced(toMarkSynced);
         }
+        pushed = batch.syncedUuids.length;
+        skipped = batch.skipped;
+        conflicts = batch.conflicts;
       }
+
+      // 3. Two-way pull: merge cloud reports into local SQLite
+      //    (respects newer updated_at and never overwrites local pending_sync edits).
+      final cloudReports = await CloudSyncService.pullReports(
+        baseUrl: syncUrl,
+        token: cloudToken,
+      );
+      var pulledReports = 0;
+      for (final m in cloudReports) {
+        final merged = await database.upsertReportFromCloud(m);
+        if (merged) pulledReports++;
+      }
+
+      cloudOnline = true;
       final now = DateTime.now().toIso8601String().substring(0, 16).replaceAll('T', ' ');
       lastSyncTime = now;
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('fmis_last_sync', now);
       await reloadData();
+
+      final parts = <String>[
+        'Pushed $pushed',
+        'pulled $pulledReports report(s)',
+        '${cloudVillages.length} village(s)',
+      ];
+      if (skipped > 0) parts.add('$skipped skipped');
+      if (conflicts > 0) parts.add('$conflicts conflict(s)');
       return SyncResult(
         pushed: pushed,
+        skipped: skipped,
+        conflicts: conflicts,
         pulledVillages: cloudVillages.length,
-        message: 'Synced $pushed report(s) and ${cloudVillages.length} village(s) with cloud DB.',
+        pulledReports: pulledReports,
+        message: 'Synced: ${parts.join(', ')}.',
       );
     } catch (_) {
+      cloudOnline = false;
       return const SyncResult(
         message: 'Unable to reach cloud database. Local offline data is safe — try again when online.',
       );
@@ -264,6 +342,7 @@ class AppState extends ChangeNotifier {
     cloudToken = '';
     villages = [];
     reports = [];
+    pendingSyncCount = 0;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('fmis_uid');
     await prefs.remove('fmis_cloud_token');
@@ -275,6 +354,7 @@ class AppState extends ChangeNotifier {
     if (user == null) return;
     villages = await database.listVillagesForUser(user);
     reports = await database.listReports(user: user, period: period);
+    pendingSyncCount = await database.countPendingSyncReports(user: user);
     notifyListeners();
   }
 
@@ -292,6 +372,7 @@ class AppState extends ChangeNotifier {
       period = report.period;
     }
     await reloadData();
+    unawaited(_autoSyncIfOnline());
   }
 
   Future<void> verifyReport(int id) async {
@@ -299,6 +380,7 @@ class AppState extends ChangeNotifier {
     if (user == null) return;
     await database.verifyReport(id, user);
     await reloadData();
+    unawaited(_autoSyncIfOnline());
   }
 
   Future<void> returnReport(int id, String note) async {
@@ -306,6 +388,7 @@ class AppState extends ChangeNotifier {
     if (user == null) return;
     await database.returnReportForRevision(id, user, note);
     await reloadData();
+    unawaited(_autoSyncIfOnline());
   }
 
   Future<void> addVillage(Village v) async {

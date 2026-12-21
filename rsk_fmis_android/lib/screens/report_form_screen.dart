@@ -244,7 +244,7 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
       immediateFodderNeededMt: _d(_immFodderCtrl),
       remarks: _remarksCtrl.text.trim(),
       status: status,
-      updatedAt: DateTime.now().toIso8601String(),
+      updatedAt: DateTime.now().toUtc().toIso8601String(),
     );
   }
 

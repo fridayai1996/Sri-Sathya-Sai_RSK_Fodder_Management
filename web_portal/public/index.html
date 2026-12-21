@@ -3,9 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0B2D5C" />
   <title>SSS RSK FMIS — Sri Sathya Sai District Fodder Management</title>
-  <meta name="description" content="Sri Sathya Sai District RSK Fodder Management Information System — Unified Web Portal, Central Database & Android APK." />
+  <meta name="description" content="Sri Sathya Sai District RSK Fodder Management Information System — Unified Web Portal, Central D1 Database & Android APK." />
+  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/assets/sss_district_logo.jpg" />
+  <link rel="apple-touch-icon" href="/assets/sss_district_logo.jpg" />
   <style>
     :root {
       --navy: #0B2D5C;
@@ -18,385 +21,1158 @@
       --tint: #EDF4FC;
       --unit: #EEF3F8;
       --border: #DCE5EE;
-      --border-input: #8596A9;
+      --border-input: #7A8CA0;
       --text: #0F223D;
       --muted: #4A5E75;
       --ok: #146C38; --ok-bg: #EAF8F0; --ok-b: #B7E4C7;
       --warn: #9A4D00; --warn-bg: #FFF6E5; --warn-b: #FAD390;
       --crit: #B42318; --crit-bg: #FDEEEE; --crit-b: #F5B7B1;
       --info: #154B91; --info-bg: #EDF4FC; --info-b: #BDD4F2;
-      --rev: #5B21B6; --rev-bg: #F3EEFF;
-      --dry: #9A5B13; --teal: #0E6B74;
+      --rev: #5B21B6; --rev-bg: #F3EEFF; --rev-b: #D8C7FF;
+      --dry: #9A5B13;
+      --radius-lg: 16px;
+      --radius-md: 10px;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Telugu', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
     a { color: var(--info); }
+    code { background: var(--unit); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; word-break: break-word; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, tr[tabindex]:focus-visible {
+      outline: 3px solid var(--orange-tab);
+      outline-offset: 2px;
+    }
     .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+    /* Top bar */
     .topbar { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
-    .topbar-inner { max-width: 1220px; margin: 0 auto; padding: 8px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { height: 42px; width: auto; border-radius: 6px; }
-    .wordmark { font-weight: 900; font-size: 20px; letter-spacing: -.4px; color: var(--navy); line-height: 1.1; }
+    .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 8px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 200px; }
+    .brand img { height: 40px; width: 40px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .brand-text { min-width: 0; }
+    .wordmark { font-weight: 900; font-size: 19px; letter-spacing: -.4px; color: var(--navy); line-height: 1.1; }
     .wordmark span { color: var(--orange); }
-    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .nav { display: flex; gap: 4px; margin-left: auto; align-items: center; flex-wrap: wrap; }
-    .nav button { background: transparent; border: 0; padding: 10px 14px; min-height: 44px; font-weight: 700; font-size: 13.5px; color: var(--muted); border-radius: 10px; cursor: pointer; border-bottom: 3px solid transparent; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .topbar-utils { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .health-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 34px; padding: 0 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--unit); color: var(--muted);
+      white-space: nowrap;
+    }
+    .health-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .health-pill.ok { background: var(--ok-bg); border-color: var(--ok-b); color: var(--ok); }
+    .health-pill.ok .health-dot { background: var(--ok); }
+    .health-pill.warn { background: var(--warn-bg); border-color: var(--warn-b); color: var(--warn); }
+    .health-pill.warn .health-dot { background: var(--warn); }
+    .health-pill.err-state { background: var(--crit-bg); border-color: var(--crit-b); color: var(--crit); }
+    .health-pill.err-state .health-dot { background: var(--crit); }
+
+    .lang-toggle {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: var(--unit); border: 1px solid var(--border); border-radius: 999px; padding: 2px;
+    }
+    .lang-toggle button {
+      border: 0; background: transparent; color: var(--muted);
+      min-height: 30px; padding: 0 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .lang-toggle button.active { background: var(--navy); color: #fff; }
+
+    .nav { display: flex; gap: 4px; width: 100%; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 6px; }
+    @media (min-width: 980px) {
+      .nav { width: auto; border-top: 0; padding-top: 0; margin-left: auto; }
+      .brand { flex: 0 1 auto; }
+    }
+    .nav button {
+      background: transparent; border: 0; padding: 8px 12px; min-height: 44px;
+      font-weight: 700; font-size: 13px; color: var(--muted);
+      border-radius: var(--radius-md); cursor: pointer; border-bottom: 3px solid transparent;
+    }
+    .nav button:hover { background: var(--tint); color: var(--navy); }
     .nav button.active { color: var(--orange); background: var(--orange-soft); border-bottom-color: var(--orange-tab); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; }
+    .nav .nav-logout { color: var(--crit); margin-left: auto; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 0 16px; border-radius: var(--radius-md);
+      border: 0; font-weight: 700; font-size: 13.5px; cursor: pointer; text-decoration: none;
+      transition: opacity .15s ease, background-color .15s ease;
+    }
+    .btn:hover { opacity: .93; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
     .btn-primary { background: var(--orange); color: #fff; }
     .btn-navy { background: var(--navy); color: #fff; }
     .btn-ok { background: var(--ok); color: #fff; }
     .btn-danger { background: var(--crit); color: #fff; }
     .btn-outline { background: #fff; color: var(--navy); border: 1.3px solid var(--border-input); }
     .btn-sm { min-height: 36px; padding: 0 11px; font-size: 12.5px; }
-    .container { max-width: 1220px; margin: 0 auto; padding: 18px; }
-    .hero { position: relative; border-radius: 16px; overflow: hidden; min-height: 158px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 24px 28px; color: #fff; background: var(--navy); margin-bottom: 16px; flex-wrap: wrap; }
+    .btn-xs { min-height: 32px; padding: 0 9px; font-size: 11.5px; }
+
+    /* Layout & cards */
+    .container { max-width: 1240px; margin: 0 auto; padding: 14px; }
+    @media (min-width: 640px) { .container { padding: 18px; } }
+    .hero {
+      position: relative; border-radius: var(--radius-lg); overflow: hidden; min-height: 158px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 22px; color: #fff; background: var(--navy); margin-bottom: 16px; flex-wrap: wrap;
+    }
     .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,31,66,.92) 0%, rgba(11,45,92,.82) 60%, rgba(11,45,92,.45) 100%); }
+    .hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,31,66,.94) 0%, rgba(11,45,92,.85) 62%, rgba(11,45,92,.50) 100%); }
     .hero-content { position: relative; z-index: 1; max-width: 640px; }
-    .hero h1 { margin: 0 0 4px; font-size: 28px; font-weight: 900; letter-spacing: -.5px; }
-    .hero h1 span { color: #FFB780; }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(22px, 4vw, 28px); font-weight: 900; letter-spacing: -.4px; }
+    .hero h1 span { color: #FFD0AA; }
     .hero p { margin: 0; color: #E2E8F0; font-size: 13.5px; }
-    .hero-actions { position: relative; z-index: 1; display: flex; gap: 10px; flex-wrap: wrap; }
-    .pilot-banner { background: var(--warn-bg); border: 1px solid var(--warn-b); color: var(--warn); padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; margin-bottom: 14px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .hero-actions { position: relative; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .pilot-banner {
+      background: var(--warn-bg); border: 1px solid var(--warn-b); color: var(--warn);
+      padding: 10px 12px; border-radius: var(--radius-md); font-size: 12.5px; font-weight: 600; margin-bottom: 12px;
+    }
+    .info-banner {
+      background: var(--info-bg); border: 1px solid var(--info-b); color: var(--info);
+      padding: 10px 12px; border-radius: var(--radius-md); font-size: 12.5px; font-weight: 600; margin-bottom: 12px;
+    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 14px; }
+    .card h3 { margin: 0 0 8px; color: var(--navy); font-size: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    @media (max-width: 820px) { .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; } }
-    .snap { border-radius: 14px; padding: 14px; cursor: pointer; border: 1px solid; }
-    .snap b { display: block; font-size: 28px; font-weight: 900; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 420px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .snap {
+      display: block; width: 100%; text-align: left; font: inherit;
+      border-radius: 14px; padding: 14px; cursor: pointer; border: 1px solid;
+    }
+    .snap b { display: block; font-size: 28px; font-weight: 900; margin: 4px 0 2px; line-height: 1.1; }
     .snap-ok { background: var(--ok-bg); border-color: var(--ok-b); color: var(--ok); }
     .snap-warn { background: var(--warn-bg); border-color: var(--warn-b); color: var(--warn); }
     .snap-crit { background: var(--crit-bg); border-color: var(--crit-b); color: var(--crit); }
-    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .25px; }
+
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .2px; white-space: nowrap; }
     .pill-ok { background: var(--ok-bg); color: var(--ok); }
     .pill-warn { background: var(--warn-bg); color: var(--warn); }
     .pill-crit { background: var(--crit-bg); color: var(--crit); }
     .pill-info { background: var(--info-bg); color: var(--info); }
     .pill-rev { background: var(--rev-bg); color: var(--rev); }
     .pill-draft { background: var(--unit); color: var(--muted); }
+
     .bar-track { height: 10px; background: var(--unit); border-radius: 999px; overflow: hidden; margin: 4px 0 10px; }
-    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
     .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); }
     .kpi-val { font-size: 22px; font-weight: 900; color: var(--navy); margin: 4px 0 2px; }
+
+    /* Tables */
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); background: var(--bg); }
-    .table-wrap { overflow-x: auto; }
-    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border-input); border-radius: 10px; font: inherit; background: #fff; color: var(--text); }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .35px; color: var(--muted); background: var(--bg); white-space: nowrap; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    tr.clickable-row { cursor: pointer; }
+    tr.clickable-row:hover td { background: var(--tint); }
+
+    /* Forms */
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; min-height: 42px;
+      border: 1px solid var(--border-input); border-radius: var(--radius-md);
+      font: inherit; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 64px; resize: vertical; }
     label { display: block; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-    .field { margin-bottom: 10px; }
+    .field { margin-bottom: 10px; min-width: 0; }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
-    .chip { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--unit); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer; }
+    .chip {
+      padding: 6px 11px; min-height: 36px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--unit); color: var(--text);
+      font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
     .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .chip-count { background: rgba(15,34,61,.1); border-radius: 999px; padding: 1px 6px; font-size: 10.5px; }
+    .chip.active .chip-count { background: rgba(255,255,255,.22); color: #fff; }
+    .mandal-filter-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: var(--tint); border: 1px solid var(--info-b); color: var(--navy);
+      padding: 7px 10px; border-radius: var(--radius-md); margin-top: 8px; font-size: 12.5px; font-weight: 700;
+    }
+
+    /* Login */
     .login-wrap { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(180deg, #F6FAFF 0%, #E7F0FA 100%); }
-    .login-card { width: 100%; max-width: 440px; margin: 28px auto; background: #fff; border-radius: 20px; padding: 26px; border: 1px solid var(--border); box-shadow: 0 18px 40px rgba(11,45,92,.10); }
-    .footer { background: var(--navy); color: #fff; padding: 12px 18px; display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; }
+    .login-top { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 16px; flex-wrap: wrap; }
+    .login-card {
+      width: 100%; max-width: 448px; margin: 10px auto 24px;
+      background: #fff; border-radius: 20px; padding: 24px;
+      border: 1px solid var(--border); box-shadow: 0 18px 40px rgba(11,45,92,.10);
+    }
+    @media (max-width: 400px) { .login-card { padding: 18px 14px; border-radius: 16px; } }
+    .demo-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .demo-btn {
+      background: var(--tint); border: 1px solid var(--info-b); color: var(--navy);
+      padding: 8px 10px; min-height: 38px; border-radius: var(--radius-md); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .google-box { border: 1px dashed var(--border-input); border-radius: 12px; padding: 10px 12px; text-align: center; margin: 12px 0; background: var(--bg); overflow: hidden; }
+    #googleBtnWrap { display: flex; justify-content: center; }
+
+    /* Footer */
+    .footer { background: var(--navy); color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; text-align: left; }
     .footer img { width: 36px; height: 36px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(7,31,66,.55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 14px; }
-    .modal { background: #fff; border-radius: 16px; max-width: 780px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; }
-    .demo-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .demo-btn { background: var(--tint); border: 1px solid var(--info-b); color: var(--navy); padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .google-box { border: 1px dashed var(--border-input); border-radius: 12px; padding: 10px 12px; text-align: center; margin: 12px 0; background: var(--bg); }
-    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600; z-index: 100; }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(7,31,66,.58); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 10px; }
+    .modal { background: #fff; border-radius: var(--radius-lg); max-width: 820px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px; }
+    .modal-sm { max-width: 520px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .modal-head h3 { margin: 0; color: var(--navy); font-size: 17px; }
+
+    /* Live calculation bar inside Report Modal */
+    .live-calc-bar {
+      position: sticky; top: -18px; z-index: 5;
+      background: #F6FAFF; border: 1px solid var(--info-b); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(11,45,92,.06);
+    }
+    .live-calc-metrics { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: 12.5px; }
+    .live-metric { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-weight: 700; }
+    .live-metric span { font-weight: 900; }
+    .live-warnings { margin-top: 8px; padding: 7px 10px; border-radius: 8px; background: var(--rev-bg); border: 1px solid var(--rev-b); color: var(--rev); font-size: 12px; font-weight: 600; }
+    .live-warnings ul { margin: 4px 0 0 18px; padding: 0; }
+
+    /* Feedback */
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--navy); color: #fff; padding: 11px 18px; border-radius: var(--radius-md);
+      font-size: 13px; font-weight: 600; z-index: 100; max-width: calc(100vw - 24px); text-align: center;
+      box-shadow: 0 10px 26px rgba(7,31,66,.28);
+    }
     .err { background: var(--crit-bg); color: var(--crit); border: 1px solid var(--crit-b); padding: 9px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; margin: 8px 0; }
+    .muted-note { font-size: 12px; color: var(--muted); }
+    .mono-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; word-break: break-all; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   </style>
 </head>
 <body>
 
+<!-- ==================== LOGIN VIEW ==================== -->
 <div id="loginView" class="login-wrap">
-  <div></div>
-  <div style="padding:14px">
+  <div class="login-top">
+    <button type="button" id="installBtnLogin" class="btn btn-outline btn-sm hidden" data-i18n="install_app">Install App</button>
+    <div id="loginHealthPill" class="health-pill" role="status" aria-live="polite">
+      <span class="health-dot"></span><span class="health-text" data-i18n="health_checking">Checking API...</span>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language switcher">
+      <button type="button" data-lang="en" class="active">EN</button>
+      <button type="button" data-lang="te">తెలుగు</button>
+    </div>
+  </div>
+
+  <div style="padding:0 14px">
     <div class="login-card">
       <div style="text-align:center;margin-bottom:14px">
-        <img src="/assets/sss_district_logo.jpg" alt="Sri Sathya Sai District logo" style="height:78px;border-radius:10px" />
+        <img src="/assets/sss_district_logo.jpg" alt="Sri Sathya Sai District logo" style="height:76px;width:76px;border-radius:12px;object-fit:cover" />
         <div class="wordmark" style="font-size:28px;margin-top:8px">RSK-<span>FMIS</span></div>
-        <div class="brand-sub">Sri Sathya Sai District · Unified Web &amp; Mobile Portal</div>
+        <div class="brand-sub" style="white-space:normal" data-i18n="brand_subtitle">Sri Sathya Sai District · Unified Web &amp; Mobile Portal</div>
       </div>
-      <div class="pilot-banner">Pilot mode: shared cloud database (Cloudflare D1) with synthetic sample data. Import the official 348 RSK CSV before district rollout.</div>
+
+      <div id="loginPilotBanner" class="pilot-banner" data-i18n="pilot_banner">
+        Pilot mode: shared cloud database (Cloudflare D1) with synthetic sample data. Import the official 348 RSK CSV before district rollout.
+      </div>
 
       <form id="loginForm">
-        <div class="field"><label for="loginUser">Username</label><input id="loginUser" autocomplete="username" placeholder="admin" required /></div>
-        <div class="field"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" required /></div>
-        <div id="loginError" class="err hidden"></div>
-        <button class="btn btn-navy" style="width:100%;margin-top:6px" type="submit">Sign in</button>
+        <div class="field">
+          <label for="loginUser" data-i18n="username">Username</label>
+          <input id="loginUser" autocomplete="username" placeholder="admin" required />
+        </div>
+        <div class="field">
+          <label for="loginPass" data-i18n="password">Password</label>
+          <input id="loginPass" type="password" autocomplete="current-password" required />
+        </div>
+        <div id="loginError" class="err hidden" role="alert"></div>
+        <button class="btn btn-navy" style="width:100%;margin-top:6px" type="submit" data-i18n="sign_in">Sign in</button>
       </form>
 
       <div class="google-box">
         <div id="googleBtnWrap"></div>
-        <div id="googleSetupNote" class="hidden" style="font-size:12px;color:var(--muted)">
-          <b>Google Login Ready:</b> Set <code>GOOGLE_CLIENT_ID</code> on the Cloudflare Worker to activate live Google Sign-In.
+        <div id="googleSetupNote" class="hidden muted-note" data-i18n="google_setup_note">
+          Google Login ready: set GOOGLE_CLIENT_ID on the Cloudflare Worker to activate live Google Sign-In.
         </div>
       </div>
 
-      <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px">
-        <div style="font-size:11.5px;font-weight:700;color:var(--muted)">Quick pilot sign-in</div>
+      <div id="pilotQuickWrap" style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px">
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted)" data-i18n="quick_pilot">Quick pilot sign-in</div>
         <div class="demo-chips">
-          <button type="button" class="demo-btn" onclick="quickLogin('admin','PilotAdmin#2026')">District Admin</button>
-          <button type="button" class="demo-btn" onclick="quickLogin('mandal_ptp','PilotMandal#2026')">Mandal Verifier</button>
-          <button type="button" class="demo-btn" onclick="quickLogin('field_ptp01','PilotField#2026')">Field / RSK</button>
+          <button type="button" class="demo-btn" data-quick-u="admin" data-quick-p="PilotAdmin#2026" data-i18n="role_admin">District Admin</button>
+          <button type="button" class="demo-btn" data-quick-u="mandal_ptp" data-quick-p="PilotMandal#2026" data-i18n="role_mandal">Mandal Verifier</button>
+          <button type="button" class="demo-btn" data-quick-u="field_ptp01" data-quick-p="PilotField#2026" data-i18n="role_field">Field / RSK</button>
         </div>
       </div>
 
       <div style="text-align:center;margin-top:14px">
-        <a id="loginApkLink" class="btn btn-primary btn-sm" href="https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest" target="_blank" rel="noopener">Download Android APK</a>
+        <a id="loginApkLink" class="btn btn-primary btn-sm" href="https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="download_apk">Download Android APK</a>
       </div>
     </div>
   </div>
+
   <footer class="footer">
     <img src="/assets/ap_govt_logo.png" alt="Government of Andhra Pradesh emblem" />
     <div>
-      <div style="font-size:12.5px;font-weight:700">Government of Andhra Pradesh</div>
-      <div style="font-size:11px;color:#E2E8F0">Sri Sathya Sai District Administration · Shared D1 Database</div>
+      <div style="font-size:12.5px;font-weight:700" data-i18n="gov_ap">Government of Andhra Pradesh</div>
+      <div style="font-size:11px;color:#E2E8F0" data-i18n="footer_sub">Sri Sathya Sai District Administration · Cloudflare Worker + D1</div>
     </div>
   </footer>
 </div>
 
+<!-- ==================== APP VIEW ==================== -->
 <div id="appView" class="hidden">
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
         <img src="/assets/sss_district_logo.jpg" alt="Sri Sathya Sai District logo" />
-        <div>
+        <div class="brand-text">
           <div class="wordmark">RSK-<span>FMIS</span></div>
           <div id="userScopeLabel" class="brand-sub"></div>
         </div>
       </div>
-      <nav class="nav">
-        <button data-tab="dashboard" class="active" onclick="showTab('dashboard')">Dashboard</button>
-        <button data-tab="reports" onclick="showTab('reports')">Reports</button>
-        <button data-tab="mandals" onclick="showTab('mandals')">Mandals</button>
-        <button data-tab="admin" onclick="showTab('admin')">Admin &amp; APK</button>
-        <button onclick="logout()" style="color:var(--crit)">Sign out</button>
+
+      <div class="topbar-utils">
+        <button type="button" id="installBtnTop" class="btn btn-outline btn-xs hidden" data-i18n="install_app">Install App</button>
+        <div id="healthPill" class="health-pill" role="status" aria-live="polite" title="API health status">
+          <span class="health-dot"></span><span class="health-text" data-i18n="health_checking">Checking API...</span>
+        </div>
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" data-lang="en" class="active">EN</button>
+          <button type="button" data-lang="te">తెలుగు</button>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <button type="button" data-tab="dashboard" class="active" data-i18n="nav_dashboard">Dashboard</button>
+        <button type="button" data-tab="reports" data-i18n="nav_reports">Reports</button>
+        <button type="button" data-tab="mandals" data-i18n="nav_mandals">Mandals</button>
+        <button type="button" data-tab="admin" data-i18n="nav_admin">Admin &amp; APK</button>
+        <button type="button" id="logoutBtn" class="nav-logout" data-i18n="sign_out">Sign out</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <div id="tab-dashboard">
-      <section class="hero">
+    <!-- DASHBOARD TAB -->
+    <section id="tab-dashboard" aria-label="District Dashboard">
+      <div class="hero">
         <img class="hero-bg" src="/assets/dashboard_hero.jpg" alt="" />
         <div class="hero-scrim"></div>
         <div class="hero-content">
-          <h1>RSK-<span>FMIS</span> District Console</h1>
-          <p>Shared live database synced with the offline-first Android app. Dry and green fodder are tracked separately; future production is excluded from current stock.</p>
+          <h1 data-i18n-html="hero_title">RSK-<span>FMIS</span> District Console</h1>
+          <p data-i18n="hero_desc">Shared live database synced with the offline-first Android app. Dry and green fodder are tracked separately; future production is excluded from current stock.</p>
         </div>
         <div class="hero-actions">
-          <button class="btn btn-primary" onclick="openReportModal()">+ New Report</button>
-          <a id="heroApkLink" class="btn btn-outline" href="#" target="_blank" rel="noopener">Android APK</a>
+          <button type="button" class="btn btn-primary" id="heroNewReportBtn" data-i18n="new_report">+ New Report</button>
+          <a id="heroApkLink" class="btn btn-outline" href="https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="android_apk">Android APK</a>
         </div>
-      </section>
+      </div>
 
       <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <div>
-          <div class="kpi-label">REPORTING MONTH</div>
+          <div class="kpi-label" data-i18n="reporting_month">REPORTING MONTH</div>
           <div id="coverageLine" style="font-size:15px;font-weight:800;color:var(--navy)"></div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <input id="periodInput" type="month" style="width:auto" onchange="loadAll()" />
-          <button class="btn btn-outline btn-sm" onclick="downloadCsv()">Export 49-col CSV</button>
+        <div class="row-actions">
+          <label for="periodInput" class="sr-only">Reporting month</label>
+          <input id="periodInput" type="month" style="width:auto" />
+          <button type="button" class="btn btn-outline btn-sm" id="dashRefreshBtn" data-i18n="refresh">Refresh</button>
+          <button type="button" class="btn btn-outline btn-sm" id="dashExportBtn" data-i18n="export_csv">Export 49-col CSV</button>
         </div>
       </div>
 
       <div class="grid-3" style="margin-bottom:14px">
-        <div class="snap snap-ok" onclick="jumpFilter('Adequate')"><span class="pill pill-ok">ADEQUATE</span><b id="stAdequate">0</b><div>Villages meeting 30-day need</div></div>
-        <div class="snap snap-warn" onclick="jumpFilter('Deficit')"><span class="pill pill-warn">DEFICIT</span><b id="stDeficit">0</b><div>Villages below 30-day need</div></div>
-        <div class="snap snap-crit" onclick="jumpFilter('Critical')"><span class="pill pill-crit">CRITICAL &lt;50%</span><b id="stCritical">0</b><div>Urgent escalation needed</div></div>
+        <button type="button" class="snap snap-ok" data-jump="Adequate">
+          <span class="pill pill-ok" data-i18n="adequate_upper">ADEQUATE</span>
+          <b id="stAdequate">0</b>
+          <span data-i18n="adequate_sub">Villages meeting 30-day need</span>
+        </button>
+        <button type="button" class="snap snap-warn" data-jump="Deficit">
+          <span class="pill pill-warn" data-i18n="deficit_upper">DEFICIT</span>
+          <b id="stDeficit">0</b>
+          <span data-i18n="deficit_sub">Villages below 30-day need</span>
+        </button>
+        <button type="button" class="snap snap-crit" data-jump="Critical">
+          <span class="pill pill-crit" data-i18n="critical_upper">CRITICAL &lt;50%</span>
+          <b id="stCritical">0</b>
+          <span data-i18n="critical_sub">Urgent escalation needed</span>
+        </button>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Dry fodder (30-day stock)</b><span id="dryPct" class="pill pill-info">0%</span></div>
-          <div class="kpi-label">Available: <b id="dryAvail">0 MT</b></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px">
+            <b data-i18n="dry_fodder_card">Dry fodder (30-day stock)</b>
+            <span id="dryPct" class="pill pill-info">0%</span>
+          </div>
+          <div class="kpi-label"><span data-i18n="available">Available</span>: <b id="dryAvail">0 MT</b></div>
           <div class="bar-track"><div id="dryAvailBar" class="bar-fill" style="background:var(--dry);width:0%"></div></div>
-          <div class="kpi-label">Required (30d): <b id="dryReq">0 MT</b></div>
+          <div class="kpi-label"><span data-i18n="required_30d">Required (30d)</span>: <b id="dryReq">0 MT</b></div>
           <div class="bar-track"><div id="dryReqBar" class="bar-fill" style="background:var(--navy);width:0%"></div></div>
-          <div class="pill pill-warn">Local deficit sum: <span id="dryDef">0 MT</span></div>
+          <div class="pill pill-warn"><span data-i18n="local_deficit_sum">Local deficit sum</span>: <span id="dryDef">0 MT</span></div>
         </div>
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Green fodder (30-day stock)</b><span id="greenPct" class="pill pill-info">0%</span></div>
-          <div class="kpi-label">Available: <b id="greenAvail">0 MT</b></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px">
+            <b data-i18n="green_fodder_card">Green fodder (30-day stock)</b>
+            <span id="greenPct" class="pill pill-info">0%</span>
+          </div>
+          <div class="kpi-label"><span data-i18n="available">Available</span>: <b id="greenAvail">0 MT</b></div>
           <div class="bar-track"><div id="greenAvailBar" class="bar-fill" style="background:var(--ok);width:0%"></div></div>
-          <div class="kpi-label">Required (30d): <b id="greenReq">0 MT</b></div>
+          <div class="kpi-label"><span data-i18n="required_30d">Required (30d)</span>: <b id="greenReq">0 MT</b></div>
           <div class="bar-track"><div id="greenReqBar" class="bar-fill" style="background:var(--navy);width:0%"></div></div>
-          <div class="pill pill-warn">Local deficit sum: <span id="greenDef">0 MT</span></div>
+          <div class="pill pill-warn"><span data-i18n="local_deficit_sum">Local deficit sum</span>: <span id="greenDef">0 MT</span></div>
         </div>
       </div>
 
       <div class="grid-4">
-        <div class="card"><div class="kpi-label">Expected future production</div><div id="stExpected" class="kpi-val">0 MT</div><div style="font-size:11.5px;color:var(--muted)">Excluded from physical stock</div></div>
-        <div class="card"><div class="kpi-label">Cattle &amp; buffaloes</div><div id="stLarge" class="kpi-val">0</div><div id="stSmall" style="font-size:11.5px;color:var(--muted)"></div></div>
-        <div class="card"><div class="kpi-label">Seed balance</div><div id="stSeed" class="kpi-val">0 kg</div><div style="font-size:11.5px;color:var(--muted)">Received − Distributed</div></div>
-        <div class="card"><div class="kpi-label">Empty water troughs</div><div id="stEmpty" class="kpi-val">0</div><div id="stRepair" style="font-size:11.5px;color:var(--muted)"></div></div>
+        <div class="card">
+          <div class="kpi-label" data-i18n="expected_prod">Expected future production</div>
+          <div id="stExpected" class="kpi-val">0 MT</div>
+          <div class="muted-note" data-i18n="excluded_stock">Excluded from physical stock</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label" data-i18n="large_livestock">Cattle &amp; buffaloes</div>
+          <div id="stLarge" class="kpi-val">0</div>
+          <div id="stSmall" class="muted-note"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label" data-i18n="seed_balance">Seed balance</div>
+          <div id="stSeed" class="kpi-val">0 kg</div>
+          <div class="muted-note" data-i18n="seed_formula">Received − Distributed</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label" data-i18n="empty_troughs">Empty water troughs</div>
+          <div id="stEmpty" class="kpi-val">0</div>
+          <div id="stRepair" class="muted-note"></div>
+        </div>
       </div>
-    </div>
 
-    <div id="tab-reports" class="hidden">
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <b style="color:var(--navy)" id="dashPendingCount">0</b>
+          <span class="muted-note" data-i18n="pending_banner_text">assigned villages pending submission for this month</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-jump="Pending" data-i18n="view_pending">View Pending Villages</button>
+      </div>
+    </section>
+
+    <!-- REPORTS TAB -->
+    <section id="tab-reports" class="hidden" aria-label="Village Reports">
       <div class="card">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-          <input id="reportSearch" placeholder="Search village, GP, RSK code, or mandal..." style="max-width:360px" oninput="renderReports()" />
-          <div style="display:flex;gap:8px">
-            <button class="btn btn-outline btn-sm" onclick="downloadCsv()">Export CSV</button>
-            <button class="btn btn-primary btn-sm" onclick="openReportModal()">+ New Report</button>
+          <input id="reportSearch" style="max-width:360px" data-i18n-placeholder="search_placeholder" placeholder="Search village, GP, RSK code, or mandal..." aria-label="Search reports" />
+          <div class="row-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="repExportBtn" data-i18n="export_short">Export CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" id="repNewBtn" data-i18n="new_report">+ New Report</button>
           </div>
         </div>
-        <div id="filterChips" class="chips"></div>
+        <div id="mandalFilterBar" class="mandal-filter-bar hidden">
+          <span id="mandalFilterText"></span>
+          <button type="button" id="clearMandalFilterBtn" class="btn btn-outline btn-xs" data-i18n="clear_filter">Clear</button>
+        </div>
+        <div id="filterChips" class="chips" role="tablist" aria-label="Report filters"></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Mandal / RSK</th><th>Village</th><th>Dry gap</th><th>Green gap</th><th>Empty</th><th>Flags</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead id="reportsHead"></thead>
             <tbody id="reportsBody"></tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div id="tab-mandals" class="hidden">
+    <!-- MANDALS TAB -->
+    <section id="tab-mandals" class="hidden" aria-label="Mandal Summary">
       <div class="card">
-        <h3 style="margin-top:0;color:var(--navy)">Mandal Summary</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <h3 style="margin:0" data-i18n="mandal_summary">Mandal Summary</h3>
+          <span class="muted-note" data-i18n="mandal_hint">Click any mandal row to filter Reports to that mandal.</span>
+        </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Mandal</th><th>Reported</th><th>RSKs</th><th>Dry deficit MT</th><th>Green deficit MT</th><th>Expected MT</th><th>Seed bal kg</th><th>Empty / Repair</th><th>Deficit / Review</th></tr></thead>
+            <thead>
+              <tr>
+                <th data-i18n="th_mandal">Mandal</th>
+                <th data-i18n="th_reported">Reported</th>
+                <th data-i18n="th_rsks">RSKs</th>
+                <th data-i18n="th_dry_def">Dry deficit MT</th>
+                <th data-i18n="th_green_def">Green deficit MT</th>
+                <th data-i18n="th_expected">Expected MT</th>
+                <th data-i18n="th_seed_bal">Seed bal kg</th>
+                <th data-i18n="th_empty_rep">Empty / Repair</th>
+                <th data-i18n="th_def_rev">Deficit / Review</th>
+              </tr>
+            </thead>
             <tbody id="mandalsBody"></tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div id="tab-admin" class="hidden">
+    <!-- ADMIN & APK TAB -->
+    <section id="tab-admin" class="hidden" aria-label="Admin and Android APK">
       <div class="grid-2">
+        <!-- APK Release Manager -->
         <div class="card">
-          <h3 style="margin-top:0;color:var(--navy)">Android App Auto-Update Release</h3>
-          <div id="latestReleaseInfo" style="font-size:13px;margin-bottom:12px;color:var(--muted)">Loading release info...</div>
-          <a id="adminApkBtn" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Download Latest APK</a>
+          <h3 data-i18n="apk_title">Android App Auto-Update Release</h3>
+          <div id="latestReleaseInfo" class="muted-note" style="margin-bottom:10px">Loading release info...</div>
+          <a id="adminApkBtn" class="btn btn-primary btn-sm" href="https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="download_latest_apk">Download Latest APK</a>
+
           <div id="releaseFormWrap" class="hidden" style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px">
-            <div style="font-weight:700;font-size:13px;margin-bottom:8px">Publish new release to Android auto-updater</div>
+            <div style="font-weight:700;font-size:13px;margin-bottom:8px" data-i18n="publish_release">Publish new release to Android auto-updater</div>
             <div class="grid-2">
-              <div class="field"><label>Version (semver)</label><input id="relVer" placeholder="1.3.0" /></div>
-              <div class="field"><label>Build number</label><input id="relBuild" type="number" placeholder="4" /></div>
+              <div class="field"><label for="relVer" data-i18n="rel_ver">Version (semver)</label><input id="relVer" placeholder="1.3.0" /></div>
+              <div class="field"><label for="relBuild" data-i18n="rel_build">Build number</label><input id="relBuild" type="number" min="1" placeholder="4" /></div>
             </div>
-            <div class="field"><label>HTTPS APK Download URL</label><input id="relUrl" placeholder="https://github.com/.../app-release.apk" /></div>
-            <div class="field"><label>Release notes</label><textarea id="relNotes" rows="2"></textarea></div>
-            <button class="btn btn-navy btn-sm" onclick="publishRelease()">Update latest version</button>
+            <div class="field"><label for="relUrl" data-i18n="rel_url">HTTPS APK Download URL</label><input id="relUrl" type="url" placeholder="https://github.com/.../SSS-RSK-FMIS-v1.3.0-pilot.apk" /></div>
+            <div class="field"><label for="relSha" data-i18n="rel_sha">SHA-256 Checksum (optional, 64 hex chars)</label><input id="relSha" placeholder="e3b0c44298fc1c149afbf4c8996fb924..." autocomplete="off" /></div>
+            <div class="field"><label for="relNotes" data-i18n="rel_notes">Release notes</label><textarea id="relNotes" rows="2"></textarea></div>
+            <div class="field" style="display:flex;align-items:center;gap:8px">
+              <input id="relForce" type="checkbox" style="width:auto;min-height:auto" />
+              <label for="relForce" style="margin:0;cursor:pointer" data-i18n="rel_force">Require update (block older app versions)</label>
+            </div>
+            <button type="button" class="btn btn-navy btn-sm" id="publishReleaseBtn" data-i18n="update_latest_ver">Update latest version</button>
           </div>
         </div>
+
+        <!-- Google OAuth Setup Card -->
         <div class="card">
-          <h3 style="margin-top:0;color:var(--navy)">Import Official RSK Master CSV</h3>
-          <p style="font-size:12.5px;color:var(--muted)">Columns: <code>RSK code, RSK name, Mandal, Gram Panchayat, Village, Active (Y/N)</code></p>
-          <input id="csvFile" type="file" accept=".csv,.txt" style="margin-bottom:10px" />
-          <button class="btn btn-navy btn-sm" onclick="importRskCsv()">Import CSV into D1</button>
-          <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px;font-size:12.5px;color:var(--muted)">
-            <b>Google OAuth Setup:</b> Create an OAuth 2.0 Web Client ID (and Android SHA-1 Client ID) in Google Cloud Console, add this site's origin, and set <code>GOOGLE_CLIENT_ID</code> as a Worker secret/variable. Both the web and Android Google buttons activate automatically.
+          <h3 data-i18n="google_card_title">Google OAuth 2.0 Setup</h3>
+          <p class="muted-note" style="margin-top:0" data-i18n="google_card_desc">
+            Create an OAuth 2.0 Web Client ID (and Android SHA-1 Client ID) in Google Cloud Console, add the exact Authorized JavaScript Origin below, and set <code>GOOGLE_CLIENT_ID</code> as a Worker secret. Both Web and Android Google buttons activate automatically.
+          </p>
+          <div class="field">
+            <label data-i18n="auth_origin">Authorized JavaScript Origin</label>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <div class="mono-box" style="flex:1 1 220px" id="originText">https://sss-rsk-fmis.sss-collector-peshi.workers.dev</div>
+              <button type="button" class="btn btn-outline btn-sm" id="copyOriginBtn" data-i18n="copy">Copy</button>
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="google_status_lbl">Status</label>
+            <div id="googleConfigStatus" class="pill pill-warn">Checking...</div>
+          </div>
+          <div class="muted-note">
+            <b>CLI:</b> <code>npx wrangler secret put GOOGLE_CLIENT_ID</code>
           </div>
         </div>
       </div>
-    </div>
+
+      <!-- Village Master Data (Admin) -->
+      <div id="adminVillagesWrap" class="grid-2 hidden">
+        <div class="card">
+          <h3 data-i18n="add_village_title">Add Single Village</h3>
+          <form id="singleVillageForm">
+            <div class="grid-2">
+              <div class="field"><label for="vRskCode" data-i18n="v_rsk_code">RSK code *</label><input id="vRskCode" placeholder="RSK-PTP-03" required /></div>
+              <div class="field"><label for="vRskName" data-i18n="v_rsk_name">RSK name</label><input id="vRskName" placeholder="Kothacheruvu RSK" /></div>
+              <div class="field"><label for="vMandal" data-i18n="th_mandal">Mandal *</label><input id="vMandal" placeholder="Puttaparthi" required /></div>
+              <div class="field"><label for="vGp" data-i18n="v_gp">Gram Panchayat</label><input id="vGp" placeholder="Kothacheruvu GP" /></div>
+              <div class="field"><label for="vName" data-i18n="v_village">Village *</label><input id="vName" placeholder="Kothacheruvu" required /></div>
+              <div class="field"><label for="vActive" data-i18n="v_active">Active</label><select id="vActive"><option value="true">Yes (Active)</option><option value="false">No (Inactive)</option></select></div>
+            </div>
+            <button type="submit" class="btn btn-navy btn-sm" data-i18n="add_village_btn">Add / Update Village</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="import_csv_title">Bulk Import Official RSK Master CSV</h3>
+          <p class="muted-note" style="margin-top:0" data-i18n="import_csv_desc">
+            RFC-4180 CSV parser (supports quoted commas &amp; UTF-8 BOM). Columns: <code>RSK code, RSK name, Mandal, Gram Panchayat, Village, Active (Y/N)</code>
+          </p>
+          <input id="csvFile" type="file" accept=".csv,.txt" style="margin-bottom:10px" />
+          <div class="row-actions">
+            <button type="button" class="btn btn-navy btn-sm" id="importCsvBtn" data-i18n="import_csv_btn">Import CSV into D1</button>
+          </div>
+          <div id="csvResultNote" class="muted-note" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- User Management (Admin) -->
+      <div id="adminUsersWrap" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <div>
+            <h3 style="margin:0" data-i18n="users_title">User Management</h3>
+            <span class="muted-note" data-i18n="users_desc">Assign Mandal/RSK scope to newly onboarded Google accounts, create local officers, and activate/deactivate users.</span>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="refreshUsersBtn" data-i18n="refresh">Refresh</button>
+            <button type="button" class="btn btn-navy btn-sm" id="toggleCreateUserBtn" data-i18n="create_user">+ Create User</button>
+          </div>
+        </div>
+
+        <form id="createUserForm" class="hidden" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px">
+          <div class="grid-3">
+            <div class="field"><label for="uUsername" data-i18n="username">Username *</label><input id="uUsername" required autocomplete="off" placeholder="mandal_kdr" /></div>
+            <div class="field"><label for="uDisplay" data-i18n="display_name">Display name *</label><input id="uDisplay" required placeholder="Mandal Officer - Kadiri" /></div>
+            <div class="field"><label for="uPassword" data-i18n="password_min12">Password (12+ chars) *</label><input id="uPassword" type="password" minlength="12" required autocomplete="new-password" /></div>
+            <div class="field"><label for="uRole" data-i18n="role_lbl">Role *</label>
+              <select id="uRole">
+                <option value="field">Field / RSK</option>
+                <option value="mandal">Mandal Verifier</option>
+                <option value="admin">District Admin</option>
+              </select>
+            </div>
+            <div class="field"><label for="uMandal" data-i18n="th_mandal">Mandal</label><input id="uMandal" placeholder="Kadiri" /></div>
+            <div class="field"><label for="uRsk" data-i18n="v_rsk_code">RSK code</label><input id="uRsk" placeholder="RSK-KDR-01" /></div>
+          </div>
+          <div class="row-actions">
+            <button type="submit" class="btn btn-primary btn-sm" data-i18n="save_user">Create User</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelCreateUserBtn" data-i18n="cancel">Cancel</button>
+          </div>
+        </form>
+
+        <div id="usersUnavailableNote" class="info-banner hidden"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_user">User</th>
+                <th data-i18n="role_lbl">Role</th>
+                <th data-i18n="th_scope">Scope</th>
+                <th data-i18n="th_status">Status</th>
+                <th data-i18n="th_actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Audit Log Viewer (Admin) -->
+      <div id="adminAuditWrap" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <div>
+            <h3 style="margin:0" data-i18n="audit_title">Audit Log (Latest 100)</h3>
+            <span class="muted-note" data-i18n="audit_desc">Server-recorded trail of report submissions, verifications, returns, deletions, and admin actions.</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="refreshAuditBtn" data-i18n="refresh">Refresh</button>
+        </div>
+        <div id="auditUnavailableNote" class="info-banner hidden"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_time">Time</th>
+                <th data-i18n="th_actor">Actor</th>
+                <th data-i18n="th_action">Action</th>
+                <th data-i18n="th_report_id">Report #</th>
+                <th data-i18n="th_note">Note</th>
+              </tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
     <img src="/assets/ap_govt_logo.png" alt="Government of Andhra Pradesh emblem" />
     <div>
-      <div style="font-size:12.5px;font-weight:700">Government of Andhra Pradesh</div>
-      <div style="font-size:11px;color:#E2E8F0">Sri Sathya Sai District Administration · Cloudflare Worker + D1</div>
+      <div style="font-size:12.5px;font-weight:700" data-i18n="gov_ap">Government of Andhra Pradesh</div>
+      <div style="font-size:11px;color:#E2E8F0" data-i18n="footer_sub">Sri Sathya Sai District Administration · Cloudflare Worker + D1</div>
     </div>
   </footer>
 </div>
 
-<div id="reportModal" class="modal-backdrop hidden">
+<!-- ==================== 37-FIELD REPORT MODAL ==================== -->
+<div id="reportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
   <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h3 style="margin:0;color:var(--navy)">Village Fodder Report (37 Fields)</h3>
-      <button class="btn btn-outline btn-sm" onclick="closeReportModal()">Close</button>
+    <div class="modal-head">
+      <h3 id="reportModalTitle" data-i18n="modal_report_title">Village Fodder Report (37 Fields)</h3>
+      <button type="button" class="btn btn-outline btn-sm" id="closeReportModalBtn" data-i18n="close">Close</button>
     </div>
+
+    <div id="liveCalcBar" class="live-calc-bar" aria-live="polite">
+      <div class="live-calc-metrics">
+        <div class="live-metric"><span data-i18n="calc_dry_gap">Dry gap</span>: <span id="calcDryGap">0.0 MT</span></div>
+        <div class="live-metric"><span data-i18n="calc_green_gap">Green gap</span>: <span id="calcGreenGap">0.0 MT</span></div>
+        <div class="live-metric"><span data-i18n="calc_empty">Empty troughs</span>: <span id="calcEmptyTroughs">0</span></div>
+        <div class="live-metric"><span data-i18n="calc_expected">Exp. prod</span>: <span id="calcExpected">0.0 MT</span></div>
+        <span id="calcStatusPill" class="pill pill-ok">ADEQUATE</span>
+      </div>
+      <div id="calcWarnings" class="live-warnings hidden"></div>
+    </div>
+
     <form id="reportForm">
       <div class="grid-2">
-        <div class="field"><label>Village *</label><select id="fVillage" required></select></div>
-        <div class="field"><label>Reporting month *</label><input id="fPeriod" type="month" required /></div>
-        <div class="field"><label>VAA name *</label><input id="fVaa" required /></div>
-        <div class="field"><label>VAHA name *</label><input id="fVaha" required /></div>
+        <div class="field"><label for="fVillage" data-i18n="lbl_village">Village *</label><select id="fVillage" required></select></div>
+        <div class="field"><label for="fPeriod" data-i18n="lbl_period">Reporting month *</label><input id="fPeriod" type="month" required /></div>
+        <div class="field"><label for="fVaa" data-i18n="lbl_vaa">VAA name *</label><input id="fVaa" required /></div>
+        <div class="field"><label for="fVaha" data-i18n="lbl_vaha">VAHA name *</label><input id="fVaha" required /></div>
       </div>
-      <h4 style="color:var(--navy);margin:10px 0 6px">Livestock (head)</h4>
+
+      <h4 style="color:var(--navy);margin:10px 0 6px" data-i18n="sec_livestock">Livestock (head)</h4>
       <div class="grid-4">
-        <div class="field"><label>Cattle</label><input id="fCattle" type="number" min="0" value="0" /></div>
-        <div class="field"><label>Buffaloes</label><input id="fBuffalo" type="number" min="0" value="0" /></div>
-        <div class="field"><label>Sheep</label><input id="fSheep" type="number" min="0" value="0" /></div>
-        <div class="field"><label>Goats</label><input id="fGoats" type="number" min="0" value="0" /></div>
+        <div class="field"><label for="fCattle" data-i18n="lbl_cattle">Cattle</label><input id="fCattle" type="number" min="0" value="0" /></div>
+        <div class="field"><label for="fBuffalo" data-i18n="lbl_buffalo">Buffaloes</label><input id="fBuffalo" type="number" min="0" value="0" /></div>
+        <div class="field"><label for="fSheep" data-i18n="lbl_sheep">Sheep</label><input id="fSheep" type="number" min="0" value="0" /></div>
+        <div class="field"><label for="fGoats" data-i18n="lbl_goats">Goats</label><input id="fGoats" type="number" min="0" value="0" /></div>
       </div>
-      <h4 style="color:var(--navy);margin:10px 0 6px">Fodder — 30-day physical stock (MT, kept separate)</h4>
+
+      <h4 style="color:var(--navy);margin:10px 0 6px" data-i18n="sec_fodder">Fodder — 30-day physical stock (MT, kept separate)</h4>
       <div class="grid-4">
-        <div class="field"><label>Dry available</label><input id="fDryA" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Dry required</label><input id="fDryR" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Green available</label><input id="fGreenA" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Green required</label><input id="fGreenR" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fDryA" data-i18n="lbl_dry_a">Dry available</label><input id="fDryA" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fDryR" data-i18n="lbl_dry_r">Dry required</label><input id="fDryR" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fGreenA" data-i18n="lbl_green_a">Green available</label><input id="fGreenA" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fGreenR" data-i18n="lbl_green_r">Green required</label><input id="fGreenR" type="number" step="0.01" min="0" value="0" /></div>
       </div>
-      <h4 style="color:var(--navy);margin:10px 0 6px">Cultivation — future production (excluded from stock)</h4>
+
+      <h4 style="color:var(--navy);margin:10px 0 6px" data-i18n="sec_cultivation">Cultivation — future production (excluded from stock)</h4>
       <div class="grid-4">
-        <div class="field"><label>Ind. farmers</label><input id="fIndF" type="number" min="0" value="0" /></div>
-        <div class="field"><label>Ind. area (ac)</label><input id="fIndAc" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Ind. exp. (MT)</label><input id="fIndMt" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Comm. area (ac)</label><input id="fCommAc" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Comm. exp. (MT)</label><input id="fCommMt" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Tank prop. (ac)</label><input id="fTankP" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Tank sown (ac)</label><input id="fTankS" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Tank exp. (MT)</label><input id="fTankMt" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fIndF" data-i18n="lbl_ind_f">Ind. farmers</label><input id="fIndF" type="number" min="0" value="0" /></div>
+        <div class="field"><label for="fIndAc" data-i18n="lbl_ind_ac">Ind. area (ac)</label><input id="fIndAc" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fIndMt" data-i18n="lbl_ind_mt">Ind. exp. (MT)</label><input id="fIndMt" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fCommAc" data-i18n="lbl_comm_ac">Comm. area (ac)</label><input id="fCommAc" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fCommMt" data-i18n="lbl_comm_mt">Comm. exp. (MT)</label><input id="fCommMt" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fTankP" data-i18n="lbl_tank_p">Tank prop. (ac)</label><input id="fTankP" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fTankS" data-i18n="lbl_tank_s">Tank sown (ac)</label><input id="fTankS" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fTankMt" data-i18n="lbl_tank_mt">Tank exp. (MT)</label><input id="fTankMt" type="number" step="0.01" min="0" value="0" /></div>
       </div>
-      <h4 style="color:var(--navy);margin:10px 0 6px">Seed &amp; Water Troughs</h4>
+
+      <h4 style="color:var(--navy);margin:10px 0 6px" data-i18n="sec_seed_water">Seed &amp; Water Troughs</h4>
       <div class="grid-4">
-        <div class="field"><label>Seed variety</label><select id="fSeedVar"><option>SSG (Sweet Sudan Grass)</option><option>Co-4 / Hybrid Napier</option><option>Sorghum (Jowar Fodder)</option><option>Maize Fodder</option><option>Stylo / Legume</option><option>Cowpea</option><option>Other (specify in remarks)</option></select></div>
-        <div class="field"><label>Received (kg)</label><input id="fSeedR" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Distributed (kg)</label><input id="fSeedD" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Add. req. (kg)</label><input id="fSeedA" type="number" step="0.01" min="0" value="0" /></div>
-        <div class="field"><label>Farmers given</label><input id="fSeedF" type="number" min="0" value="0" /></div>
-        <div class="field"><label>Total troughs</label><input id="fTTot" type="number" min="0" value="0" /></div>
-        <div class="field"><label>With water</label><input id="fTWat" type="number" min="0" value="0" /></div>
-        <div class="field"><label>Need repair</label><input id="fTRep" type="number" min="0" value="0" /></div>
-        <div class="field"><label>Add. troughs</label><input id="fTAdd" type="number" min="0" value="0" /></div>
-        <div class="field"><label>Water shortage?</label><select id="fWShort"><option value="false">No</option><option value="true">Yes</option></select></div>
-        <div class="field"><label>Drought measures</label><select id="fDrought"><option>None required</option><option>Awareness / advisory issued</option><option>Fodder seed distribution initiated</option><option>Tank-bed / community sowing started</option><option>Drinking water tanker / trough refill</option><option>Emergency dry fodder transport requested</option><option>Multiple measures in progress</option></select></div>
-        <div class="field"><label>Immediate MT</label><input id="fImmMt" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fSeedVar" data-i18n="lbl_seed_var">Seed variety</label>
+          <select id="fSeedVar">
+            <option>SSG (Sweet Sudan Grass)</option>
+            <option>Co-4 / Hybrid Napier</option>
+            <option>Sorghum (Jowar Fodder)</option>
+            <option>Maize Fodder</option>
+            <option>Stylo / Legume</option>
+            <option>Cowpea</option>
+            <option>Other (specify in remarks)</option>
+          </select>
+        </div>
+        <div class="field"><label for="fSeedR" data-i18n="lbl_seed_r">Received (kg)</label><input id="fSeedR" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fSeedD" data-i18n="lbl_seed_d">Distributed (kg)</label><input id="fSeedD" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fSeedA" data-i18n="lbl_seed_a">Add. req. (kg)</label><input id="fSeedA" type="number" step="0.01" min="0" value="0" /></div>
+        <div class="field"><label for="fSeedF" data-i18n="lbl_seed_f">Farmers given</label><input id="fSeedF" type="number" min="0" value="0" /></div>
+        <div class="field"><label for="fTTot" data-i18n="lbl_t_tot">Total troughs</label><input id="fTTot" type="number" min="0" value="0" /></div>
+        <div class="field"><label for="fTWat" data-i18n="lbl_t_wat">With water</label><input id="fTWat" type="number" min="0" value="0" /></div>
+        <div class="field"><label for="fTRep" data-i18n="lbl_t_rep">Need repair</label><input id="fTRep" type="number" min="0" value="0" /></div>
+        <div class="field"><label for="fTAdd" data-i18n="lbl_t_add">Add. troughs</label><input id="fTAdd" type="number" min="0" value="0" /></div>
+        <div class="field"><label for="fWShort" data-i18n="lbl_w_short">Water shortage?</label><select id="fWShort"><option value="false">No</option><option value="true">Yes</option></select></div>
+        <div class="field"><label for="fDrought" data-i18n="lbl_drought">Drought measures</label>
+          <select id="fDrought">
+            <option>None required</option>
+            <option>Awareness / advisory issued</option>
+            <option>Fodder seed distribution initiated</option>
+            <option>Tank-bed / community sowing started</option>
+            <option>Drinking water tanker / trough refill</option>
+            <option>Emergency dry fodder transport requested</option>
+            <option>Multiple measures in progress</option>
+          </select>
+        </div>
+        <div class="field"><label for="fImmMt" data-i18n="lbl_imm_mt">Immediate MT</label><input id="fImmMt" type="number" step="0.01" min="0" value="0" /></div>
       </div>
-      <div class="field"><label>Remarks / urgent issues (no farmer names or phones)</label><textarea id="fRemarks" rows="2"></textarea></div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
-        <button type="button" class="btn btn-outline" onclick="saveReport('Draft')">Save draft</button>
-        <button type="submit" class="btn btn-primary">Submit report →</button>
+
+      <div class="field"><label for="fRemarks" data-i18n="lbl_remarks">Remarks / urgent issues (no farmer names or phones)</label><textarea id="fRemarks" rows="2"></textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">
+        <button type="button" class="btn btn-outline" id="saveDraftBtn" data-i18n="save_draft">Save draft</button>
+        <button type="submit" class="btn btn-primary" data-i18n="submit_report">Submit report →</button>
       </div>
     </form>
   </div>
 </div>
 
-<div id="toast" class="toast hidden"></div>
+<!-- ==================== EDIT USER MODAL ==================== -->
+<div id="userModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h3 id="userModalTitle" data-i18n="edit_user_title">Edit User Scope</h3>
+      <button type="button" class="btn btn-outline btn-sm" id="closeUserModalBtn" data-i18n="close">Close</button>
+    </div>
+    <form id="editUserForm">
+      <input type="hidden" id="euId" />
+      <div class="muted-note" id="euIdentity" style="margin-bottom:10px"></div>
+      <div class="field"><label for="euRole" data-i18n="role_lbl">Role</label>
+        <select id="euRole">
+          <option value="field">Field / RSK</option>
+          <option value="mandal">Mandal Verifier</option>
+          <option value="admin">District Admin</option>
+        </select>
+      </div>
+      <div class="field"><label for="euMandal" data-i18n="th_mandal">Mandal</label><input id="euMandal" placeholder="Puttaparthi" /></div>
+      <div class="field"><label for="euRsk" data-i18n="v_rsk_code">RSK code</label><input id="euRsk" placeholder="RSK-PTP-01" /></div>
+      <div class="field"><label for="euActive" data-i18n="th_status">Status</label>
+        <select id="euActive"><option value="true">Active</option><option value="false">Inactive</option></select>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button type="button" class="btn btn-outline btn-sm" id="cancelUserModalBtn" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="btn btn-navy btn-sm" data-i18n="save_changes">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
 <script>
-const state = { token: localStorage.getItem('fmis_token') || '', user: null, villages: [], reports: [], filter: 'All', config: null, release: null };
-const FILTERS = ['All', 'Alerts', 'Adequate', 'Deficit', 'Critical', 'Review', 'Submitted', 'Verified', 'Draft'];
+'use strict';
 
-function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3200); }
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const OFFICIAL_ORIGIN = 'https://sss-rsk-fmis.sss-collector-peshi.workers.dev';
+const DEFAULT_RELEASE_URL = 'https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest';
+const FILTERS = ['All', 'Pending', 'Alerts', 'Adequate', 'Deficit', 'Critical', 'Review', 'Submitted', 'Verified', 'Draft'];
+
+const I18N = {
+  en: {
+    brand_subtitle: 'Sri Sathya Sai District · Unified Web & Mobile Portal',
+    pilot_banner: 'Pilot mode: shared cloud database (Cloudflare D1) with synthetic sample data. Import the official 348 RSK CSV before district rollout.',
+    username: 'Username', password: 'Password', password_min12: 'Password (12+ chars) *',
+    sign_in: 'Sign in', sign_out: 'Sign out',
+    google_setup_note: 'Google Login ready: set GOOGLE_CLIENT_ID on the Cloudflare Worker to activate live Google Sign-In.',
+    quick_pilot: 'Quick pilot sign-in',
+    role_admin: 'District Admin', role_mandal: 'Mandal Verifier', role_field: 'Field / RSK',
+    download_apk: 'Download Android APK', download_latest_apk: 'Download Latest APK', android_apk: 'Android APK',
+    gov_ap: 'Government of Andhra Pradesh',
+    footer_sub: 'Sri Sathya Sai District Administration · Cloudflare Worker + D1',
+    install_app: 'Install App',
+    health_checking: 'Checking API...', health_online: 'Online · D1 OK', health_online_basic: 'Online', health_offline: 'Offline',
+    nav_dashboard: 'Dashboard', nav_reports: 'Reports', nav_mandals: 'Mandals', nav_admin: 'Admin & APK',
+    hero_title: 'RSK-<span>FMIS</span> District Console',
+    hero_desc: 'Shared live database synced with the offline-first Android app. Dry and green fodder are tracked separately; future production is excluded from current stock.',
+    new_report: '+ New Report', reporting_month: 'REPORTING MONTH', refresh: 'Refresh',
+    export_csv: 'Export 49-col CSV', export_short: 'Export CSV',
+    adequate_upper: 'ADEQUATE', deficit_upper: 'DEFICIT', critical_upper: 'CRITICAL <50%',
+    adequate_sub: 'Villages meeting 30-day need', deficit_sub: 'Villages below 30-day need', critical_sub: 'Urgent escalation needed',
+    dry_fodder_card: 'Dry fodder (30-day stock)', green_fodder_card: 'Green fodder (30-day stock)',
+    available: 'Available', required_30d: 'Required (30d)', local_deficit_sum: 'Local deficit sum',
+    expected_prod: 'Expected future production', excluded_stock: 'Excluded from physical stock',
+    large_livestock: 'Cattle & buffaloes', seed_balance: 'Seed balance', seed_formula: 'Received − Distributed',
+    empty_troughs: 'Empty water troughs',
+    pending_banner_text: 'assigned villages pending submission for this month',
+    view_pending: 'View Pending Villages',
+    search_placeholder: 'Search village, GP, RSK code, or mandal...', clear_filter: 'Clear',
+    mandal_summary: 'Mandal Summary', mandal_hint: 'Click any mandal row to filter Reports to that mandal.',
+    th_mandal: 'Mandal', th_reported: 'Reported', th_rsks: 'RSKs', th_dry_def: 'Dry deficit MT',
+    th_green_def: 'Green deficit MT', th_expected: 'Expected MT', th_seed_bal: 'Seed bal kg',
+    th_empty_rep: 'Empty / Repair', th_def_rev: 'Deficit / Review',
+    th_village: 'Village', th_dry_gap: 'Dry gap', th_green_gap: 'Green gap', th_empty: 'Empty',
+    th_flags: 'Flags', th_status: 'Status', th_actions: 'Actions',
+    th_user: 'User', th_scope: 'Scope', th_time: 'Time', th_actor: 'Actor', th_action: 'Action',
+    th_report_id: 'Report #', th_note: 'Note',
+    apk_title: 'Android App Auto-Update Release', publish_release: 'Publish new release to Android auto-updater',
+    rel_ver: 'Version (semver)', rel_build: 'Build number', rel_url: 'HTTPS APK Download URL',
+    rel_sha: 'SHA-256 Checksum (optional, 64 hex chars)', rel_notes: 'Release notes',
+    rel_force: 'Require update (block older app versions)', update_latest_ver: 'Update latest version',
+    google_card_title: 'Google OAuth 2.0 Setup',
+    google_card_desc: 'Create an OAuth 2.0 Web Client ID (and Android SHA-1 Client ID) in Google Cloud Console, add the exact Authorized JavaScript Origin below, and set GOOGLE_CLIENT_ID as a Worker secret. Both Web and Android Google buttons activate automatically.',
+    auth_origin: 'Authorized JavaScript Origin', copy: 'Copy', google_status_lbl: 'Status',
+    add_village_title: 'Add Single Village', add_village_btn: 'Add / Update Village',
+    v_rsk_code: 'RSK code', v_rsk_name: 'RSK name', v_gp: 'Gram Panchayat', v_village: 'Village', v_active: 'Active',
+    import_csv_title: 'Bulk Import Official RSK Master CSV',
+    import_csv_desc: 'RFC-4180 CSV parser (supports quoted commas & UTF-8 BOM). Columns: RSK code, RSK name, Mandal, Gram Panchayat, Village, Active (Y/N)',
+    import_csv_btn: 'Import CSV into D1',
+    users_title: 'User Management',
+    users_desc: 'Assign Mandal/RSK scope to newly onboarded Google accounts, create local officers, and activate/deactivate users.',
+    create_user: '+ Create User', save_user: 'Create User', display_name: 'Display name *', role_lbl: 'Role',
+    audit_title: 'Audit Log (Latest 100)',
+    audit_desc: 'Server-recorded trail of report submissions, verifications, returns, deletions, and admin actions.',
+    modal_report_title: 'Village Fodder Report (37 Fields)', close: 'Close', cancel: 'Cancel', save_changes: 'Save Changes',
+    edit_user_title: 'Edit User Scope',
+    calc_dry_gap: 'Dry gap', calc_green_gap: 'Green gap', calc_empty: 'Empty troughs', calc_expected: 'Exp. prod',
+    lbl_village: 'Village *', lbl_period: 'Reporting month *', lbl_vaa: 'VAA name *', lbl_vaha: 'VAHA name *',
+    sec_livestock: 'Livestock (head)', lbl_cattle: 'Cattle', lbl_buffalo: 'Buffaloes', lbl_sheep: 'Sheep', lbl_goats: 'Goats',
+    sec_fodder: 'Fodder — 30-day physical stock (MT, kept separate)',
+    lbl_dry_a: 'Dry available', lbl_dry_r: 'Dry required', lbl_green_a: 'Green available', lbl_green_r: 'Green required',
+    sec_cultivation: 'Cultivation — future production (excluded from stock)',
+    lbl_ind_f: 'Ind. farmers', lbl_ind_ac: 'Ind. area (ac)', lbl_ind_mt: 'Ind. exp. (MT)',
+    lbl_comm_ac: 'Comm. area (ac)', lbl_comm_mt: 'Comm. exp. (MT)',
+    lbl_tank_p: 'Tank prop. (ac)', lbl_tank_s: 'Tank sown (ac)', lbl_tank_mt: 'Tank exp. (MT)',
+    sec_seed_water: 'Seed & Water Troughs',
+    lbl_seed_var: 'Seed variety', lbl_seed_r: 'Received (kg)', lbl_seed_d: 'Distributed (kg)', lbl_seed_a: 'Add. req. (kg)', lbl_seed_f: 'Farmers given',
+    lbl_t_tot: 'Total troughs', lbl_t_wat: 'With water', lbl_t_rep: 'Need repair', lbl_t_add: 'Add. troughs',
+    lbl_w_short: 'Water shortage?', lbl_drought: 'Drought measures', lbl_imm_mt: 'Immediate MT',
+    lbl_remarks: 'Remarks / urgent issues (no farmer names or phones)',
+    save_draft: 'Save draft', submit_report: 'Submit report →',
+    btn_view_edit: 'View/Edit', btn_verify: 'Verify', btn_return: 'Return', btn_delete: 'Delete',
+    btn_start_report: '+ Start Report', btn_edit: 'Edit', btn_deactivate: 'Deactivate', btn_activate: 'Activate',
+    filter_All: 'All', filter_Pending: 'Pending', filter_Alerts: 'Alerts', filter_Adequate: 'Adequate',
+    filter_Deficit: 'Deficit', filter_Critical: 'Critical', filter_Review: 'Review',
+    filter_Submitted: 'Submitted', filter_Verified: 'Verified', filter_Draft: 'Draft',
+  },
+  te: {
+    brand_subtitle: 'శ్రీ సత్యసాయి జిల్లా · ఏకీకృత వెబ్ & మొబైల్ పోర్టల్',
+    pilot_banner: 'పైలట్ మోడ్: నమూనా డేటాతో కూడిన Cloudflare D1 క్లౌడ్ డేటాబేస్. జిల్లా వ్యాప్తంగా ప్రారంభించే ముందు అధికారిక 348 RSK CSVని దిగుమతి చేయండి.',
+    username: 'వినియోగదారు పేరు', password: 'పాస్‌వర్డ్', password_min12: 'పాస్‌వర్డ్ (కనీసం 12 అక్షరాలు) *',
+    sign_in: 'సైన్ ఇన్', sign_out: 'సైన్ అవుట్',
+    google_setup_note: 'గూగుల్ లాగిన్ సిద్ధంగా ఉంది: యాక్టివేట్ చేయడానికి Cloudflare Worker‌లో GOOGLE_CLIENT_ID సెట్ చేయండి.',
+    quick_pilot: 'త్వరిత పైలట్ సైన్ ఇన్',
+    role_admin: 'జిల్లా అడ్మిన్', role_mandal: 'మండల ధృవీకరణ అధికారి', role_field: 'క్షేత్ర స్థాయి / RSK',
+    download_apk: 'ఆండ్రాయిడ్ APK డౌన్‌లోడ్', download_latest_apk: 'తాజా APK డౌన్‌లోడ్', android_apk: 'ఆండ్రాయిడ్ APK',
+    gov_ap: 'ఆంధ్రప్రదేశ్ ప్రభుత్వం',
+    footer_sub: 'శ్రీ సత్యసాయి జిల్లా పరిపాలన · Cloudflare Worker + D1',
+    install_app: 'యాప్ ఇన్‌స్టాల్',
+    health_checking: 'తనిఖీ చేస్తోంది...', health_online: 'ఆన్‌లైన్ · D1 OK', health_online_basic: 'ఆన్‌లైన్', health_offline: 'ఆఫ్‌లైన్',
+    nav_dashboard: 'డ్యాష్‌బోర్డ్', nav_reports: 'నివేదికలు', nav_mandals: 'మండలాలు', nav_admin: 'అడ్మిన్ & APK',
+    hero_title: 'RSK-<span>FMIS</span> జిల్లా కన్సోల్',
+    hero_desc: 'ఆఫ్‌లైన్ ఆండ్రాయిడ్ యాప్‌తో సింక్ అయ్యే లైవ్ డేటాబేస్. ఎండుగడ్డి మరియు పచ్చిగడ్డి విడిగా ట్రాక్ చేయబడతాయి; భవిష్యత్తు ఉత్పత్తి ప్రస్తుత నిల్వలో కలపబడదు.',
+    new_report: '+ కొత్త నివేదిక', reporting_month: 'నివేదిక నెల', refresh: 'రిఫ్రెష్',
+    export_csv: '49-కాలమ్ CSV ఎగుమతి', export_short: 'CSV ఎగుమతి',
+    adequate_upper: 'తగినంత', deficit_upper: 'లోటు', critical_upper: 'అత్యవసరం <50%',
+    adequate_sub: '30 రోజుల అవసరం తీరిన గ్రామాలు', deficit_sub: '30 రోజుల అవసరం కంటే తక్కువ', critical_sub: 'తక్షణ చర్య అవసరం',
+    dry_fodder_card: 'ఎండుగడ్డి (30 రోజుల నిల్వ)', green_fodder_card: 'పచ్చిగడ్డి (30 రోజుల నిల్వ)',
+    available: 'అందుబాటులో ఉన్నది', required_30d: 'అవసరం (30 రోజులు)', local_deficit_sum: 'మొత్తం స్థానిక లోటు',
+    expected_prod: 'ఆశించిన భవిష్యత్తు ఉత్పత్తి', excluded_stock: 'ప్రస్తుత నిల్వ నుండి మినహాయింపు',
+    large_livestock: 'ఆవులు & గేదెలు', seed_balance: 'విత్తన నిల్వ', seed_formula: 'వచ్చినవి − పంపిణీ',
+    empty_troughs: 'ఖాళీ నీటి తొట్టెలు',
+    pending_banner_text: 'ఈ నెలకు పెండింగ్‌లో ఉన్న కేటాయించిన గ్రామాలు',
+    view_pending: 'పెండింగ్ గ్రామాలు చూడండి',
+    search_placeholder: 'గ్రామం, GP, RSK కోడ్ లేదా మండలం వెతకండి...', clear_filter: 'తొలగించు',
+    mandal_summary: 'మండల సారాంశం', mandal_hint: 'ఆ మండలం నివేదికలు చూడటానికి ఏదైనా వరుసను క్లిక్ చేయండి.',
+    th_mandal: 'మండలం', th_reported: 'నివేదించినవి', th_rsks: 'RSKలు', th_dry_def: 'ఎండు లోటు MT',
+    th_green_def: 'పచ్చి లోటు MT', th_expected: 'ఆశించిన MT', th_seed_bal: 'విత్తన నిల్వ kg',
+    th_empty_rep: 'ఖాళీ / మరమ్మత్తు', th_def_rev: 'లోటు / సమీక్ష',
+    th_village: 'గ్రామం', th_dry_gap: 'ఎండు వ్యత్యాసం', th_green_gap: 'పచ్చి వ్యత్యాసం', th_empty: 'ఖాళీ',
+    th_flags: 'హెచ్చరికలు', th_status: 'స్థితి', th_actions: 'చర్యలు',
+    th_user: 'వినియోగదారు', th_scope: 'పరిధి', th_time: 'సమయం', th_actor: 'ఎవరు', th_action: 'చర్య',
+    th_report_id: 'నివేదిక #', th_note: 'గమనిక',
+    apk_title: 'ఆండ్రాయిడ్ యాప్ ఆటో-అప్‌డేట్ విడుదల', publish_release: 'కొత్త APK విడుదలను ప్రచురించండి',
+    rel_ver: 'వెర్షన్ (semver)', rel_build: 'బిల్డ్ నంబర్', rel_url: 'HTTPS APK డౌన్‌లోడ్ URL',
+    rel_sha: 'SHA-256 చెక్‌సమ్ (ఐచ్ఛికం, 64 హెక్స్)', rel_notes: 'విడుదల గమనికలు',
+    rel_force: 'తప్పనిసరి అప్‌డేట్ (పాత వెర్షన్లను ఆపండి)', update_latest_ver: 'తాజా వెర్షన్ అప్‌డేట్',
+    google_card_title: 'Google OAuth 2.0 సెటప్',
+    google_card_desc: 'Google Cloud Consoleలో Web Client ID (మరియు Android SHA-1) సృష్టించి, దిగువ Originను జోడించి GOOGLE_CLIENT_IDని Worker సీక్రెట్‌గా సెట్ చేయండి.',
+    auth_origin: 'అనుమతించిన JavaScript Origin', copy: 'కాపీ', google_status_lbl: 'స్థితి',
+    add_village_title: 'ఒక గ్రామాన్ని జోడించండి', add_village_btn: 'గ్రామం జోడించు / అప్‌డేట్',
+    v_rsk_code: 'RSK కోడ్', v_rsk_name: 'RSK పేరు', v_gp: 'గ్రామ పంచాయతీ', v_village: 'గ్రామం', v_active: 'యాక్టివ్',
+    import_csv_title: 'అధికారిక RSK మాస్టర్ CSV దిగుమతి',
+    import_csv_desc: 'RFC-4180 CSV పార్సర్. కాలమ్స్: RSK code, RSK name, Mandal, Gram Panchayat, Village, Active (Y/N)',
+    import_csv_btn: 'D1 లోకి CSV దిగుమతి',
+    users_title: 'వినియోగదారుల నిర్వహణ',
+    users_desc: 'కొత్త గూగుల్ ఖాతాలకు మండలం/RSK పరిధిని కేటాయించండి, అధికారులను సృష్టించండి మరియు యాక్టివ్/ఇన్‌యాక్టివ్ మార్చండి.',
+    create_user: '+ వినియోగదారు సృష్టి', save_user: 'వినియోగదారు సృష్టి', display_name: 'పేరు *', role_lbl: 'పాత్ర',
+    audit_title: 'ఆడిట్ లాగ్ (చివరి 100)',
+    audit_desc: 'నివేదికల సమర్పణ, ధృవీకరణ, రిటర్న్ మరియు అడ్మిన్ చర్యల సర్వర్ రికార్డు.',
+    modal_report_title: 'గ్రామ పశుగ్రాస నివేదిక (37 ఫీల్డులు)', close: 'మూసివేయండి', cancel: 'రద్దు', save_changes: 'మార్పులు సేవ్ చేయండి',
+    edit_user_title: 'వినియోగదారు పరిధి సవరణ',
+    calc_dry_gap: 'ఎండు వ్యత్యాసం', calc_green_gap: 'పచ్చి వ్యత్యాసం', calc_empty: 'ఖాళీ తొట్టెలు', calc_expected: 'ఆశించిన ఉత్పా.',
+    lbl_village: 'గ్రామం *', lbl_period: 'నివేదిక నెల *', lbl_vaa: 'VAA పేరు *', lbl_vaha: 'VAHA పేరు *',
+    sec_livestock: 'పశు సంపద (సంఖ్య)', lbl_cattle: 'ఆవులు', lbl_buffalo: 'గేదెలు', lbl_sheep: 'గొర్రెలు', lbl_goats: 'మేకలు',
+    sec_fodder: 'పశుగ్రాసం — 30 రోజుల భౌతిక నిల్వ (MT, విడిగా)',
+    lbl_dry_a: 'ఎండు అందుబాటు', lbl_dry_r: 'ఎండు అవసరం', lbl_green_a: 'పచ్చి అందుబాటు', lbl_green_r: 'పచ్చి అవసరం',
+    sec_cultivation: 'సాగు — భవిష్యత్తు ఉత్పత్తి (నిల్వ నుండి మినహాయింపు)',
+    lbl_ind_f: 'వ్యక్తిగత రైతులు', lbl_ind_ac: 'వ్యక్తిగత విస్తీర్ణం (ac)', lbl_ind_mt: 'వ్యక్తిగత ఆశించిన (MT)',
+    lbl_comm_ac: 'సామూహిక విస్తీర్ణం (ac)', lbl_comm_mt: 'సామూహిక ఆశించిన (MT)',
+    lbl_tank_p: 'చెరువు ప్రతిపాదన (ac)', lbl_tank_s: 'చెరువు సాగు (ac)', lbl_tank_mt: 'చెరువు ఆశించిన (MT)',
+    sec_seed_water: 'విత్తనాలు & నీటి తొట్టెలు',
+    lbl_seed_var: 'విత్తన రకం', lbl_seed_r: 'అందినవి (kg)', lbl_seed_d: 'పంపిణీ (kg)', lbl_seed_a: 'అదనపు అవసరం (kg)', lbl_seed_f: 'పొందిన రైతులు',
+    lbl_t_tot: 'మొత్తం తొట్టెలు', lbl_t_wat: 'నీరు ఉన్నవి', lbl_t_rep: 'మరమ్మత్తు అవసరం', lbl_t_add: 'అదనపు తొట్టెలు',
+    lbl_w_short: 'నీటి కొరత?', lbl_drought: 'కరువు చర్యలు', lbl_imm_mt: 'తక్షణ అవసరం MT',
+    lbl_remarks: 'గమనికలు / అత్యవసర సమస్యలు (రైతుల పేర్లు లేదా ఫోన్ నంబర్లు వద్దు)',
+    save_draft: 'డ్రాఫ్ట్ సేవ్ చేయండి', submit_report: 'నివేదిక సమర్పించండి →',
+    btn_view_edit: 'చూడు/సవరించు', btn_verify: 'ధృవీకరించు', btn_return: 'తిప్పి పంపు', btn_delete: 'తొలగించు',
+    btn_start_report: '+ నివేదిక ప్రారంభించు', btn_edit: 'సవరించు', btn_deactivate: 'నిలిపివేయి', btn_activate: 'యాక్టివేట్',
+    filter_All: 'అన్నీ', filter_Pending: 'పెండింగ్', filter_Alerts: 'హెచ్చరికలు', filter_Adequate: 'తగినంత',
+    filter_Deficit: 'లోటు', filter_Critical: 'అత్యవసరం', filter_Review: 'సమీక్ష',
+    filter_Submitted: 'సమర్పించబడింది', filter_Verified: 'ధృవీకరించబడింది', filter_Draft: 'డ్రాఫ్ట్',
+  },
+};
+
+const state = {
+  token: localStorage.getItem('fmis_token') || '',
+  lang: localStorage.getItem('fmis_lang') === 'te' ? 'te' : 'en',
+  user: null,
+  villages: [],
+  reports: [],
+  users: [],
+  audit: [],
+  filter: 'All',
+  mandalFilter: '',
+  config: null,
+  release: null,
+  deferredInstallPrompt: null,
+  lastHealth: { status: 'checking', text: '' },
+};
+
+function t(key) {
+  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+function safeHttpsUrl(raw, fallback = DEFAULT_RELEASE_URL) {
+  try {
+    const u = new URL(String(raw || '').trim());
+    if (u.protocol === 'https:') return u.href;
+  } catch {}
+  return fallback;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = String(msg ?? '');
+  el.classList.remove('hidden');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => el.classList.add('hidden'), 3500);
+}
+
+function nowPeriod() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
 async function api(path, opts = {}) {
   const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
   const res = await fetch(path, { ...opts, headers });
   if (res.headers.get('Content-Type')?.includes('text/csv')) return res.text();
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) {
+    const error = new Error(data.error || `Request failed (${res.status})`);
+    error.status = res.status;
+    throw error;
+  }
   return data;
 }
 
-function nowPeriod() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+/* ==================== BILINGUAL I18N ==================== */
+function applyLanguage(lang) {
+  state.lang = lang === 'te' ? 'te' : 'en';
+  localStorage.setItem('fmis_lang', state.lang);
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll('.lang-toggle button[data-lang]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === state.lang);
+    btn.setAttribute('aria-pressed', String(btn.dataset.lang === state.lang));
+  });
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    // Only static trusted I18N strings are allowed here
+    el.innerHTML = t(el.dataset.i18nHtml);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  renderHealthPills();
+  if (state.release) renderReleaseInfo();
+  if (state.user) {
+    updateScopeLabel();
+    renderChips();
+    renderReports();
+    updateLiveCalculations();
+    renderUsers();
+  }
+}
+
+/* ==================== HEALTH INDICATOR ==================== */
+function renderHealthPills() {
+  const { status, detail } = state.lastHealth;
+  for (const id of ['loginHealthPill', 'healthPill']) {
+    const pill = document.getElementById(id);
+    if (!pill) continue;
+    pill.classList.remove('ok', 'warn', 'err-state');
+    const textEl = pill.querySelector('.health-text');
+    if (status === 'ok') {
+      pill.classList.add('ok');
+      textEl.textContent = detail === 'db' ? t('health_online') : t('health_online_basic');
+    } else if (status === 'warn') {
+      pill.classList.add('warn');
+      textEl.textContent = detail || t('health_online_basic');
+    } else if (status === 'offline') {
+      pill.classList.add('err-state');
+      textEl.textContent = t('health_offline');
+    } else {
+      textEl.textContent = t('health_checking');
+    }
+  }
+}
+
+async function checkHealth() {
+  try {
+    const res = await fetch('/api/health', { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      const dbOk = data.db === true || data.db === 'ok' || data.ok === true;
+      state.lastHealth = { status: dbOk ? 'ok' : 'warn', detail: dbOk ? 'db' : 'Degraded' };
+      const title = `API: ${data.ok ? 'OK' : 'Issue'}${data.version ? ` · v${data.version}` : ''}${data.time ? ` · ${data.time}` : ''}`;
+      for (const id of ['loginHealthPill', 'healthPill']) {
+        const el = document.getElementById(id);
+        if (el) el.title = title;
+      }
+    } else if (res.status === 404) {
+      // Backend health endpoint not deployed yet; verify reachability via /api/config
+      const cfg = await fetch('/api/config', { cache: 'no-store' });
+      state.lastHealth = cfg.ok ? { status: 'ok', detail: 'basic' } : { status: 'offline', detail: '' };
+    } else {
+      state.lastHealth = { status: 'warn', detail: `HTTP ${res.status}` };
+    }
+  } catch {
+    state.lastHealth = { status: 'offline', detail: '' };
+  }
+  renderHealthPills();
+}
+
+/* ==================== BOOT & AUTH ==================== */
+function renderReleaseInfo() {
+  const rel = state.release;
+  if (!rel) return;
+  const url = safeHttpsUrl(rel.download_url);
+  for (const id of ['loginApkLink', 'heroApkLink', 'adminApkBtn']) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.href = url;
+      el.textContent = `${t('download_apk')} v${rel.version}`;
+    }
+  }
+  const shaHtml = rel.sha256
+    ? `<div style="margin-top:6px"><b>SHA-256:</b> <code style="font-size:11px">${esc(rel.sha256)}</code></div>`
+    : '';
+  const forceHtml = rel.force_update
+    ? ` <span class="pill pill-crit">REQUIRED</span>`
+    : '';
+  const pubHtml = rel.published_at
+    ? `<div class="muted-note" style="margin-top:4px">${esc(new Date(rel.published_at).toLocaleString())}</div>`
+    : '';
+  document.getElementById('latestReleaseInfo').innerHTML =
+    `Latest: <b>v${esc(rel.version)}</b> (build ${esc(rel.build_number)})${forceHtml}<br/>${esc(rel.release_notes || '')}${shaHtml}${pubHtml}`;
+}
 
 async function boot() {
   document.getElementById('periodInput').value = nowPeriod();
-  try { state.config = await api('/api/config'); } catch {}
+  document.getElementById('originText').textContent = OFFICIAL_ORIGIN;
+  applyLanguage(state.lang);
+
+  checkHealth();
+  try {
+    state.config = await api('/api/config');
+    const gStatus = document.getElementById('googleConfigStatus');
+    if (state.config?.google_enabled) {
+      gStatus.textContent = 'Enabled';
+      gStatus.className = 'pill pill-ok';
+    } else {
+      gStatus.textContent = 'Not configured yet';
+      gStatus.className = 'pill pill-warn';
+    }
+    if (state.config && state.config.pilot_mode === false) {
+      document.getElementById('pilotQuickWrap').classList.add('hidden');
+      document.getElementById('loginPilotBanner').classList.add('hidden');
+    }
+  } catch {}
+
   try {
     state.release = await api('/api/version');
-    const url = state.release.download_url;
-    for (const id of ['loginApkLink', 'heroApkLink', 'adminApkBtn']) {
-      const el = document.getElementById(id);
-      if (el) { el.href = url; el.textContent = `Download APK v${state.release.version}`; }
-    }
-    document.getElementById('latestReleaseInfo').innerHTML =
-      `Latest: <b>v${esc(state.release.version)}</b> (build ${esc(state.release.build_number)})<br/>${esc(state.release.release_notes)}`;
-  } catch {}
+    renderReleaseInfo();
+  } catch {
+    document.getElementById('latestReleaseInfo').textContent = 'No release info available yet.';
+  }
+
   setupGoogleLogin();
   if (state.token) {
     try {
@@ -404,44 +1180,58 @@ async function boot() {
       state.user = me.user;
       enterApp();
       return;
-    } catch { localStorage.removeItem('fmis_token'); state.token = ''; }
+    } catch {
+      localStorage.removeItem('fmis_token');
+      state.token = '';
+    }
   }
 }
 
 function setupGoogleLogin() {
   if (state.config?.google_enabled && state.config?.google_client_id) {
+    if (document.getElementById('gsi-script')) return;
     const sc = document.createElement('script');
+    sc.id = 'gsi-script';
     sc.src = 'https://accounts.google.com/gsi/client';
     sc.async = true;
     sc.onload = () => {
-      google.accounts.id.initialize({
-        client_id: state.config.google_client_id.split(',')[0].trim(),
-        callback: async resp => {
-          try {
-            const data = await api('/api/auth/google', { method: 'POST', body: JSON.stringify({ id_token: resp.credential }) });
-            state.token = data.token; state.user = data.user;
-            localStorage.setItem('fmis_token', data.token);
-            enterApp();
-          } catch (e) { showLoginError(e.message); }
-        },
-      });
-      google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), { theme: 'outline', size: 'large', width: 320, text: 'continue_with' });
+      try {
+        google.accounts.id.initialize({
+          client_id: String(state.config.google_client_id).split(',')[0].trim(),
+          callback: async resp => {
+            try {
+              const data = await api('/api/auth/google', { method: 'POST', body: JSON.stringify({ id_token: resp.credential }) });
+              state.token = data.token;
+              state.user = data.user;
+              localStorage.setItem('fmis_token', data.token);
+              enterApp();
+            } catch (e) { showLoginError(e.message); }
+          },
+        });
+        google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), { theme: 'outline', size: 'large', width: 280, text: 'continue_with' });
+      } catch {
+        document.getElementById('googleSetupNote').classList.remove('hidden');
+      }
     };
+    sc.onerror = () => document.getElementById('googleSetupNote').classList.remove('hidden');
     document.head.appendChild(sc);
   } else {
     document.getElementById('googleSetupNote').classList.remove('hidden');
   }
 }
 
-function showLoginError(msg) { const e = document.getElementById('loginError'); e.textContent = msg; e.classList.remove('hidden'); }
-async function quickLogin(u, p) { document.getElementById('loginUser').value = u; document.getElementById('loginPass').value = p; await doLogin(u, p); }
-document.getElementById('loginForm').addEventListener('submit', e => { e.preventDefault(); doLogin(document.getElementById('loginUser').value, document.getElementById('loginPass').value); });
+function showLoginError(msg) {
+  const e = document.getElementById('loginError');
+  e.textContent = msg;
+  e.classList.remove('hidden');
+}
 
 async function doLogin(username, password) {
   document.getElementById('loginError').classList.add('hidden');
   try {
     const data = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) });
-    state.token = data.token; state.user = data.user;
+    state.token = data.token;
+    state.user = data.user;
     localStorage.setItem('fmis_token', data.token);
     enterApp();
   } catch (e) { showLoginError(e.message); }
@@ -449,111 +1239,264 @@ async function doLogin(username, password) {
 
 async function logout() {
   try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
-  localStorage.removeItem('fmis_token'); state.token = ''; state.user = null;
+  localStorage.removeItem('fmis_token');
+  state.token = '';
+  state.user = null;
+  state.villages = [];
+  state.reports = [];
+  state.users = [];
+  state.audit = [];
+  state.mandalFilter = '';
+  state.filter = 'All';
   document.getElementById('appView').classList.add('hidden');
   document.getElementById('loginView').classList.remove('hidden');
+  for (const id of ['releaseFormWrap', 'adminVillagesWrap', 'adminUsersWrap', 'adminAuditWrap']) {
+    document.getElementById(id).classList.add('hidden');
+  }
+}
+
+function updateScopeLabel() {
+  if (!state.user) return;
+  const scope = state.user.role === 'admin'
+    ? 'All Mandals (District)'
+    : (state.user.role === 'mandal'
+      ? `Mandal: ${state.user.mandal || 'Unassigned'}`
+      : `RSK: ${state.user.rsk_code || 'Unassigned'}`);
+  document.getElementById('userScopeLabel').textContent = `${state.user.display_name} · ${scope}`;
 }
 
 function enterApp() {
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('appView').classList.remove('hidden');
-  const scope = state.user.role === 'admin' ? 'All Mandals (District)' : (state.user.role === 'mandal' ? `Mandal: ${state.user.mandal}` : `RSK: ${state.user.rsk_code || 'Unassigned'}`);
-  document.getElementById('userScopeLabel').textContent = `${state.user.display_name} · ${scope}`;
-  if (state.user.role === 'admin') document.getElementById('releaseFormWrap').classList.remove('hidden');
+  updateScopeLabel();
+  const isAdmin = state.user.role === 'admin';
+  for (const id of ['releaseFormWrap', 'adminVillagesWrap', 'adminUsersWrap', 'adminAuditWrap']) {
+    document.getElementById(id).classList.toggle('hidden', !isAdmin);
+  }
   loadAll();
+  if (isAdmin) {
+    loadUsers();
+    loadAudit();
+  }
 }
 
 function showTab(name) {
-  for (const t of ['dashboard', 'reports', 'mandals', 'admin']) {
-    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name);
+  for (const tab of ['dashboard', 'reports', 'mandals', 'admin']) {
+    document.getElementById(`tab-${tab}`).classList.toggle('hidden', tab !== name);
   }
-  document.querySelectorAll('.nav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.nav button[data-tab]').forEach(b => {
+    const active = b.dataset.tab === name;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-current', active ? 'page' : 'false');
+  });
+  if (name === 'admin' && state.user?.role === 'admin') {
+    loadUsers();
+    loadAudit();
+  }
 }
 
-function jumpFilter(f) { state.filter = f; showTab('reports'); renderChips(); renderReports(); }
-
-async function loadAll() {
-  const period = document.getElementById('periodInput').value || nowPeriod();
-  const [d, v, r] = await Promise.all([
-    api(`/api/dashboard?period=${encodeURIComponent(period)}`),
-    api('/api/villages'),
-    api(`/api/reports?period=${encodeURIComponent(period)}`),
-  ]);
-  state.villages = v.villages || [];
-  state.reports = r.reports || [];
-  renderDashboard(d.stats);
-  renderMandals(d.mandal_summary || []);
+function jumpFilter(f, mandal = '') {
+  state.filter = f;
+  state.mandalFilter = mandal;
+  showTab('reports');
+  renderMandalFilterBar();
   renderChips();
   renderReports();
 }
 
+function renderMandalFilterBar() {
+  const bar = document.getElementById('mandalFilterBar');
+  if (state.mandalFilter) {
+    document.getElementById('mandalFilterText').textContent = `${t('th_mandal')}: ${state.mandalFilter}`;
+    bar.classList.remove('hidden');
+  } else {
+    bar.classList.add('hidden');
+  }
+}
+
+/* ==================== DATA LOADING & RENDERING ==================== */
+async function loadAll() {
+  const period = document.getElementById('periodInput').value || nowPeriod();
+  try {
+    const [d, v, r] = await Promise.all([
+      api(`/api/dashboard?period=${encodeURIComponent(period)}`),
+      api('/api/villages'),
+      api(`/api/reports?period=${encodeURIComponent(period)}`),
+    ]);
+    state.villages = v.villages || [];
+    state.reports = r.reports || [];
+    renderDashboard(d.stats || {});
+    renderMandals(d.mandal_summary || []);
+    renderMandalFilterBar();
+    renderChips();
+    renderReports();
+    checkHealth();
+  } catch (e) {
+    toast(e.message || 'Failed to load data');
+  }
+}
+
+function getPendingVillages() {
+  const countedVillageIds = new Set(
+    state.reports.filter(r => r.status !== 'Draft').map(r => r.village_id)
+  );
+  const draftByVillage = new Map();
+  for (const r of state.reports) {
+    if (r.status === 'Draft') draftByVillage.set(r.village_id, r);
+  }
+  return state.villages
+    .filter(v => Number(v.active) !== 0 && !countedVillageIds.has(v.id))
+    .map(v => ({ ...v, draft: draftByVillage.get(v.id) || null }));
+}
+
 function renderDashboard(st) {
-  document.getElementById('coverageLine').textContent = `${st.submitted_reports}/${st.assigned_villages} villages reported · ${st.distinct_rsks} RSKs · ${st.verified_reports} verified`;
-  document.getElementById('stAdequate').textContent = st.adequate_villages;
-  document.getElementById('stDeficit').textContent = st.deficit_villages;
-  document.getElementById('stCritical').textContent = st.critical_villages;
-  const dm = Math.max(1, st.dry_available_mt, st.dry_required_mt);
-  const gm = Math.max(1, st.green_available_mt, st.green_required_mt);
-  document.getElementById('dryAvail').textContent = `${st.dry_available_mt.toFixed(1)} MT`;
-  document.getElementById('dryReq').textContent = `${st.dry_required_mt.toFixed(1)} MT`;
-  document.getElementById('dryDef').textContent = `${st.dry_deficit_mt.toFixed(1)} MT`;
-  document.getElementById('dryAvailBar').style.width = `${Math.min(100, (st.dry_available_mt/dm)*100)}%`;
-  document.getElementById('dryReqBar').style.width = `${Math.min(100, (st.dry_required_mt/dm)*100)}%`;
-  document.getElementById('dryPct').textContent = `${st.dry_required_mt ? Math.round((st.dry_available_mt/st.dry_required_mt)*100) : 100}% met`;
-  document.getElementById('greenAvail').textContent = `${st.green_available_mt.toFixed(1)} MT`;
-  document.getElementById('greenReq').textContent = `${st.green_required_mt.toFixed(1)} MT`;
-  document.getElementById('greenDef').textContent = `${st.green_deficit_mt.toFixed(1)} MT`;
-  document.getElementById('greenAvailBar').style.width = `${Math.min(100, (st.green_available_mt/gm)*100)}%`;
-  document.getElementById('greenReqBar').style.width = `${Math.min(100, (st.green_required_mt/gm)*100)}%`;
-  document.getElementById('greenPct').textContent = `${st.green_required_mt ? Math.round((st.green_available_mt/st.green_required_mt)*100) : 100}% met`;
-  document.getElementById('stExpected').textContent = `${st.expected_production_mt.toFixed(1)} MT`;
-  document.getElementById('stLarge').textContent = (st.cattle + st.buffalo).toLocaleString();
-  document.getElementById('stSmall').textContent = `Sheep & goats: ${(st.sheep + st.goats).toLocaleString()}`;
-  document.getElementById('stSeed').textContent = `${st.seed_balance_kg.toFixed(1)} kg`;
-  document.getElementById('stEmpty').textContent = st.trough_empty;
-  document.getElementById('stRepair').textContent = `Need repair: ${st.trough_repair}`;
+  document.getElementById('coverageLine').textContent =
+    `${st.submitted_reports || 0}/${st.assigned_villages || 0} villages reported · ${st.distinct_rsks || 0} RSKs · ${st.verified_reports || 0} verified`;
+  document.getElementById('stAdequate').textContent = st.adequate_villages || 0;
+  document.getElementById('stDeficit').textContent = st.deficit_villages || 0;
+  document.getElementById('stCritical').textContent = st.critical_villages || 0;
+  document.getElementById('dashPendingCount').textContent = st.pending_villages ?? getPendingVillages().length;
+
+  const dryA = Number(st.dry_available_mt || 0);
+  const dryR = Number(st.dry_required_mt || 0);
+  const dryD = Number(st.dry_deficit_mt || 0);
+  const grnA = Number(st.green_available_mt || 0);
+  const grnR = Number(st.green_required_mt || 0);
+  const grnD = Number(st.green_deficit_mt || 0);
+  const dm = Math.max(1, dryA, dryR);
+  const gm = Math.max(1, grnA, grnR);
+
+  document.getElementById('dryAvail').textContent = `${dryA.toFixed(1)} MT`;
+  document.getElementById('dryReq').textContent = `${dryR.toFixed(1)} MT`;
+  document.getElementById('dryDef').textContent = `${dryD.toFixed(1)} MT`;
+  document.getElementById('dryAvailBar').style.width = `${Math.min(100, (dryA / dm) * 100)}%`;
+  document.getElementById('dryReqBar').style.width = `${Math.min(100, (dryR / dm) * 100)}%`;
+  document.getElementById('dryPct').textContent = `${dryR ? Math.round((dryA / dryR) * 100) : 100}% met`;
+
+  document.getElementById('greenAvail').textContent = `${grnA.toFixed(1)} MT`;
+  document.getElementById('greenReq').textContent = `${grnR.toFixed(1)} MT`;
+  document.getElementById('greenDef').textContent = `${grnD.toFixed(1)} MT`;
+  document.getElementById('greenAvailBar').style.width = `${Math.min(100, (grnA / gm) * 100)}%`;
+  document.getElementById('greenReqBar').style.width = `${Math.min(100, (grnR / gm) * 100)}%`;
+  document.getElementById('greenPct').textContent = `${grnR ? Math.round((grnA / grnR) * 100) : 100}% met`;
+
+  document.getElementById('stExpected').textContent = `${Number(st.expected_production_mt || 0).toFixed(1)} MT`;
+  document.getElementById('stLarge').textContent = (Number(st.cattle || 0) + Number(st.buffalo || 0)).toLocaleString();
+  document.getElementById('stSmall').textContent = `Sheep & goats: ${(Number(st.sheep || 0) + Number(st.goats || 0)).toLocaleString()}`;
+  document.getElementById('stSeed').textContent = `${Number(st.seed_balance_kg || 0).toFixed(1)} kg`;
+  document.getElementById('stEmpty').textContent = st.trough_empty || 0;
+  document.getElementById('stRepair').textContent = `Need repair: ${st.trough_repair || 0}`;
+}
+
+function matchesReportFilter(r, f) {
+  switch (f) {
+    case 'Alerts': return r.status !== 'Draft' && (r.is_critical || r.data_check === 'REVIEW' || r.status === 'Needs Revision');
+    case 'Adequate': return r.status !== 'Draft' && !r.has_deficit;
+    case 'Deficit': return r.status !== 'Draft' && r.has_deficit;
+    case 'Critical': return r.status !== 'Draft' && r.is_critical;
+    case 'Review': return r.status !== 'Draft' && r.data_check === 'REVIEW';
+    case 'Submitted': return r.status === 'Submitted';
+    case 'Verified': return r.status === 'Verified';
+    case 'Draft': return r.status === 'Draft';
+    default: return true;
+  }
 }
 
 function renderChips() {
-  document.getElementById('filterChips').innerHTML = FILTERS.map(f =>
-    `<button class="chip ${state.filter === f ? 'active' : ''}" onclick="state.filter='${f}';renderChips();renderReports()">${f}</button>`
-  ).join('');
+  const scopedReports = state.mandalFilter
+    ? state.reports.filter(r => r.mandal === state.mandalFilter)
+    : state.reports;
+  const scopedPending = state.mandalFilter
+    ? getPendingVillages().filter(v => v.mandal === state.mandalFilter)
+    : getPendingVillages();
+
+  document.getElementById('filterChips').innerHTML = FILTERS.map(f => {
+    const count = f === 'Pending'
+      ? scopedPending.length
+      : scopedReports.filter(r => matchesReportFilter(r, f)).length;
+    const active = state.filter === f;
+    return `<button type="button" role="tab" aria-selected="${active}" class="chip ${active ? 'active' : ''}" data-filter="${esc(f)}">${esc(t('filter_' + f))} <span class="chip-count">${count}</span></button>`;
+  }).join('');
 }
 
 function renderReports() {
   const q = document.getElementById('reportSearch').value.trim().toLowerCase();
+  const head = document.getElementById('reportsHead');
+  const body = document.getElementById('reportsBody');
+
+  if (state.filter === 'Pending') {
+    head.innerHTML = `<tr>
+      <th>${esc(t('th_mandal'))} / RSK</th>
+      <th>${esc(t('th_village'))}</th>
+      <th>${esc(t('v_gp'))}</th>
+      <th>${esc(t('th_status'))}</th>
+      <th>${esc(t('th_actions'))}</th>
+    </tr>`;
+    const rows = getPendingVillages().filter(v => {
+      if (state.mandalFilter && v.mandal !== state.mandalFilter) return false;
+      if (q && !(`${v.mandal} ${v.rsk_code} ${v.gp} ${v.village}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    body.innerHTML = rows.length ? rows.map(v => {
+      const statusBadge = v.draft
+        ? `<span class="pill pill-draft">${esc(t('filter_Draft'))}</span>`
+        : `<span class="pill pill-warn">${esc(t('filter_Pending'))}</span>`;
+      const actionBtn = v.draft
+        ? `<button type="button" class="btn btn-outline btn-sm" data-act="edit" data-id="${v.draft.id}">${esc(t('btn_view_edit'))}</button>`
+        : `<button type="button" class="btn btn-primary btn-sm" data-act="start" data-vid="${v.id}">${esc(t('btn_start_report'))}</button>`;
+      return `<tr>
+        <td><b>${esc(v.mandal)}</b><div class="muted-note">${esc(v.rsk_code)}</div></td>
+        <td><b>${esc(v.village)}</b></td>
+        <td>${esc(v.gp)}</td>
+        <td>${statusBadge}</td>
+        <td>${actionBtn}</td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">No pending villages for this filter.</td></tr>`;
+    return;
+  }
+
+  head.innerHTML = `<tr>
+    <th>${esc(t('th_mandal'))} / RSK</th>
+    <th>${esc(t('th_village'))}</th>
+    <th>${esc(t('th_dry_gap'))}</th>
+    <th>${esc(t('th_green_gap'))}</th>
+    <th>${esc(t('th_empty'))}</th>
+    <th>${esc(t('th_flags'))}</th>
+    <th>${esc(t('th_status'))}</th>
+    <th>${esc(t('th_actions'))}</th>
+  </tr>`;
+
   const rows = state.reports.filter(r => {
+    if (state.mandalFilter && r.mandal !== state.mandalFilter) return false;
     if (q && !(`${r.mandal} ${r.rsk_code} ${r.gp} ${r.village}`.toLowerCase().includes(q))) return false;
-    switch (state.filter) {
-      case 'Alerts': return r.status !== 'Draft' && (r.is_critical || r.data_check === 'REVIEW' || r.status === 'Needs Revision');
-      case 'Adequate': return r.status !== 'Draft' && !r.has_deficit;
-      case 'Deficit': return r.status !== 'Draft' && r.has_deficit;
-      case 'Critical': return r.status !== 'Draft' && r.is_critical;
-      case 'Review': return r.status !== 'Draft' && r.data_check === 'REVIEW';
-      case 'Submitted': return r.status === 'Submitted';
-      case 'Verified': return r.status === 'Verified';
-      case 'Draft': return r.status === 'Draft';
-      default: return true;
-    }
+    return matchesReportFilter(r, state.filter);
   });
-  const canV = ['admin', 'mandal'].includes(state.user.role);
-  document.getElementById('reportsBody').innerHTML = rows.length ? rows.map(r => {
+
+  const canV = state.user && ['admin', 'mandal'].includes(state.user.role);
+  const isAdmin = state.user?.role === 'admin';
+
+  body.innerHTML = rows.length ? rows.map(r => {
     const stCls = r.status === 'Verified' ? 'pill-ok' : (r.status === 'Needs Revision' ? 'pill-warn' : (r.status === 'Draft' ? 'pill-draft' : 'pill-info'));
     const flags = [
       r.is_critical ? '<span class="pill pill-crit">CRITICAL</span>' : (r.has_deficit ? '<span class="pill pill-warn">DEFICIT</span>' : '<span class="pill pill-ok">ADEQUATE</span>'),
-      r.data_check === 'REVIEW' ? '<span class="pill pill-rev">REVIEW</span>' : '',
-    ].join(' ');
+      r.data_check === 'REVIEW' ? `<span class="pill pill-rev" title="${esc((r.review_issues || []).join('; '))}">REVIEW</span>` : '',
+    ].filter(Boolean).join(' ');
+    const dryGap = Number(r.dry_gap || 0);
+    const greenGap = Number(r.green_gap || 0);
     return `<tr>
-      <td><b>${esc(r.mandal)}</b><div style="font-size:11px;color:var(--muted)">${esc(r.rsk_code)}</div></td>
-      <td><b>${esc(r.village)}</b><div style="font-size:11px;color:var(--muted)">${esc(r.gp)}</div></td>
-      <td style="color:${r.dry_gap<0?'var(--crit)':'var(--ok)'};font-weight:700">${r.dry_gap.toFixed(1)} MT</td>
-      <td style="color:${r.green_gap<0?'var(--crit)':'var(--ok)'};font-weight:700">${r.green_gap.toFixed(1)} MT</td>
-      <td>${r.troughs_empty}</td>
+      <td><b>${esc(r.mandal)}</b><div class="muted-note">${esc(r.rsk_code)}</div></td>
+      <td><b>${esc(r.village)}</b><div class="muted-note">${esc(r.gp)}</div></td>
+      <td style="color:${dryGap < 0 ? 'var(--crit)' : 'var(--ok)'};font-weight:700;white-space:nowrap">${dryGap.toFixed(1)} MT</td>
+      <td style="color:${greenGap < 0 ? 'var(--crit)' : 'var(--ok)'};font-weight:700;white-space:nowrap">${greenGap.toFixed(1)} MT</td>
+      <td>${esc(r.troughs_empty)}</td>
       <td>${flags}</td>
       <td><span class="pill ${stCls}">${esc(r.status)}</span></td>
-      <td style="white-space:nowrap">
-        <button class="btn btn-outline btn-sm" onclick="editReport(${r.id})">View/Edit</button>
-        ${canV && r.status !== 'Verified' && r.status !== 'Draft' ? `<button class="btn btn-ok btn-sm" onclick="verifyRep(${r.id})">Verify</button> <button class="btn btn-outline btn-sm" onclick="returnRep(${r.id})">Return</button>` : ''}
+      <td>
+        <div class="row-actions">
+          <button type="button" class="btn btn-outline btn-xs" data-act="edit" data-id="${r.id}">${esc(t('btn_view_edit'))}</button>
+          ${canV && r.status !== 'Verified' && r.status !== 'Draft' ? `<button type="button" class="btn btn-ok btn-xs" data-act="verify" data-id="${r.id}">${esc(t('btn_verify'))}</button><button type="button" class="btn btn-outline btn-xs" data-act="return" data-id="${r.id}">${esc(t('btn_return'))}</button>` : ''}
+          ${isAdmin ? `<button type="button" class="btn btn-danger btn-xs" data-act="delete" data-id="${r.id}" aria-label="Delete report ${esc(r.village)}">${esc(t('btn_delete'))}</button>` : ''}
+        </div>
       </td>
     </tr>`;
   }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">No matching reports for this filter.</td></tr>';
@@ -561,24 +1504,122 @@ function renderReports() {
 
 function renderMandals(list) {
   document.getElementById('mandalsBody').innerHTML = list.map(m =>
-    `<tr><td><b>${esc(m.mandal)}</b></td><td>${m.reported_villages}/${m.assigned_villages}</td><td>${m.distinct_rsks}</td><td>${m.dry_deficit_mt.toFixed(1)}</td><td>${m.green_deficit_mt.toFixed(1)}</td><td>${m.expected_production_mt.toFixed(1)}</td><td>${m.seed_balance_kg.toFixed(0)}</td><td>${m.trough_empty} / ${m.trough_repair}</td><td>${m.deficit_villages} / ${m.review_flags}</td></tr>`
-  ).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">No mandals loaded yet.</td></tr>';
+    `<tr class="clickable-row" tabindex="0" role="button" data-mandal="${esc(m.mandal)}" aria-label="View reports for ${esc(m.mandal)} mandal">
+      <td><b>${esc(m.mandal)}</b> →</td>
+      <td>${esc(m.reported_villages)}/${esc(m.assigned_villages)}</td>
+      <td>${esc(m.distinct_rsks)}</td>
+      <td>${Number(m.dry_deficit_mt || 0).toFixed(1)}</td>
+      <td>${Number(m.green_deficit_mt || 0).toFixed(1)}</td>
+      <td>${Number(m.expected_production_mt || 0).toFixed(1)}</td>
+      <td>${Number(m.seed_balance_kg || 0).toFixed(0)}</td>
+      <td>${esc(m.trough_empty)} / ${esc(m.trough_repair)}</td>
+      <td>${esc(m.deficit_villages)} / ${esc(m.review_flags)}</td>
+    </tr>`
+  ).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px">No mandals loaded yet.</td></tr>';
 }
 
-function openReportModal(r = null) {
+/* ==================== REPORT MODAL & LIVE CALCULATIONS ==================== */
+const REPORT_FIELD_MAP = {
+  fVaa: 'vaa_name', fVaha: 'vaha_name',
+  fCattle: 'cattle', fBuffalo: 'buffalo', fSheep: 'sheep', fGoats: 'goats',
+  fDryA: 'dry_available', fDryR: 'dry_required', fGreenA: 'green_available', fGreenR: 'green_required',
+  fIndF: 'ind_farmers', fIndAc: 'ind_acres', fIndMt: 'ind_expected_mt',
+  fCommAc: 'comm_acres', fCommMt: 'comm_expected_mt',
+  fTankP: 'tank_proposed_acres', fTankS: 'tank_sown_acres', fTankMt: 'tank_expected_mt',
+  fSeedVar: 'seed_variety', fSeedR: 'seed_received_kg', fSeedD: 'seed_distributed_kg', fSeedA: 'seed_additional_kg', fSeedF: 'farmers_given_seed',
+  fTTot: 'trough_total', fTWat: 'trough_water', fTRep: 'trough_repair', fTAdd: 'trough_additional',
+  fDrought: 'drought_measures', fImmMt: 'immediate_fodder_needed_mt', fRemarks: 'remarks',
+};
+
+function resetReportForm() {
+  document.getElementById('reportForm').reset();
+  for (const el of ['fCattle','fBuffalo','fSheep','fGoats','fDryA','fDryR','fGreenA','fGreenR','fIndF','fIndAc','fIndMt','fCommAc','fCommMt','fTankP','fTankS','fTankMt','fSeedR','fSeedD','fSeedA','fSeedF','fTTot','fTWat','fTRep','fTAdd','fImmMt']) {
+    document.getElementById(el).value = '0';
+  }
+  document.getElementById('fWShort').value = 'false';
+  document.getElementById('fSeedVar').selectedIndex = 0;
+  document.getElementById('fDrought').selectedIndex = 0;
+}
+
+function updateLiveCalculations() {
+  const n = id => Math.max(0, Number(document.getElementById(id).value || 0));
+  const dryA = n('fDryA'), dryR = n('fDryR');
+  const grnA = n('fGreenA'), grnR = n('fGreenR');
+  const dryGap = dryA - dryR;
+  const grnGap = grnA - grnR;
+  const expected = n('fIndMt') + n('fCommMt') + n('fTankMt');
+  const tTot = n('fTTot'), tWat = n('fTWat'), tRep = n('fTRep');
+  const emptyTroughs = Math.max(0, tTot - tWat);
+  const seedR = n('fSeedR'), seedD = n('fSeedD');
+  const tankP = n('fTankP'), tankS = n('fTankS');
+
+  const dEl = document.getElementById('calcDryGap');
+  dEl.textContent = `${dryGap.toFixed(1)} MT`;
+  dEl.style.color = dryGap < 0 ? 'var(--crit)' : 'var(--ok)';
+
+  const gEl = document.getElementById('calcGreenGap');
+  gEl.textContent = `${grnGap.toFixed(1)} MT`;
+  gEl.style.color = grnGap < 0 ? 'var(--crit)' : 'var(--ok)';
+
+  document.getElementById('calcEmptyTroughs').textContent = String(Math.round(emptyTroughs));
+  document.getElementById('calcExpected').textContent = `${expected.toFixed(1)} MT`;
+
+  const hasDeficit = dryGap < 0 || grnGap < 0;
+  const isCritical = (dryR > 0 && dryA < dryR / 2) || (grnR > 0 && grnA < grnR / 2);
+
+  const warnings = [];
+  if (tWat > tTot) warnings.push(`Troughs with water (${tWat}) exceed total (${tTot})`);
+  if (tRep > tTot) warnings.push(`Troughs needing repair (${tRep}) exceed total (${tTot})`);
+  if (seedD > seedR) warnings.push(`Seed distributed (${seedD} kg) exceeds received (${seedR} kg)`);
+  if (tankS > tankP) warnings.push(`Tank-bed sown (${tankS} ac) exceeds proposed (${tankP} ac)`);
+
+  const pill = document.getElementById('calcStatusPill');
+  if (isCritical) {
+    pill.textContent = 'CRITICAL <50%';
+    pill.className = 'pill pill-crit';
+  } else if (hasDeficit) {
+    pill.textContent = 'DEFICIT';
+    pill.className = 'pill pill-warn';
+  } else {
+    pill.textContent = 'ADEQUATE';
+    pill.className = 'pill pill-ok';
+  }
+
+  const wBox = document.getElementById('calcWarnings');
+  if (warnings.length) {
+    wBox.innerHTML = `<b>REVIEW (${warnings.length}):</b><ul>${warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
+    wBox.classList.remove('hidden');
+  } else {
+    wBox.classList.add('hidden');
+    wBox.innerHTML = '';
+  }
+}
+
+function openReportModal(r = null, preselectVillageId = null) {
+  resetReportForm();
   const sel = document.getElementById('fVillage');
-  sel.innerHTML = state.villages.map(v => `<option value="${v.id}">${esc(v.village)} (${esc(v.rsk_code)} · ${esc(v.mandal)})</option>`).join('');
+  sel.innerHTML = state.villages.map(v =>
+    `<option value="${v.id}">${esc(v.village)} (${esc(v.rsk_code)} · ${esc(v.mandal)})</option>`
+  ).join('');
   document.getElementById('fPeriod').value = r?.period || document.getElementById('periodInput').value || nowPeriod();
-  if (r) sel.value = String(r.village_id);
-  const map = { fVaa:'vaa_name', fVaha:'vaha_name', fCattle:'cattle', fBuffalo:'buffalo', fSheep:'sheep', fGoats:'goats', fDryA:'dry_available', fDryR:'dry_required', fGreenA:'green_available', fGreenR:'green_required', fIndF:'ind_farmers', fIndAc:'ind_acres', fIndMt:'ind_expected_mt', fCommAc:'comm_acres', fCommMt:'comm_expected_mt', fTankP:'tank_proposed_acres', fTankS:'tank_sown_acres', fTankMt:'tank_expected_mt', fSeedVar:'seed_variety', fSeedR:'seed_received_kg', fSeedD:'seed_distributed_kg', fSeedA:'seed_additional_kg', fSeedF:'farmers_given_seed', fTTot:'trough_total', fTWat:'trough_water', fTRep:'trough_repair', fTAdd:'trough_additional', fDrought:'drought_measures', fImmMt:'immediate_fodder_needed_mt', fRemarks:'remarks' };
-  for (const [el, k] of Object.entries(map)) if (r) document.getElementById(el).value = r[k] ?? '';
-  document.getElementById('fWShort').value = r?.water_shortage ? 'true' : 'false';
+  if (r) {
+    sel.value = String(r.village_id);
+    for (const [el, k] of Object.entries(REPORT_FIELD_MAP)) {
+      if (r[k] != null) document.getElementById(el).value = r[k];
+    }
+    document.getElementById('fWShort').value = r.water_shortage ? 'true' : 'false';
+  } else if (preselectVillageId) {
+    sel.value = String(preselectVillageId);
+  }
+  updateLiveCalculations();
   document.getElementById('reportModal').classList.remove('hidden');
+  document.getElementById('fVaa').focus();
 }
-function closeReportModal() { document.getElementById('reportModal').classList.add('hidden'); }
-function editReport(id) { const r = state.reports.find(x => x.id === id); if (r) openReportModal(r); }
 
-document.getElementById('reportForm').addEventListener('submit', e => { e.preventDefault(); saveReport('Submitted'); });
+function closeReportModal() {
+  document.getElementById('reportModal').classList.add('hidden');
+}
+
 async function saveReport(status) {
   const g = id => document.getElementById(id).value;
   const body = {
@@ -595,7 +1636,9 @@ async function saveReport(status) {
   };
   try {
     await api('/api/reports', { method: 'POST', body: JSON.stringify(body) });
-    closeReportModal(); toast(status === 'Draft' ? 'Draft saved to D1 database' : 'Report submitted to D1 database'); loadAll();
+    closeReportModal();
+    toast(status === 'Draft' ? 'Draft saved to D1 database' : 'Report submitted to D1 database');
+    loadAll();
   } catch (e) { toast(e.message); }
 }
 
@@ -603,44 +1646,457 @@ async function verifyRep(id) {
   if (!confirm('Verify this report? Field users will no longer be able to edit it.')) return;
   try { await api(`/api/reports/${id}/verify`, { method: 'POST' }); toast('Report verified'); loadAll(); } catch (e) { toast(e.message); }
 }
+
 async function returnRep(id) {
   const note = prompt('Enter correction needed for this village report:');
   if (note == null) return;
   try { await api(`/api/reports/${id}/return`, { method: 'POST', body: JSON.stringify({ note }) }); toast('Returned for revision'); loadAll(); } catch (e) { toast(e.message); }
 }
+
+async function deleteRep(id) {
+  if (!confirm('Permanently delete this report? This action is recorded in the audit log.')) return;
+  try { await api(`/api/reports/${id}`, { method: 'DELETE' }); toast('Report deleted'); loadAll(); loadAudit(); } catch (e) { toast(e.message); }
+}
+
 async function downloadCsv() {
   try {
     const csv = await api('/api/export/csv');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = `sss_rsk_fodder_reports_${new Date().toISOString().slice(0,10)}.csv`;
+    a.href = url;
+    a.download = `sss_rsk_fodder_reports_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
     a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (e) { toast(e.message); }
 }
+
+/* ==================== ADMIN: RELEASE, VILLAGES, CSV, USERS, AUDIT ==================== */
 async function publishRelease() {
+  const version = document.getElementById('relVer').value.trim().replace(/^v/i, '');
+  const build_number = Number(document.getElementById('relBuild').value);
+  const download_url = document.getElementById('relUrl').value.trim();
+  const sha256 = document.getElementById('relSha').value.trim().toLowerCase();
+  const release_notes = document.getElementById('relNotes').value.trim();
+  const force_update = document.getElementById('relForce').checked;
+
+  if (!version || !build_number || !download_url.startsWith('https://')) {
+    return toast('Version, build number, and an https:// download URL are required.');
+  }
+  if (sha256 && !/^[a-f0-9]{64}$/.test(sha256)) {
+    return toast('SHA-256 checksum must be exactly 64 hexadecimal characters.');
+  }
+  const payload = { version, build_number, download_url, release_notes, force_update };
+  if (sha256) payload.sha256 = sha256;
+
   try {
-    await api('/api/releases', { method: 'POST', body: JSON.stringify({
-      version: document.getElementById('relVer').value,
-      build_number: Number(document.getElementById('relBuild').value),
-      download_url: document.getElementById('relUrl').value,
-      release_notes: document.getElementById('relNotes').value,
-    }) });
+    await api('/api/releases', { method: 'POST', body: JSON.stringify(payload) });
     toast('Latest release updated for Android auto-updater');
-    boot();
+    state.release = await api('/api/version').catch(() => payload);
+    renderReleaseInfo();
   } catch (e) { toast(e.message); }
 }
+
+async function addSingleVillage(e) {
+  e.preventDefault();
+  const payload = {
+    rsk_code: document.getElementById('vRskCode').value.trim(),
+    rsk_name: document.getElementById('vRskName').value.trim(),
+    mandal: document.getElementById('vMandal').value.trim(),
+    gp: document.getElementById('vGp').value.trim(),
+    village: document.getElementById('vName').value.trim(),
+    active: document.getElementById('vActive').value === 'true',
+  };
+  if (!payload.rsk_code || !payload.mandal || !payload.village) {
+    return toast('RSK code, Mandal, and Village are required.');
+  }
+  try {
+    await api('/api/villages', { method: 'POST', body: JSON.stringify(payload) });
+    toast(`Village "${payload.village}" saved`);
+    document.getElementById('singleVillageForm').reset();
+    loadAll();
+  } catch (err) { toast(err.message); }
+}
+
+/* Proper RFC-4180 CSV Parser (supports quoted commas, escaped quotes, CRLF/LF, multiline cells, UTF-8 BOM) */
+function parseCsvRfc4180(rawText) {
+  const text = String(rawText || '').replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field.trim());
+      field = '';
+    } else if (ch === '\r') {
+      if (text[i + 1] === '\n') i++;
+      row.push(field.trim());
+      if (row.some(cell => cell.length > 0)) rows.push(row);
+      row = [];
+      field = '';
+    } else if (ch === '\n') {
+      row.push(field.trim());
+      if (row.some(cell => cell.length > 0)) rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+  row.push(field.trim());
+  if (row.some(cell => cell.length > 0)) rows.push(row);
+  return rows;
+}
+
 async function importRskCsv() {
   const f = document.getElementById('csvFile').files[0];
+  const note = document.getElementById('csvResultNote');
   if (!f) return toast('Select a CSV file first.');
-  const text = await f.text();
-  const lines = text.split(/\r?\n/).filter(l => l.trim());
-  const start = lines[0]?.toLowerCase().includes('rsk') ? 1 : 0;
-  const villages = lines.slice(start).map(l => {
-    const c = l.split(',').map(s => s.replace(/^"|"$/g, '').trim());
-    return { rsk_code: c[0], rsk_name: c[1] || c[0], mandal: c[2], gp: c[3] || c[4], village: c[4], active: !['N','NO','0','FALSE'].includes((c[5]||'Y').toUpperCase()) };
-  }).filter(v => v.rsk_code && v.mandal && v.village);
-  try { const res = await api('/api/villages/import', { method: 'POST', body: JSON.stringify({ villages }) }); toast(`Imported ${res.imported} villages`); loadAll(); } catch (e) { toast(e.message); }
+  const rows = parseCsvRfc4180(await f.text());
+  if (!rows.length) return toast('CSV file is empty.');
+  const start = rows[0].some(c => c.toLowerCase().includes('rsk')) ? 1 : 0;
+  const villages = rows.slice(start).map(c => ({
+    rsk_code: (c[0] || '').trim(),
+    rsk_name: (c[1] || c[0] || '').trim(),
+    mandal: (c[2] || '').trim(),
+    gp: (c[3] || c[4] || '').trim(),
+    village: (c[4] || '').trim(),
+    active: !['N', 'NO', '0', 'FALSE'].includes(String(c[5] || 'Y').toUpperCase()),
+  })).filter(v => v.rsk_code && v.mandal && v.village);
+
+  if (!villages.length) {
+    note.textContent = 'No valid rows found. Check column order: RSK code, RSK name, Mandal, GP, Village, Active.';
+    return toast('No valid village rows found in CSV.');
+  }
+  try {
+    const res = await api('/api/villages/import', { method: 'POST', body: JSON.stringify({ villages }) });
+    note.textContent = `Parsed ${villages.length} valid rows · Imported ${res.imported} villages into D1.`;
+    toast(`Imported ${res.imported} villages`);
+    loadAll();
+  } catch (e) { toast(e.message); }
 }
+
+async function loadUsers() {
+  if (state.user?.role !== 'admin') return;
+  const note = document.getElementById('usersUnavailableNote');
+  try {
+    const data = await api('/api/users');
+    state.users = Array.isArray(data) ? data : (data.users || []);
+    note.classList.add('hidden');
+    renderUsers();
+  } catch (e) {
+    if (e.status === 404 || e.status === 501) {
+      note.textContent = 'User Management API (/api/users) is not deployed yet on the current Worker revision.';
+      note.classList.remove('hidden');
+      document.getElementById('usersBody').innerHTML = '';
+    } else {
+      note.textContent = e.message;
+      note.classList.remove('hidden');
+    }
+  }
+}
+
+function renderUsers() {
+  const body = document.getElementById('usersBody');
+  if (!body) return;
+  body.innerHTML = state.users.length ? state.users.map(u => {
+    const isActive = u.active === true || Number(u.active) === 1;
+    const isUnscoped = u.role === 'field' && !u.rsk_code;
+    const rolePill = u.role === 'admin' ? 'pill-rev' : (u.role === 'mandal' ? 'pill-info' : 'pill-draft');
+    const scopeTxt = u.role === 'admin'
+      ? 'All Mandals'
+      : (u.role === 'mandal' ? (u.mandal || 'Unassigned') : (u.rsk_code || 'Unassigned'));
+    const authBadge = u.auth_type === 'google'
+      ? '<span class="pill pill-info">Google</span>'
+      : (u.auth_type === 'both' ? '<span class="pill pill-ok">Google + Local</span>' : '');
+    return `<tr>
+      <td>
+        <b>${esc(u.display_name || u.username)}</b> ${authBadge}
+        <div class="muted-note">${esc(u.username)}${u.email ? ` · ${esc(u.email)}` : ''}</div>
+      </td>
+      <td><span class="pill ${rolePill}">${esc(u.role)}</span></td>
+      <td>${esc(scopeTxt)} ${isUnscoped ? '<span class="pill pill-warn">Needs scope</span>' : ''}</td>
+      <td><span class="pill ${isActive ? 'pill-ok' : 'pill-crit'}">${isActive ? 'Active' : 'Inactive'}</span></td>
+      <td>
+        <div class="row-actions">
+          <button type="button" class="btn btn-outline btn-xs" data-uact="edit" data-uid="${u.id}">${esc(t('btn_edit'))}</button>
+          <button type="button" class="btn ${isActive ? 'btn-danger' : 'btn-ok'} btn-xs" data-uact="toggle" data-uid="${u.id}">${esc(isActive ? t('btn_deactivate') : t('btn_activate'))}</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px">No users loaded.</td></tr>';
+}
+
+function openUserModal(u) {
+  document.getElementById('euId').value = String(u.id);
+  document.getElementById('euIdentity').textContent = `${u.display_name || u.username} (${u.email || u.username})`;
+  document.getElementById('euRole').value = u.role || 'field';
+  document.getElementById('euMandal').value = u.mandal || '';
+  document.getElementById('euRsk').value = u.rsk_code || '';
+  document.getElementById('euActive').value = (u.active === true || Number(u.active) === 1) ? 'true' : 'false';
+  document.getElementById('userModal').classList.remove('hidden');
+  document.getElementById('euRole').focus();
+}
+
+function closeUserModal() {
+  document.getElementById('userModal').classList.add('hidden');
+}
+
+async function createUser(e) {
+  e.preventDefault();
+  const payload = {
+    username: document.getElementById('uUsername').value.trim(),
+    display_name: document.getElementById('uDisplay').value.trim(),
+    password: document.getElementById('uPassword').value,
+    role: document.getElementById('uRole').value,
+    mandal: document.getElementById('uMandal').value.trim(),
+    rsk_code: document.getElementById('uRsk').value.trim(),
+  };
+  if (payload.password.length < 12) return toast('Password must be at least 12 characters.');
+  try {
+    await api('/api/users', { method: 'POST', body: JSON.stringify(payload) });
+    toast(`User "${payload.username}" created`);
+    document.getElementById('createUserForm').reset();
+    document.getElementById('createUserForm').classList.add('hidden');
+    loadUsers();
+  } catch (err) { toast(err.message); }
+}
+
+async function saveUserEdit(e) {
+  e.preventDefault();
+  const id = document.getElementById('euId').value;
+  const payload = {
+    role: document.getElementById('euRole').value,
+    mandal: document.getElementById('euMandal').value.trim(),
+    rsk_code: document.getElementById('euRsk').value.trim(),
+    active: document.getElementById('euActive').value === 'true',
+  };
+  try {
+    await api(`/api/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(payload) });
+    closeUserModal();
+    toast('User updated');
+    loadUsers();
+  } catch (err) { toast(err.message); }
+}
+
+async function toggleUserActive(u) {
+  const currentlyActive = u.active === true || Number(u.active) === 1;
+  if (!confirm(`${currentlyActive ? 'Deactivate' : 'Activate'} user "${u.username}"?`)) return;
+  try {
+    await api(`/api/users/${encodeURIComponent(u.id)}`, { method: 'PATCH', body: JSON.stringify({ active: !currentlyActive }) });
+    toast(`User ${currentlyActive ? 'deactivated' : 'activated'}`);
+    loadUsers();
+  } catch (err) { toast(err.message); }
+}
+
+async function loadAudit() {
+  if (state.user?.role !== 'admin') return;
+  const note = document.getElementById('auditUnavailableNote');
+  try {
+    const data = await api('/api/audit');
+    state.audit = Array.isArray(data) ? data : (data.audit || data.entries || []);
+    note.classList.add('hidden');
+    renderAudit();
+  } catch (e) {
+    if (e.status === 404 || e.status === 501) {
+      note.textContent = 'Audit Log API (/api/audit) is not deployed yet on the current Worker revision.';
+      note.classList.remove('hidden');
+      document.getElementById('auditBody').innerHTML = '';
+    } else {
+      note.textContent = e.message;
+      note.classList.remove('hidden');
+    }
+  }
+}
+
+function renderAudit() {
+  const body = document.getElementById('auditBody');
+  if (!body) return;
+  body.innerHTML = state.audit.slice(0, 100).map(a => {
+    const ts = a.created_at ? new Date(a.created_at).toLocaleString() : '';
+    return `<tr>
+      <td style="white-space:nowrap">${esc(ts)}</td>
+      <td><b>${esc(a.actor)}</b></td>
+      <td><span class="pill pill-info">${esc(a.action)}</span></td>
+      <td>${a.report_id != null ? esc(a.report_id) : '—'}</td>
+      <td>${esc(a.note || '')}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px">No audit entries yet.</td></tr>';
+}
+
+/* ==================== EVENT WIRING (No inline untrusted JS) ==================== */
+document.querySelectorAll('.lang-toggle button[data-lang]').forEach(btn => {
+  btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+});
+
+document.querySelectorAll('.nav button[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => showTab(btn.dataset.tab));
+});
+
+document.querySelectorAll('[data-jump]').forEach(btn => {
+  btn.addEventListener('click', () => jumpFilter(btn.dataset.jump));
+});
+
+document.querySelectorAll('[data-quick-u]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById('loginUser').value = btn.dataset.quickU;
+    document.getElementById('loginPass').value = btn.dataset.quickP;
+    doLogin(btn.dataset.quickU, btn.dataset.quickP);
+  });
+});
+
+document.getElementById('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  doLogin(document.getElementById('loginUser').value, document.getElementById('loginPass').value);
+});
+
+document.getElementById('logoutBtn').addEventListener('click', logout);
+document.getElementById('heroNewReportBtn').addEventListener('click', () => openReportModal());
+document.getElementById('repNewBtn').addEventListener('click', () => openReportModal());
+document.getElementById('periodInput').addEventListener('change', loadAll);
+document.getElementById('dashRefreshBtn').addEventListener('click', loadAll);
+document.getElementById('dashExportBtn').addEventListener('click', downloadCsv);
+document.getElementById('repExportBtn').addEventListener('click', downloadCsv);
+document.getElementById('reportSearch').addEventListener('input', renderReports);
+document.getElementById('clearMandalFilterBtn').addEventListener('click', () => {
+  state.mandalFilter = '';
+  renderMandalFilterBar();
+  renderChips();
+  renderReports();
+});
+
+document.getElementById('filterChips').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-filter]');
+  if (!btn) return;
+  state.filter = btn.dataset.filter;
+  renderChips();
+  renderReports();
+});
+
+document.getElementById('reportsBody').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  if (act === 'start') {
+    openReportModal(null, Number(btn.dataset.vid));
+    return;
+  }
+  const id = Number(btn.dataset.id);
+  if (act === 'edit') {
+    const r = state.reports.find(x => x.id === id);
+    if (r) openReportModal(r);
+  } else if (act === 'verify') verifyRep(id);
+  else if (act === 'return') returnRep(id);
+  else if (act === 'delete') deleteRep(id);
+});
+
+document.getElementById('mandalsBody').addEventListener('click', e => {
+  const row = e.target.closest('tr[data-mandal]');
+  if (row) jumpFilter('All', row.dataset.mandal);
+});
+document.getElementById('mandalsBody').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const row = e.target.closest('tr[data-mandal]');
+  if (row) {
+    e.preventDefault();
+    jumpFilter('All', row.dataset.mandal);
+  }
+});
+
+document.getElementById('reportForm').addEventListener('input', updateLiveCalculations);
+document.getElementById('reportForm').addEventListener('change', updateLiveCalculations);
+document.getElementById('reportForm').addEventListener('submit', e => { e.preventDefault(); saveReport('Submitted'); });
+document.getElementById('saveDraftBtn').addEventListener('click', () => saveReport('Draft'));
+document.getElementById('closeReportModalBtn').addEventListener('click', closeReportModal);
+document.getElementById('reportModal').addEventListener('click', e => { if (e.target.id === 'reportModal') closeReportModal(); });
+
+document.getElementById('publishReleaseBtn').addEventListener('click', publishRelease);
+document.getElementById('singleVillageForm').addEventListener('submit', addSingleVillage);
+document.getElementById('importCsvBtn').addEventListener('click', importRskCsv);
+document.getElementById('copyOriginBtn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(OFFICIAL_ORIGIN);
+    toast('Authorized origin copied');
+  } catch {
+    toast(OFFICIAL_ORIGIN);
+  }
+});
+
+document.getElementById('refreshUsersBtn').addEventListener('click', loadUsers);
+document.getElementById('toggleCreateUserBtn').addEventListener('click', () => {
+  document.getElementById('createUserForm').classList.toggle('hidden');
+});
+document.getElementById('cancelCreateUserBtn').addEventListener('click', () => {
+  document.getElementById('createUserForm').classList.add('hidden');
+});
+document.getElementById('createUserForm').addEventListener('submit', createUser);
+document.getElementById('usersBody').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-uact]');
+  if (!btn) return;
+  const u = state.users.find(x => String(x.id) === btn.dataset.uid);
+  if (!u) return;
+  if (btn.dataset.uact === 'edit') openUserModal(u);
+  else if (btn.dataset.uact === 'toggle') toggleUserActive(u);
+});
+document.getElementById('editUserForm').addEventListener('submit', saveUserEdit);
+document.getElementById('closeUserModalBtn').addEventListener('click', closeUserModal);
+document.getElementById('cancelUserModalBtn').addEventListener('click', closeUserModal);
+document.getElementById('userModal').addEventListener('click', e => { if (e.target.id === 'userModal') closeUserModal(); });
+
+document.getElementById('refreshAuditBtn').addEventListener('click', loadAudit);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!document.getElementById('userModal').classList.contains('hidden')) closeUserModal();
+    else if (!document.getElementById('reportModal').classList.contains('hidden')) closeReportModal();
+  }
+});
+
+/* ==================== PWA INSTALL & SERVICE WORKER ==================== */
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  state.deferredInstallPrompt = e;
+  document.getElementById('installBtnLogin').classList.remove('hidden');
+  document.getElementById('installBtnTop').classList.remove('hidden');
+});
+
+for (const id of ['installBtnLogin', 'installBtnTop']) {
+  document.getElementById(id).addEventListener('click', async () => {
+    if (!state.deferredInstallPrompt) return;
+    state.deferredInstallPrompt.prompt();
+    await state.deferredInstallPrompt.userChoice.catch(() => {});
+    state.deferredInstallPrompt = null;
+    document.getElementById('installBtnLogin').classList.add('hidden');
+    document.getElementById('installBtnTop').classList.add('hidden');
+  });
+}
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+setInterval(() => {
+  if (document.visibilityState === 'visible') checkHealth();
+}, 60000);
 
 boot();
 </script>

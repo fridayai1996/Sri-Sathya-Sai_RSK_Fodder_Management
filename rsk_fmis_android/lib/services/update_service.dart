@@ -7,6 +7,7 @@ class AppUpdateInfo {
   final String downloadUrl;
   final String releaseNotes;
   final bool forceUpdate;
+  final String? sha256;
   final String source; // 'server' or 'github'
 
   const AppUpdateInfo({
@@ -15,8 +16,25 @@ class AppUpdateInfo {
     required this.downloadUrl,
     required this.releaseNotes,
     this.forceUpdate = false,
+    this.sha256,
     required this.source,
   });
+
+  factory AppUpdateInfo.fromJson(
+    Map<String, dynamic> data, {
+    String source = 'server',
+  }) {
+    final rawHash = (data['sha256'] ?? '').toString().trim();
+    return AppUpdateInfo(
+      version: (data['version'] ?? '').toString(),
+      buildNumber: (data['build_number'] as num?)?.toInt() ?? 0,
+      downloadUrl: (data['download_url'] ?? '').toString(),
+      releaseNotes: (data['release_notes'] ?? '').toString(),
+      forceUpdate: data['force_update'] == true || data['force_update'] == 1,
+      sha256: rawHash.isEmpty ? null : rawHash,
+      source: source,
+    );
+  }
 }
 
 class UpdateService {
@@ -25,25 +43,40 @@ class UpdateService {
   static const githubLatestUrl =
       'https://api.github.com/repos/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest';
 
-  /// Compares semantic versions like "1.2.0" vs "1.1.0-pilot".
+  /// Returns true only for well-formed HTTPS URLs with a non-empty host.
+  static bool isHttpsUrl(String url) {
+    final uri = Uri.tryParse(url.trim());
+    return uri != null && uri.scheme.toLowerCase() == 'https' && uri.host.isNotEmpty;
+  }
+
+  /// Compares semantic versions like "1.2.0" vs "1.1.0-pilot" or "1.3.0+4".
   /// Returns true if [remote] is strictly newer than [current].
   static bool isNewer(String current, String remote) {
-    List<int> parse(String v) {
-      final clean = v.trim().replaceFirst(RegExp(r'^[vV]'), '').split('-').first;
-      final parts = clean.split('.');
-      return List<int>.generate(
+    (List<int>, int) parse(String v) {
+      var trimmed = v.trim().replaceFirst(RegExp(r'^[vV]'), '');
+      var build = 0;
+      final plusIdx = trimmed.indexOf('+');
+      if (plusIdx != -1) {
+        final buildStr = trimmed.substring(plusIdx + 1).split('-').first;
+        build = int.tryParse(buildStr) ?? 0;
+        trimmed = trimmed.substring(0, plusIdx);
+      }
+      final core = trimmed.split('-').first;
+      final parts = core.split('.');
+      final semver = List<int>.generate(
         3,
         (i) => i < parts.length ? (int.tryParse(parts[i]) ?? 0) : 0,
       );
+      return (semver, build);
     }
 
-    final a = parse(current);
-    final b = parse(remote);
+    final (a, aBuild) = parse(current);
+    final (b, bBuild) = parse(remote);
     for (var i = 0; i < 3; i++) {
       if (b[i] > a[i]) return true;
       if (b[i] < a[i]) return false;
     }
-    return false;
+    return bBuild > aBuild;
   }
 
   /// Checks `<serverUrl>/api/version` first (managed centrally in Cloudflare D1),
@@ -55,14 +88,14 @@ class UpdateService {
     final base = serverUrl.trim().isEmpty ? defaultServerUrl : serverUrl.trim();
     final serverInfo = await _tryServer(base);
     if (serverInfo != null &&
-        serverInfo.downloadUrl.startsWith('https://') &&
+        isHttpsUrl(serverInfo.downloadUrl) &&
         isNewer(currentVersion, serverInfo.version)) {
       return serverInfo;
     }
 
     final ghInfo = await _tryGitHub();
     if (ghInfo != null &&
-        ghInfo.downloadUrl.startsWith('https://') &&
+        isHttpsUrl(ghInfo.downloadUrl) &&
         isNewer(currentVersion, ghInfo.version)) {
       return ghInfo;
     }
@@ -79,14 +112,7 @@ class UpdateService {
           .timeout(const Duration(seconds: 7));
       if (res.statusCode != 200) return null;
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-      return AppUpdateInfo(
-        version: (data['version'] ?? '').toString(),
-        buildNumber: (data['build_number'] as num?)?.toInt() ?? 0,
-        downloadUrl: (data['download_url'] ?? '').toString(),
-        releaseNotes: (data['release_notes'] ?? '').toString(),
-        forceUpdate: data['force_update'] == true,
-        source: 'server',
-      );
+      return AppUpdateInfo.fromJson(data, source: 'server');
     } catch (_) {
       return null;
     }

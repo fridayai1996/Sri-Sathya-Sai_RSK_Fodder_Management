@@ -16,6 +16,103 @@ class HomeShell extends StatefulWidget {
   final AppState state;
   const HomeShell({super.key, required this.state});
 
+  static Future<void> showUpdateDialog(
+    BuildContext context,
+    String currentVersion,
+    AppUpdateInfo info,
+  ) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: !info.forceUpdate,
+      builder: (ctx) => PopScope(
+        canPop: !info.forceUpdate,
+        child: AlertDialog(
+          title: Text(
+            info.forceUpdate
+                ? 'Required update: v${info.version}'
+                : 'Update available: v${info.version}',
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Installed: v$currentVersion → Latest: v${info.version}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                if (info.forceUpdate) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    'This update is required to continue using the app.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.critical,
+                    ),
+                  ),
+                ],
+                if (info.releaseNotes.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    info.releaseNotes,
+                    style: const TextStyle(fontSize: 13, height: 1.4),
+                  ),
+                ],
+                if (info.sha256 != null && info.sha256!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text(
+                    'SHA-256 Checksum',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SelectableText(
+                    info.sha256!,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontFamily: 'monospace',
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            if (!info.forceUpdate)
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Later'),
+              ),
+            ElevatedButton.icon(
+              onPressed: () async {
+                if (!UpdateService.isHttpsUrl(info.downloadUrl)) {
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      const SnackBar(
+                        content: Text('Blocked non-HTTPS update URL.'),
+                      ),
+                    );
+                  }
+                  return;
+                }
+                final uri = Uri.parse(info.downloadUrl.trim());
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+                if (ctx.mounted && !info.forceUpdate) Navigator.pop(ctx);
+              },
+              icon: const Icon(Icons.system_update_rounded, size: 18),
+              label: const Text('Update now'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
@@ -34,59 +131,8 @@ class _HomeShellState extends State<HomeShell> {
   Future<void> _silentUpdateCheck() async {
     final info = await widget.state.checkForUpdates(silent: true);
     if (info != null && mounted) {
-      await showUpdateDialog(context, widget.state.appVersion, info);
+      await HomeShell.showUpdateDialog(context, widget.state.appVersion, info);
     }
-  }
-
-  static Future<void> showUpdateDialog(
-    BuildContext context,
-    String currentVersion,
-    AppUpdateInfo info,
-  ) async {
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: !info.forceUpdate,
-      builder: (ctx) => AlertDialog(
-        title: Text('Update available: v${info.version}'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Installed: v$currentVersion → Latest: v${info.version}',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              if (info.releaseNotes.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  info.releaseNotes,
-                  style: const TextStyle(fontSize: 13, height: 1.4),
-                ),
-              ],
-            ],
-          ),
-        ),
-        actions: [
-          if (!info.forceUpdate)
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Later'),
-            ),
-          ElevatedButton.icon(
-            onPressed: () async {
-              final uri = Uri.tryParse(info.downloadUrl);
-              if (uri != null) {
-                await launchUrl(uri, mode: LaunchMode.externalApplication);
-              }
-              if (ctx.mounted && !info.forceUpdate) Navigator.pop(ctx);
-            },
-            icon: const Icon(Icons.system_update_rounded, size: 18),
-            label: const Text('Update now'),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _openReportForm({Village? village, FodderReport? existing}) async {

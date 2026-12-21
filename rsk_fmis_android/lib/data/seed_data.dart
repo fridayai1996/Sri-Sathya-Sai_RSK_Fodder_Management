@@ -126,7 +126,7 @@ class SeedData {
   /// Generates 8 realistic synthetic reports spanning OK, DEFICIT, CRITICAL,
   /// REVIEW, Verified, Submitted, and Draft states (leaving 2 villages Pending).
   static List<FodderReport> sampleReports(List<Village> insertedVillages, String period) {
-    final now = DateTime.now().toIso8601String();
+    final now = DateTime.now().toUtc().toIso8601String();
     Village? find(String vName) {
       for (final v in insertedVillages) {
         if (v.village == vName) return v;
