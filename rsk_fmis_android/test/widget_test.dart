@@ -76,13 +76,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pending (3)'), findsOneWidget);
 
+    // Navigate to More / Admin tab and verify Cloud Sync & Auto-Update sections render
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Sync with cloud'), findsWidgets);
+
+    // Navigate to Home, scroll back up, and verify quick-action New Report flow opens form cleanly
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    final newReportBtn = find.text('New report');
+    expect(newReportBtn, findsWidgets);
+    await tester.ensureVisible(newReportBtn.first);
+    await tester.pumpAndSettle();
+    await tester.tap(newReportBtn.first);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final backBtn = find.byTooltip('Back');
+    if (backBtn.evaluate().isNotEmpty) {
+      await tester.tap(backBtn.first);
+      await tester.pumpAndSettle();
+    }
+
     // Narrow 320px + 1.35x text scale stress check on Dashboard
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1.0;
     tester.platformDispatcher.textScaleFactorTestValue = 1.35;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 

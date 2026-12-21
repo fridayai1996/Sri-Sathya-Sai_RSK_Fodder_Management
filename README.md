@@ -1,12 +1,18 @@
+<p align="center">
+  <img src="docs/assets/rsk_fmis_app_icon.png" alt="RSK-FMIS App Logo" width="112" height="112" />
+</p>
+
 # Sri Sathya Sai District — RSK Fodder Management (FMIS)
 
 [![Latest Release](https://img.shields.io/github/v/release/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management?label=Android%20APK&color=126c79)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest)
 [![Flutter CI](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/flutter_ci.yml/badge.svg)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/flutter_ci.yml)
 [![Release APK](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/release_apk.yml/badge.svg)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/release_apk.yml)
+[![iOS TestFlight](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/ios_testflight.yml/badge.svg)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/ios_testflight.yml)
 [![Deploy Web Portal](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/deploy_web.yml/badge.svg)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/deploy_web.yml)
 [![Flask Pilot Check](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/python_check.yml/badge.svg)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/actions/workflows/python_check.yml)
 [![Offline First](https://img.shields.io/badge/Storage-Offline--First%20SQLite%20%2B%20D1-15803d)](docs/ARCHITECTURE.md)
 [![Bilingual](https://img.shields.io/badge/Language-English%20%7C%20%E0%B0%A4%E0%B1%86%E0%B0%B2%E0%B1%81%E0%B0%97%E0%B1%81-d97706)](rsk_fmis_android/lib/l10n/app_strings.dart)
+[![App Store ASO](https://img.shields.io/badge/iOS-TestFlight%20Ready%20%26%20ASO-0B2D5C)](docs/APP_STORE_LISTING.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Unified fodder monitoring toolkit designed for **348 Rythu Seva Kendras (RSKs)** across **Sri Sathya Sai District, Andhra Pradesh** — combining an offline-first **Flutter Android app**, an installable **PWA Web Portal** on **Cloudflare Workers + D1** (₹0/month free tier), a legacy **Flask + SQLite web pilot**, and the **Excel master workbook template**.
@@ -20,6 +26,7 @@ Unified fodder monitoring toolkit designed for **348 Rythu Seva Kendras (RSKs)**
 ## Live Web Portal & Android App
 
 - **Web App (Installable PWA) & Shared API:** [https://sss-rsk-fmis.sss-collector-peshi.workers.dev](https://sss-rsk-fmis.sss-collector-peshi.workers.dev) *(Cloudflare Workers + D1 `sss-rsk-fmis-db`)*
+- **iOS TestFlight & App Store Listing:** Full `ios/` project scaffolded (`CFBundleDisplayName: RSK-FMIS`, `ITSAppUsesNonExemptEncryption=false`, 1024×1024 RGB AppIcon set), automated `macos-latest` workflow ([`ios_testflight.yml`](.github/workflows/ios_testflight.yml)), and ASO-validated metadata + screenshots plan in [`docs/APP_STORE_LISTING.md`](docs/APP_STORE_LISTING.md). *(Simulator execution and TestFlight upload require macOS/Xcode or the GitHub Actions macOS runner + Apple Developer Program.)*
 - **Latest Android APK:** [GitHub Releases (latest)](https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest)
 - **What's new in `v1.3.0+4`:** True **two-way offline sync** (push `pending_sync` via batch `/api/reports/sync` + pull web-created/verified reports without overwriting local unsynced edits), **live health & pending-sync indicators**, **SHA-256 checksum & force-update support** in the auto-updater, **installable EN/Telugu PWA** with Admin User Management & Audit Log viewer, and automated **₹0 free-tier CI/CD**.
 - **Install Android APK:** Download the `.apk` from Releases, open it on an Android phone, and allow *Install unknown apps* if prompted. *(Pilot tags use debug signing unless release keystore secrets are configured — see [`docs/PRODUCTION_GUIDE.md`](docs/PRODUCTION_GUIDE.md).)*
