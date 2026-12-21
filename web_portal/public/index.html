@@ -1250,6 +1250,9 @@
       <div class="field"><label for="euActive" data-i18n="th_status">Status</label>
         <select id="euActive"><option value="true">Active</option><option value="false">Inactive</option></select>
       </div>
+      <div class="field"><label for="euPassword" data-i18n="new_password_opt">New password (optional, 12+ chars)</label>
+        <input id="euPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Leave blank to keep current password" />
+      </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
         <button type="button" class="btn btn-outline btn-sm" id="cancelUserModalBtn" data-i18n="cancel">Cancel</button>
         <button type="submit" class="btn btn-navy btn-sm" data-i18n="save_changes">Save Changes</button>
@@ -1338,6 +1341,7 @@ const I18N = {
     users_title: 'User Management',
     users_desc: 'Assign Mandal/RSK scope to newly onboarded Google accounts, create local officers, and activate/deactivate users.',
     create_user: '+ Create User', save_user: 'Create User', display_name: 'Display name *', role_lbl: 'Role',
+    new_password_opt: 'New password (optional, 12+ chars)',
     audit_title: 'Audit Log (Latest 100)',
     audit_desc: 'Server-recorded trail of report submissions, verifications, returns, deletions, and admin actions.',
     modal_report_title: 'Village Fodder Report (37 Fields)', close: 'Close', cancel: 'Cancel', save_changes: 'Save Changes',
@@ -1423,6 +1427,7 @@ const I18N = {
     users_title: 'వినియోగదారుల నిర్వహణ',
     users_desc: 'కొత్త గూగుల్ ఖాతాలకు మండలం/RSK పరిధిని కేటాయించండి, అధికారులను సృష్టించండి మరియు యాక్టివ్/ఇన్‌యాక్టివ్ మార్చండి.',
     create_user: '+ వినియోగదారు సృష్టి', save_user: 'వినియోగదారు సృష్టి', display_name: 'పేరు *', role_lbl: 'పాత్ర',
+    new_password_opt: 'కొత్త పాస్‌వర్డ్ (ఐచ్ఛికం, 12+ అక్షరాలు)',
     audit_title: 'ఆడిట్ లాగ్ (చివరి 100)',
     audit_desc: 'నివేదికల సమర్పణ, ధృవీకరణ, రిటర్న్ మరియు అడ్మిన్ చర్యల సర్వర్ రికార్డు.',
     modal_report_title: 'గ్రామ పశుగ్రాస నివేదిక (37 ఫీల్డులు)', close: 'మూసివేయండి', cancel: 'రద్దు', save_changes: 'మార్పులు సేవ్ చేయండి',
@@ -2661,6 +2666,7 @@ function openUserModal(u) {
   document.getElementById('euMandal').value = u.mandal || '';
   document.getElementById('euRsk').value = u.rsk_code || '';
   document.getElementById('euActive').value = (u.active === true || Number(u.active) === 1) ? 'true' : 'false';
+  document.getElementById('euPassword').value = '';
   document.getElementById('userModal').classList.remove('hidden');
   document.getElementById('euRole').focus();
 }
@@ -2696,6 +2702,11 @@ async function saveUserEdit(e) {
     rsk_code: document.getElementById('euRsk').value.trim(),
     active: document.getElementById('euActive').value === 'true',
   };
+  const newPass = document.getElementById('euPassword').value;
+  if (newPass) {
+    if (newPass.length < 12) return toast('New password must be at least 12 characters.');
+    payload.password = newPass;
+  }
   try {
     await api(`/api/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(payload) });
     closeUserModal();

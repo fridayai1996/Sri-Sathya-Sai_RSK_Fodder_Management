@@ -15,7 +15,7 @@
     }
   ],
   "vars": {
-    "PILOT_MODE": "true",
+    "PILOT_MODE": "false",
     "GITHUB_REPO": "fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management"
   },
   "observability": {
