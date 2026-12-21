@@ -28,11 +28,12 @@ class AppState extends ChangeNotifier {
   String period = SeedData.currentPeriod();
   String syncUrl = UpdateService.defaultServerUrl;
   String cloudToken = '';
-  String appVersion = '1.3.0';
+  String appVersion = '1.3.1';
   String? lastSyncTime;
   int pendingSyncCount = 0;
   bool? cloudOnline; // null = unchecked, true = online, false = offline
   bool checkingHealth = false;
+  bool googleEnabled = false;
   AppUpdateInfo? availableUpdate;
   bool _updateCheckedThisSession = false;
 
@@ -78,6 +79,17 @@ class AppState extends ChangeNotifier {
     }
     initialized = true;
     notifyListeners();
+    unawaited(_refreshServerConfig());
+  }
+
+  Future<void> _refreshServerConfig() async {
+    try {
+      final cfg = await CloudSyncService.fetchConfig(syncUrl);
+      if (googleEnabled != cfg.googleEnabled) {
+        googleEnabled = cfg.googleEnabled;
+        notifyListeners();
+      }
+    } catch (_) {}
   }
 
   Future<void> setLanguage(AppLang next) async {
@@ -169,7 +181,7 @@ class AppState extends ChangeNotifier {
     try {
       final cfg = await CloudSyncService.fetchConfig(syncUrl);
       if (!cfg.googleEnabled || cfg.googleClientId == null || cfg.googleClientId!.isEmpty) {
-        return 'Google Sign-In is ready in code, but GOOGLE_CLIENT_ID is not yet configured on the server. Use username/password or ask your admin to add the OAuth Client ID.';
+        return 'Google Sign-In is currently unavailable. Please sign in with your username and password.';
       }
       final serverClientId = cfg.googleClientId!.split(',').first.trim();
       await GoogleSignIn.instance.initialize(serverClientId: serverClientId);

@@ -988,23 +988,20 @@
           </div>
 
           <div class="card">
-            <h3 data-i18n="google_card_title">Google OAuth 2.0 Setup</h3>
-            <p class="muted-note" style="margin-top:0" data-i18n="google_card_desc">
-              Create an OAuth 2.0 Web Client ID (and Android SHA-1 Client ID) in Google Cloud Console, add the exact Authorized JavaScript Origin below, and set GOOGLE_CLIENT_ID as a Worker secret. Both Web and Android Google buttons activate automatically.
+            <h3 data-i18n="portal_card_title">Portal Access &amp; Sync</h3>
+            <p class="muted-note" style="margin-top:0" data-i18n="portal_card_desc">
+              Share this official portal URL with Mandal Verifiers and District Officers. Android phones sync directly with this endpoint using the same central database.
             </p>
             <div class="field">
-              <label data-i18n="auth_origin">Authorized JavaScript Origin</label>
+              <label data-i18n="auth_origin">Official Portal URL</label>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                 <div class="mono-box" style="flex:1 1 220px" id="originText">https://sss-rsk-fmis.sss-collector-peshi.workers.dev</div>
                 <button type="button" class="btn btn-outline btn-sm" id="copyOriginBtn" data-i18n="copy">Copy</button>
               </div>
             </div>
             <div class="field">
-              <label data-i18n="google_status_lbl">Status</label>
-              <div id="googleConfigStatus" class="pill pill-warn">Checking...</div>
-            </div>
-            <div class="muted-note">
-              <b>CLI:</b> <code>npx wrangler secret put GOOGLE_CLIENT_ID</code>
+              <label data-i18n="auth_mode_lbl">Sign-In Mode</label>
+              <div id="googleConfigStatus" class="pill pill-info">Username &amp; Password</div>
             </div>
           </div>
         </div>
@@ -1326,9 +1323,9 @@ const I18N = {
     rel_ver: 'Version (semver)', rel_build: 'Build number', rel_url: 'HTTPS APK Download URL',
     rel_sha: 'SHA-256 Checksum (optional, 64 hex chars)', rel_notes: 'Release notes',
     rel_force: 'Require update (block older app versions)', update_latest_ver: 'Update latest version',
-    google_card_title: 'Google OAuth 2.0 Setup',
-    google_card_desc: 'Create an OAuth 2.0 Web Client ID (and Android SHA-1 Client ID) in Google Cloud Console, add the exact Authorized JavaScript Origin below, and set GOOGLE_CLIENT_ID as a Worker secret. Both Web and Android Google buttons activate automatically.',
-    auth_origin: 'Authorized JavaScript Origin', copy: 'Copy', google_status_lbl: 'Status',
+    portal_card_title: 'Portal Access & Sync',
+    portal_card_desc: 'Share this official portal URL with Mandal Verifiers and District Officers. Android phones sync directly with this endpoint using the same central database.',
+    auth_origin: 'Official Portal URL', copy: 'Copy', auth_mode_lbl: 'Sign-In Mode',
     add_village_title: 'Add Single Village', add_village_btn: 'Add / Update Village',
     v_rsk_code: 'RSK code', v_rsk_name: 'RSK name', v_gp: 'Gram Panchayat', v_village: 'Village', v_active: 'Active',
     import_csv_title: 'Bulk Import Official RSK Master CSV',
@@ -1411,9 +1408,9 @@ const I18N = {
     rel_ver: 'వెర్షన్ (semver)', rel_build: 'బిల్డ్ నంబర్', rel_url: 'HTTPS APK డౌన్‌లోడ్ URL',
     rel_sha: 'SHA-256 చెక్‌సమ్ (ఐచ్ఛికం, 64 హెక్స్)', rel_notes: 'విడుదల గమనికలు',
     rel_force: 'తప్పనిసరి అప్‌డేట్ (పాత వెర్షన్లను ఆపండి)', update_latest_ver: 'తాజా వెర్షన్ అప్‌డేట్',
-    google_card_title: 'Google OAuth 2.0 సెటప్',
-    google_card_desc: 'Google Cloud Consoleలో Web Client ID (మరియు Android SHA-1) సృష్టించి, దిగువ Originను జోడించి GOOGLE_CLIENT_IDని Worker సీక్రెట్‌గా సెట్ చేయండి.',
-    auth_origin: 'అనుమతించిన JavaScript Origin', copy: 'కాపీ', google_status_lbl: 'స్థితి',
+    portal_card_title: 'పోర్టల్ యాక్సెస్ & సింక్',
+    portal_card_desc: 'ఈ అధికారిక పోర్టల్ URLను మండల ధృవీకరణ అధికారులు మరియు జిల్లా అధికారులతో పంచుకోండి. ఆండ్రాయిడ్ ఫోన్లు ఇదే సర్వర్‌తో సింక్ అవుతాయి.',
+    auth_origin: 'అధికారిక పోర్టల్ URL', copy: 'కాపీ', auth_mode_lbl: 'సైన్ ఇన్ విధానం',
     add_village_title: 'ఒక గ్రామాన్ని జోడించండి', add_village_btn: 'గ్రామం జోడించు / అప్‌డేట్',
     v_rsk_code: 'RSK కోడ్', v_rsk_name: 'RSK పేరు', v_gp: 'గ్రామ పంచాయతీ', v_village: 'గ్రామం', v_active: 'యాక్టివ్',
     import_csv_title: 'అధికారిక RSK మాస్టర్ CSV దిగుమతి',
@@ -1628,11 +1625,11 @@ async function boot() {
     state.config = await api('/api/config');
     const gStatus = document.getElementById('googleConfigStatus');
     if (state.config?.google_enabled) {
-      gStatus.textContent = 'Enabled';
+      gStatus.textContent = 'Username, Password & Google';
       gStatus.className = 'pill pill-ok';
     } else {
-      gStatus.textContent = 'Not configured yet';
-      gStatus.className = 'pill pill-warn';
+      gStatus.textContent = 'Username & Password';
+      gStatus.className = 'pill pill-info';
     }
     if (state.config && state.config.pilot_mode === false) {
       document.getElementById('pilotQuickWrap').classList.add('hidden');

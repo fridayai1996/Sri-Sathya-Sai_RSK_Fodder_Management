@@ -889,7 +889,7 @@ export default {
 
         if (!env.GOOGLE_CLIENT_ID) {
           return err(
-            'Google Sign-In is ready in code, but GOOGLE_CLIENT_ID is not yet configured on this Worker.',
+            'Google Sign-In is currently unavailable. Please sign in with your username and password.',
             501,
             { code: 'GOOGLE_NOT_CONFIGURED' }
           );
