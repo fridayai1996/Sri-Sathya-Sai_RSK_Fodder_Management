@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'sss-rsk-fmis-shell-v1';
+const CACHE_NAME = 'sss-rsk-fmis-shell-v2';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -12,6 +12,7 @@ const SHELL_ASSETS = [
   '/assets/ap_govt_logo.png',
   '/assets/sss_district_logo.jpg',
   '/assets/dashboard_hero.jpg',
+  '/assets/login_bg.jpg',
 ];
 
 self.addEventListener('install', event => {

@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0B2D5C" />
-  <title>SSS RSK FMIS — Sri Sathya Sai District Fodder Management</title>
-  <meta name="description" content="Sri Sathya Sai District RSK Fodder Management Information System — Unified Web Portal, Central D1 Database & Android APK." />
+  <title>RSK-FMIS — Sri Sathya Sai District Fodder Management</title>
+  <meta name="description" content="Sri Sathya Sai District RSK Fodder Management Information System — Unified Web Command Center, Central D1 Database & Android APK." />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/assets/sss_district_logo.jpg" />
   <link rel="apple-touch-icon" href="/assets/sss_district_logo.jpg" />
@@ -13,14 +13,15 @@
     :root {
       --navy: #0B2D5C;
       --navy-dark: #071F42;
+      --navy-mid: #123E7A;
       --orange: #B54B06;
       --orange-tab: #D95E0D;
       --orange-soft: #FFF1E6;
-      --bg: #F2F6FA;
+      --bg: #EEF3F9;
       --surface: #FFFFFF;
       --tint: #EDF4FC;
       --unit: #EEF3F8;
-      --border: #DCE5EE;
+      --border: #DAE4EF;
       --border-input: #7A8CA0;
       --text: #0F223D;
       --muted: #4A5E75;
@@ -29,42 +30,69 @@
       --crit: #B42318; --crit-bg: #FDEEEE; --crit-b: #F5B7B1;
       --info: #154B91; --info-bg: #EDF4FC; --info-b: #BDD4F2;
       --rev: #5B21B6; --rev-bg: #F3EEFF; --rev-b: #D8C7FF;
-      --dry: #9A5B13;
-      --radius-lg: 16px;
+      --slate: #334155; --slate-bg: #F1F5F9; --slate-b: #CBD5E1;
+      --dry: #B45309; --dry-soft: #FEF3C7;
+      --teal: #0F766E; --teal-bg: #ECFDF5;
+      --radius-lg: 14px;
       --radius-md: 10px;
+      --sidebar-w: 246px;
+      --shadow-sm: 0 1px 3px rgba(11,45,92,.06), 0 1px 2px rgba(11,45,92,.04);
+      --shadow-md: 0 8px 24px rgba(11,45,92,.10);
     }
     * { box-sizing: border-box; }
-    html, body { max-width: 100%; overflow-x: hidden; }
+    html, body { max-width: 100%; overflow-x: hidden; margin: 0; }
     body {
-      margin: 0;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Telugu', sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.42;
+      font-size: 13.5px;
     }
     a { color: var(--info); }
     code { background: var(--unit); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; word-break: break-word; }
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, tr[tabindex]:focus-visible {
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+    tr[tabindex]:focus-visible, [role="button"]:focus-visible {
       outline: 3px solid var(--orange-tab);
       outline-offset: 2px;
     }
     .hidden { display: none !important; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    .icon-svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-    /* Top bar */
-    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
-    .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 8px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 200px; }
-    .brand img { height: 40px; width: 40px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-    .brand-text { min-width: 0; }
-    .wordmark { font-weight: 900; font-size: 19px; letter-spacing: -.4px; color: var(--navy); line-height: 1.1; }
-    .wordmark span { color: var(--orange); }
-    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* ==================== BUTTONS ==================== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 40px; padding: 0 14px; border-radius: var(--radius-md);
+      border: 0; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: none;
+      transition: opacity .15s ease, background-color .15s ease, border-color .15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: .92; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-danger { background: var(--crit); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.25px solid var(--border-input); }
+    .btn-outline:hover { background: var(--tint); }
+    .btn-ghost { background: transparent; color: var(--info); padding: 0 8px; min-height: 32px; font-size: 12.5px; }
+    .btn-ghost:hover { background: var(--tint); }
+    .btn-sm { min-height: 34px; padding: 0 11px; font-size: 12.5px; }
+    .btn-xs { min-height: 30px; padding: 0 9px; font-size: 11.5px; }
+    .btn-icon { width: 38px; min-height: 38px; padding: 0; border-radius: 10px; background: var(--unit); color: var(--navy); border: 1px solid var(--border); position: relative; }
 
-    .topbar-utils { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    /* ==================== PILLS & STATUS ==================== */
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .25px; white-space: nowrap; }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-b); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-b); }
+    .pill-crit { background: var(--crit-bg); color: var(--crit); border: 1px solid var(--crit-b); }
+    .pill-info { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-b); }
+    .pill-rev { background: var(--rev-bg); color: var(--rev); border: 1px solid var(--rev-b); }
+    .pill-draft { background: var(--slate-bg); color: var(--slate); border: 1px solid var(--slate-b); }
+
     .health-pill {
       display: inline-flex; align-items: center; gap: 6px;
-      min-height: 34px; padding: 0 10px; border-radius: 999px;
+      min-height: 32px; padding: 0 10px; border-radius: 999px;
       font-size: 11.5px; font-weight: 700;
       border: 1px solid var(--border); background: var(--unit); color: var(--muted);
       white-space: nowrap;
@@ -80,70 +108,311 @@
     .lang-toggle {
       display: inline-flex; align-items: center; gap: 2px;
       background: var(--unit); border: 1px solid var(--border); border-radius: 999px; padding: 2px;
+      flex-shrink: 0;
     }
     .lang-toggle button {
       border: 0; background: transparent; color: var(--muted);
-      min-height: 30px; padding: 0 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
+      min-height: 28px; padding: 0 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .lang-toggle button.active { background: var(--navy); color: #fff; }
 
-    .nav { display: flex; gap: 4px; width: 100%; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 6px; }
-    @media (min-width: 980px) {
-      .nav { width: auto; border-top: 0; padding-top: 0; margin-left: auto; }
-      .brand { flex: 0 1 auto; }
+    /* ==================== LOGIN VIEW (SSS District Mockup Style) ==================== */
+    .login-wrap {
+      position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between;
+      background: #E9F2FA; overflow: hidden;
     }
-    .nav button {
-      background: transparent; border: 0; padding: 8px 12px; min-height: 44px;
-      font-weight: 700; font-size: 13px; color: var(--muted);
-      border-radius: var(--radius-md); cursor: pointer; border-bottom: 3px solid transparent;
+    .login-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .28; pointer-events: none; }
+    .login-bg-scrim {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(246,250,255,.92) 0%, rgba(235,244,253,.78) 52%, rgba(11,45,92,.22) 100%);
     }
-    .nav button:hover { background: var(--tint); color: var(--navy); }
-    .nav button.active { color: var(--orange); background: var(--orange-soft); border-bottom-color: var(--orange-tab); }
-    .nav .nav-logout { color: var(--crit); margin-left: auto; }
+    .login-top {
+      position: relative; z-index: 2;
+      display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 18px; flex-wrap: wrap;
+    }
+    .login-center { position: relative; z-index: 2; padding: 8px 14px 20px; }
+    .login-crest { text-align: center; margin-bottom: 14px; }
+    .login-crest img { height: 78px; width: 78px; border-radius: 16px; object-fit: cover; box-shadow: var(--shadow-md); background: #fff; padding: 3px; }
+    .login-wordmark { font-weight: 900; font-size: clamp(28px, 5vw, 38px); letter-spacing: -.7px; color: var(--navy); line-height: 1.05; margin-top: 8px; }
+    .login-wordmark span { color: var(--orange); }
+    .login-tagline { font-size: 12.5px; color: var(--navy-mid); font-weight: 700; letter-spacing: .3px; margin-top: 4px; }
+    .login-card {
+      width: 100%; max-width: 440px; margin: 0 auto;
+      background: rgba(255,255,255,.96); backdrop-filter: blur(8px);
+      border-radius: 20px; padding: 24px;
+      border: 1px solid rgba(255,255,255,.9); box-shadow: 0 20px 44px rgba(11,45,92,.14);
+    }
+    @media (max-width: 420px) { .login-card { padding: 18px 14px; border-radius: 16px; } }
+    .demo-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+    .demo-btn {
+      background: var(--tint); border: 1px solid var(--info-b); color: var(--navy);
+      padding: 7px 10px; min-height: 36px; border-radius: var(--radius-md); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .demo-btn:hover { background: #DCEAF9; }
+    .google-box { border: 1px dashed var(--border-input); border-radius: 12px; padding: 10px 12px; text-align: center; margin: 12px 0; background: #F8FAFC; overflow: hidden; }
+    #googleBtnWrap { display: flex; justify-content: center; }
+    .login-footer {
+      position: relative; z-index: 2;
+      background: rgba(11,45,92,.96); color: #fff; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+    }
+    .login-footer img { width: 38px; height: 38px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; }
 
-    /* Buttons */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 44px; padding: 0 16px; border-radius: var(--radius-md);
-      border: 0; font-weight: 700; font-size: 13.5px; cursor: pointer; text-decoration: none;
-      transition: opacity .15s ease, background-color .15s ease;
-    }
-    .btn:hover { opacity: .93; }
-    .btn:disabled { opacity: .55; cursor: not-allowed; }
-    .btn-primary { background: var(--orange); color: #fff; }
-    .btn-navy { background: var(--navy); color: #fff; }
-    .btn-ok { background: var(--ok); color: #fff; }
-    .btn-danger { background: var(--crit); color: #fff; }
-    .btn-outline { background: #fff; color: var(--navy); border: 1.3px solid var(--border-input); }
-    .btn-sm { min-height: 36px; padding: 0 11px; font-size: 12.5px; }
-    .btn-xs { min-height: 32px; padding: 0 9px; font-size: 11.5px; }
+    /* ==================== APP SHELL (Sidebar + Main Area) ==================== */
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
 
-    /* Layout & cards */
-    .container { max-width: 1240px; margin: 0 auto; padding: 14px; }
-    @media (min-width: 640px) { .container { padding: 18px; } }
-    .hero {
-      position: relative; border-radius: var(--radius-lg); overflow: hidden; min-height: 158px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: 22px; color: #fff; background: var(--navy); margin-bottom: 16px; flex-wrap: wrap;
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0;
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #E2E8F0;
+      display: flex; flex-direction: column;
+      position: fixed; inset: 0 auto 0 0; z-index: 40;
+      transition: transform .2s ease;
     }
-    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,31,66,.94) 0%, rgba(11,45,92,.85) 62%, rgba(11,45,92,.50) 100%); }
-    .hero-content { position: relative; z-index: 1; max-width: 640px; }
-    .hero h1 { margin: 0 0 6px; font-size: clamp(22px, 4vw, 28px); font-weight: 900; letter-spacing: -.4px; }
-    .hero h1 span { color: #FFD0AA; }
-    .hero p { margin: 0; color: #E2E8F0; font-size: 13.5px; }
-    .hero-actions { position: relative; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; }
+    .sidebar-brand {
+      background: #FFFFFF; margin: 12px 12px 10px; padding: 10px 12px;
+      border-radius: 12px; display: flex; align-items: center; gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebar-brand img { width: 42px; height: 42px; border-radius: 9px; object-fit: cover; flex-shrink: 0; }
+    .sidebar-brand-txt { min-width: 0; }
+    .sidebar-brand-txt b { display: block; font-size: 13px; color: var(--navy); line-height: 1.15; }
+    .sidebar-brand-txt span { display: block; font-size: 10px; font-weight: 800; letter-spacing: .5px; color: var(--orange); text-transform: uppercase; margin-top: 2px; }
 
-    .pilot-banner {
-      background: var(--warn-bg); border: 1px solid var(--warn-b); color: var(--warn);
-      padding: 10px 12px; border-radius: var(--radius-md); font-size: 12.5px; font-weight: 600; margin-bottom: 12px;
+    .sidebar-nav { flex: 1; overflow-y: auto; padding: 4px 10px; display: flex; flex-direction: column; gap: 3px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 10px 12px; min-height: 44px; border: 0; border-radius: 10px;
+      background: transparent; color: #DCE6F2; font: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; text-align: left; transition: background-color .15s ease, color .15s ease;
     }
-    .info-banner {
-      background: var(--info-bg); border: 1px solid var(--info-b); color: var(--info);
-      padding: 10px 12px; border-radius: var(--radius-md); font-size: 12.5px; font-weight: 600; margin-bottom: 12px;
+    .nav-item:hover { background: rgba(255,255,255,.10); color: #fff; }
+    .nav-item.active { background: var(--orange); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(181,75,6,.35); }
+    .nav-badge {
+      margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10.5px; font-weight: 800; background: rgba(255,255,255,.18); color: #fff;
     }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 14px; }
+    .nav-badge-alert { background: #DC2626; color: #fff; }
+    .nav-badge-warn { background: #D97706; color: #fff; }
+    .nav-item.active .nav-badge { background: rgba(255,255,255,.26); color: #fff; }
+    .nav-divider { height: 1px; background: rgba(255,255,255,.12); margin: 8px 6px; }
+
+    .sidebar-foot {
+      margin: 10px 12px 12px; padding: 12px; border-radius: 12px;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+    }
+    .sidebar-foot-title { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 13px; color: #fff; }
+    .sidebar-foot-sub { font-size: 11px; color: #CBD5E1; margin-top: 3px; line-height: 1.35; }
+    .sidebar-foot-btn { width: 100%; margin-top: 9px; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.22); min-height: 34px; font-size: 12px; }
+    .sidebar-foot-btn:hover { background: rgba(255,255,255,.22); }
+
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(7,31,66,.52); z-index: 35; }
+    body.drawer-open .sidebar-backdrop { display: block; }
+
+    .main-wrap { flex: 1; min-width: 0; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-height: 100vh; }
+
+    @media (max-width: 980px) {
+      .sidebar { transform: translateX(-100%); }
+      body.drawer-open .sidebar { transform: translateX(0); box-shadow: 0 12px 40px rgba(7,31,66,.45); }
+      .main-wrap { margin-left: 0; }
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 25;
+      padding: 10px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .menu-btn { display: none; }
+    @media (max-width: 980px) { .menu-btn { display: inline-flex; } }
+    .header-title-block { min-width: 0; flex: 1 1 220px; }
+    .header-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; line-height: 1.15; }
+    .header-wordmark { font-size: 20px; font-weight: 900; color: var(--navy); letter-spacing: -.4px; }
+    .header-wordmark span { color: var(--orange); }
+    .header-sep { color: var(--border-input); font-weight: 400; }
+    .header-system { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .header-sub { font-size: 10px; font-weight: 700; letter-spacing: .6px; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+    @media (max-width: 560px) { .header-sep, .header-system, .header-sub { display: none; } }
+
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-box { position: relative; display: flex; align-items: center; }
+    .search-box svg { position: absolute; left: 10px; width: 15px; height: 15px; color: var(--muted); pointer-events: none; }
+    .search-box input {
+      width: 210px; min-height: 36px; padding: 6px 10px 6px 32px;
+      border: 1px solid var(--border); border-radius: 999px; background: var(--bg);
+      font-size: 12.5px; color: var(--text);
+    }
+    @media (max-width: 1220px) { .search-box { display: none; } }
+    .month-pick {
+      width: auto; min-height: 34px; padding: 4px 8px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--navy);
+    }
+    .bell-count {
+      position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: 999px; background: #DC2626; color: #fff; font-size: 10px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff;
+    }
+    .user-chip {
+      display: flex; align-items: center; gap: 8px; padding: 3px 10px 3px 4px;
+      border-radius: 999px; border: 1px solid var(--border); background: #fff; max-width: 230px;
+    }
+    .user-avatar {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff;
+      font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .user-meta { min-width: 0; line-height: 1.15; }
+    .user-meta b { display: block; font-size: 12px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-meta span { display: block; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 680px) { .user-meta { display: none; } .user-chip { padding: 2px; } }
+
+    .content { padding: 14px 16px 24px; flex: 1; max-width: 1440px; width: 100%; margin: 0 auto; }
+    @media (min-width: 640px) { .content { padding: 16px 20px 26px; } }
+
+    /* ==================== COMMAND CENTER BENTO GRID ==================== */
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 15px 16px; box-shadow: var(--shadow-sm); min-width: 0;
+    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .panel-title { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; letter-spacing: .3px; color: var(--navy); text-transform: uppercase; margin: 0; }
+    .panel-title small { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: none; letter-spacing: 0; }
+
+    .bento-r1 { display: grid; grid-template-columns: 1.62fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .bento-r2 { display: grid; grid-template-columns: 1.48fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .bento-r3 { display: grid; grid-template-columns: 1.62fr 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 1120px) {
+      .bento-r1, .bento-r2, .bento-r3 { grid-template-columns: 1fr; }
+    }
+
+    /* Row 1: Fodder Status Today (4 inline meters) */
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 720px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 400px) { .kpi-strip { grid-template-columns: 1fr; } }
+    .kpi-inline { display: flex; gap: 10px; align-items: flex-start; min-width: 0; padding: 4px 2px; }
+    .kpi-ico { width: 42px; height: 42px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .kpi-ico-dry { background: var(--dry-soft); color: var(--dry); }
+    .kpi-ico-green { background: var(--ok-bg); color: var(--ok); }
+    .kpi-ico-exp { background: var(--info-bg); color: var(--info); }
+    .kpi-ico-seed { background: var(--teal-bg); color: var(--teal); }
+    .kpi-body { min-width: 0; flex: 1; }
+    .kpi-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-num { font-size: 20px; font-weight: 900; color: var(--navy); line-height: 1.15; margin: 2px 0 3px; white-space: nowrap; }
+    .kpi-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .kpi-bar { height: 6px; background: var(--unit); border-radius: 999px; overflow: hidden; }
+    .kpi-bar-fill { height: 100%; border-radius: 999px; transition: width .3s ease; }
+
+    /* Row 1 Right: Reporting Status 4 square tiles */
+    .status-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    @media (max-width: 520px) { .status-tiles { grid-template-columns: repeat(2, 1fr); } }
+    .status-tile {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+      padding: 11px; border-radius: 12px; border: 1px solid; cursor: pointer;
+      font: inherit; text-align: left; width: 100%; transition: transform .12s ease;
+    }
+    .status-tile:hover { transform: translateY(-1px); }
+    .tile-ico { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+    .tile-name { font-size: 11.5px; font-weight: 700; }
+    .tile-row { display: flex; align-items: baseline; justify-content: space-between; width: 100%; gap: 4px; }
+    .tile-row b { font-size: 21px; font-weight: 900; line-height: 1; }
+    .tile-row span { font-size: 11px; font-weight: 700; opacity: .88; }
+    .tile-ok { background: var(--ok-bg); border-color: var(--ok-b); color: var(--ok); }
+    .tile-ok .tile-ico { background: var(--ok); }
+    .tile-info { background: var(--info-bg); border-color: var(--info-b); color: var(--info); }
+    .tile-info .tile-ico { background: var(--info); }
+    .tile-warn { background: var(--warn-bg); border-color: var(--warn-b); color: var(--warn); }
+    .tile-warn .tile-ico { background: #C26600; }
+    .tile-slate { background: var(--slate-bg); border-color: var(--slate-b); color: var(--slate); }
+    .tile-slate .tile-ico { background: #475569; }
+
+    /* Row 2 Left: District Mandal Map */
+    .map-stage {
+      position: relative; border-radius: 12px; border: 1px solid var(--border);
+      background: linear-gradient(135deg, #F0F6FC 0%, #E7F0F9 100%);
+      overflow: hidden; min-height: 300px;
+    }
+    .map-stage svg { display: block; width: 100%; height: 308px; }
+    .map-pin { cursor: pointer; transition: transform .15s ease; transform-box: fill-box; transform-origin: center; }
+    .map-pin:hover { transform: scale(1.12); }
+    .map-legend {
+      position: absolute; left: 10px; bottom: 10px;
+      background: rgba(255,255,255,.94); border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 10px; font-size: 11px; font-weight: 700; color: var(--text);
+      display: flex; flex-direction: column; gap: 3px; box-shadow: var(--shadow-sm);
+    }
+    .legend-row { display: flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .map-tooltip {
+      position: absolute; top: 10px; right: 10px; max-width: 220px;
+      background: var(--navy); color: #fff; border-radius: 10px; padding: 8px 11px;
+      font-size: 11.5px; line-height: 1.35; box-shadow: var(--shadow-md); pointer-events: none;
+    }
+    .extra-mandal-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    /* Row 2 Right: Critical & Review Alerts List */
+    .alerts-list { display: flex; flex-direction: column; gap: 0; max-height: 312px; overflow-y: auto; }
+    .alert-row {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 6px;
+      border: 0; border-bottom: 1px solid var(--border); background: transparent;
+      width: 100%; text-align: left; font: inherit; cursor: pointer;
+    }
+    .alert-row:last-child { border-bottom: 0; }
+    .alert-row:hover { background: var(--tint); border-radius: 8px; }
+    .sev-badge {
+      min-width: 66px; text-align: center; padding: 4px 6px; border-radius: 6px;
+      font-size: 10px; font-weight: 800; letter-spacing: .3px; color: #fff; flex-shrink: 0; margin-top: 1px;
+    }
+    .sev-crit { background: #B42318; }
+    .sev-high { background: #B54B06; }
+    .sev-rev { background: #5B21B6; }
+    .sev-water { background: #154B91; }
+    .alert-main { min-width: 0; flex: 1; }
+    .alert-main b { display: block; font-size: 12.5px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .alert-main span { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .alert-meta { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; text-align: right; flex-shrink: 0; }
+
+    /* Row 3: Charts */
+    .chart-tabs { display: inline-flex; gap: 3px; background: var(--unit); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+    .chart-tabs button { border: 0; background: transparent; color: var(--muted); padding: 4px 10px; border-radius: 6px; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .chart-tabs button.active { background: var(--navy); color: #fff; }
+    .chart-box { position: relative; width: 100%; min-height: 220px; }
+    .chart-box svg { display: block; width: 100%; height: 225px; }
+    .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 6px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .chart-swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+
+    .donut-wrap { display: flex; align-items: center; justify-content: space-around; gap: 16px; flex-wrap: wrap; min-height: 215px; }
+    .donut-svg-box { position: relative; width: 176px; height: 176px; flex-shrink: 0; }
+    .donut-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      pointer-events: none; text-align: center;
+    }
+    .donut-center b { font-size: 28px; font-weight: 900; color: var(--navy); line-height: 1; }
+    .donut-center span { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+    .donut-legend { display: flex; flex-direction: column; gap: 11px; min-width: 140px; flex: 1; }
+    .dl-item { display: flex; align-items: flex-start; gap: 8px; }
+    .dl-dot { width: 11px; height: 11px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+    .dl-item b { display: block; font-size: 12.5px; color: var(--navy); line-height: 1.15; }
+    .dl-item span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+    /* Bottom Coverage Strip */
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 12px 16px; box-shadow: var(--shadow-sm);
+    }
+    @media (max-width: 820px) { .summary-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 440px) { .summary-strip { grid-template-columns: 1fr; } }
+    .ss-item { display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--border); padding-right: 12px; }
+    .ss-item:last-child { border-right: 0; padding-right: 0; }
+    @media (max-width: 820px) { .ss-item { border-right: 0; padding-right: 0; } }
+    .ss-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+    .ss-val { font-size: 18px; font-weight: 900; color: var(--navy); }
+    .ss-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Generic Card & Grids for Secondary Tabs */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm); }
     .card h3 { margin: 0 0 8px; color: var(--navy); font-size: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -152,48 +421,29 @@
     @media (max-width: 720px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     @media (max-width: 420px) { .grid-4 { grid-template-columns: 1fr; } }
 
-    .snap {
-      display: block; width: 100%; text-align: left; font: inherit;
-      border-radius: 14px; padding: 14px; cursor: pointer; border: 1px solid;
-    }
-    .snap b { display: block; font-size: 28px; font-weight: 900; margin: 4px 0 2px; line-height: 1.1; }
-    .snap-ok { background: var(--ok-bg); border-color: var(--ok-b); color: var(--ok); }
-    .snap-warn { background: var(--warn-bg); border-color: var(--warn-b); color: var(--warn); }
-    .snap-crit { background: var(--crit-bg); border-color: var(--crit-b); color: var(--crit); }
-
-    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .2px; white-space: nowrap; }
-    .pill-ok { background: var(--ok-bg); color: var(--ok); }
-    .pill-warn { background: var(--warn-bg); color: var(--warn); }
-    .pill-crit { background: var(--crit-bg); color: var(--crit); }
-    .pill-info { background: var(--info-bg); color: var(--info); }
-    .pill-rev { background: var(--rev-bg); color: var(--rev); }
-    .pill-draft { background: var(--unit); color: var(--muted); }
-
-    .bar-track { height: 10px; background: var(--unit); border-radius: 999px; overflow: hidden; margin: 4px 0 10px; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
-    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); }
-    .kpi-val { font-size: 22px; font-weight: 900; color: var(--navy); margin: 4px 0 2px; }
+    .pilot-banner { background: var(--warn-bg); border: 1px solid var(--warn-b); color: var(--warn); padding: 9px 12px; border-radius: var(--radius-md); font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+    .info-banner { background: var(--info-bg); border: 1px solid var(--info-b); color: var(--info); padding: 9px 12px; border-radius: var(--radius-md); font-size: 12px; font-weight: 600; margin-bottom: 12px; }
 
     /* Tables */
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .35px; color: var(--muted); background: var(--bg); white-space: nowrap; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .35px; color: var(--muted); background: #F6F9FC; white-space: nowrap; }
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     tr.clickable-row { cursor: pointer; }
     tr.clickable-row:hover td { background: var(--tint); }
 
     /* Forms */
     input, select, textarea {
-      width: 100%; padding: 9px 11px; min-height: 42px;
+      width: 100%; padding: 8px 10px; min-height: 40px;
       border: 1px solid var(--border-input); border-radius: var(--radius-md);
       font: inherit; background: #fff; color: var(--text);
     }
-    textarea { min-height: 64px; resize: vertical; }
+    textarea { min-height: 62px; resize: vertical; }
     label { display: block; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
     .field { margin-bottom: 10px; min-width: 0; }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
     .chip {
-      padding: 6px 11px; min-height: 36px; border-radius: 999px;
+      padding: 5px 11px; min-height: 34px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--unit); color: var(--text);
       font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
     }
@@ -206,35 +456,22 @@
       padding: 7px 10px; border-radius: var(--radius-md); margin-top: 8px; font-size: 12.5px; font-weight: 700;
     }
 
-    /* Login */
-    .login-wrap { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(180deg, #F6FAFF 0%, #E7F0FA 100%); }
-    .login-top { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 16px; flex-wrap: wrap; }
-    .login-card {
-      width: 100%; max-width: 448px; margin: 10px auto 24px;
-      background: #fff; border-radius: 20px; padding: 24px;
-      border: 1px solid var(--border); box-shadow: 0 18px 40px rgba(11,45,92,.10);
-    }
-    @media (max-width: 400px) { .login-card { padding: 18px 14px; border-radius: 16px; } }
-    .demo-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .demo-btn {
-      background: var(--tint); border: 1px solid var(--info-b); color: var(--navy);
-      padding: 8px 10px; min-height: 38px; border-radius: var(--radius-md); font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .google-box { border: 1px dashed var(--border-input); border-radius: 12px; padding: 10px 12px; text-align: center; margin: 12px 0; background: var(--bg); overflow: hidden; }
-    #googleBtnWrap { display: flex; justify-content: center; }
-
     /* Footer */
-    .footer { background: var(--navy); color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; text-align: left; }
-    .footer img { width: 36px; height: 36px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; }
+    .footer {
+      background: var(--surface); border-top: 1px solid var(--border); color: var(--muted);
+      padding: 11px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .footer-brand { display: flex; align-items: center; gap: 9px; }
+    .footer-brand img { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #fff; }
 
     /* Modals */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(7,31,66,.58); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 10px; }
-    .modal { background: #fff; border-radius: var(--radius-lg); max-width: 820px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(7,31,66,.58); display: flex; align-items: center; justify-content: center; z-index: 60; padding: 10px; }
+    .modal { background: #fff; border-radius: 16px; max-width: 820px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px; box-shadow: 0 24px 60px rgba(7,31,66,.35); }
     .modal-sm { max-width: 520px; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
     .modal-head h3 { margin: 0; color: var(--navy); font-size: 17px; }
 
-    /* Live calculation bar inside Report Modal */
     .live-calc-bar {
       position: sticky; top: -18px; z-index: 5;
       background: #F6FAFF; border: 1px solid var(--info-b); border-radius: 12px;
@@ -263,6 +500,9 @@
 
 <!-- ==================== LOGIN VIEW ==================== -->
 <div id="loginView" class="login-wrap">
+  <img class="login-bg-img" src="/assets/login_bg.jpg" alt="" />
+  <div class="login-bg-scrim"></div>
+
   <div class="login-top">
     <button type="button" id="installBtnLogin" class="btn btn-outline btn-sm hidden" data-i18n="install_app">Install App</button>
     <div id="loginHealthPill" class="health-pill" role="status" aria-live="polite">
@@ -274,14 +514,14 @@
     </div>
   </div>
 
-  <div style="padding:0 14px">
-    <div class="login-card">
-      <div style="text-align:center;margin-bottom:14px">
-        <img src="/assets/sss_district_logo.jpg" alt="Sri Sathya Sai District logo" style="height:76px;width:76px;border-radius:12px;object-fit:cover" />
-        <div class="wordmark" style="font-size:28px;margin-top:8px">RSK-<span>FMIS</span></div>
-        <div class="brand-sub" style="white-space:normal" data-i18n="brand_subtitle">Sri Sathya Sai District · Unified Web &amp; Mobile Portal</div>
-      </div>
+  <div class="login-center">
+    <div class="login-crest">
+      <img src="/assets/sss_district_logo.jpg" alt="Sri Sathya Sai District logo" />
+      <div class="login-wordmark">RSK-<span>FMIS</span></div>
+      <div class="login-tagline" data-i18n="brand_subtitle">Sri Sathya Sai District · Fodder Operations Command Center</div>
+    </div>
 
+    <div class="login-card">
       <div id="loginPilotBanner" class="pilot-banner" data-i18n="pilot_banner">
         Pilot mode: shared cloud database (Cloudflare D1) with synthetic sample data. Import the official 348 RSK CSV before district rollout.
       </div>
@@ -289,14 +529,14 @@
       <form id="loginForm">
         <div class="field">
           <label for="loginUser" data-i18n="username">Username</label>
-          <input id="loginUser" autocomplete="username" placeholder="admin" required />
+          <input id="loginUser" autocomplete="username" placeholder="Enter your username" required />
         </div>
         <div class="field">
           <label for="loginPass" data-i18n="password">Password</label>
-          <input id="loginPass" type="password" autocomplete="current-password" required />
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter your password" required />
         </div>
         <div id="loginError" class="err hidden" role="alert"></div>
-        <button class="btn btn-navy" style="width:100%;margin-top:6px" type="submit" data-i18n="sign_in">Sign in</button>
+        <button class="btn btn-navy" style="width:100%;margin-top:6px" type="submit" data-i18n="sign_in">Sign In</button>
       </form>
 
       <div class="google-box">
@@ -321,7 +561,7 @@
     </div>
   </div>
 
-  <footer class="footer">
+  <footer class="login-footer">
     <img src="/assets/ap_govt_logo.png" alt="Government of Andhra Pradesh emblem" />
     <div>
       <div style="font-size:12.5px;font-weight:700" data-i18n="gov_ap">Government of Andhra Pradesh</div>
@@ -330,360 +570,562 @@
   </footer>
 </div>
 
-<!-- ==================== APP VIEW ==================== -->
-<div id="appView" class="hidden">
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <img src="/assets/sss_district_logo.jpg" alt="Sri Sathya Sai District logo" />
-        <div class="brand-text">
-          <div class="wordmark">RSK-<span>FMIS</span></div>
-          <div id="userScopeLabel" class="brand-sub"></div>
+<!-- ==================== APP VIEW (SIDEBAR + COMMAND CENTER) ==================== -->
+<div id="appView" class="app-shell hidden">
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <aside id="sidebar" class="sidebar" aria-label="Main Navigation">
+    <div class="sidebar-brand">
+      <img src="/assets/sss_district_logo.jpg" alt="Sri Sathya Sai District logo" />
+      <div class="sidebar-brand-txt">
+        <b>Sri Sathya Sai</b>
+        <span data-i18n="sidebar_district">District · FMIS</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-item active" data-tab="dashboard">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span data-i18n="nav_dashboard">Dashboard</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="reports">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+        <span data-i18n="nav_reports">Village Reports</span>
+        <span id="navBadgeReports" class="nav-badge">0</span>
+      </button>
+      <button type="button" class="nav-item" data-jump="Pending">
+        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span data-i18n="nav_pending">Pending Villages</span>
+        <span id="navBadgePending" class="nav-badge nav-badge-warn">0</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="mandals">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>
+        <span data-i18n="nav_mandals">Mandal Summary</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="alerts">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+        <span data-i18n="nav_alerts">Alerts &amp; Issues</span>
+        <span id="navBadgeAlerts" class="nav-badge nav-badge-alert">0</span>
+      </button>
+      <div class="nav-divider"></div>
+      <button type="button" class="nav-item" data-tab="admin">
+        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="nav_admin">Admin &amp; APK</span>
+      </button>
+      <button type="button" id="installBtnSide" class="nav-item hidden">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+        <span data-i18n="install_app">Install App</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-foot-title">
+        <svg class="icon-svg" style="color:#FDBA74" viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V7z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>RSK-FMIS</span>
+      </div>
+      <div class="sidebar-foot-sub" data-i18n="sidebar_tagline">Smart Fodder Operations for Resilient Livestock</div>
+      <button type="button" id="logoutBtn" class="btn sidebar-foot-btn" data-i18n="sign_out">Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <button type="button" id="menuToggleBtn" class="btn btn-icon menu-btn" aria-label="Open menu">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+
+      <div class="header-title-block">
+        <div class="header-title">
+          <span class="header-wordmark">RSK-<span>FMIS</span></span>
+          <span class="header-sep">|</span>
+          <span class="header-system" data-i18n="header_system">Fodder Management Information System</span>
         </div>
+        <div class="header-sub" data-i18n="header_sub">Sri Sathya Sai District &nbsp;|&nbsp; Adequate Fodder &bull; Sustainable Tomorrow</div>
       </div>
 
-      <div class="topbar-utils">
-        <button type="button" id="installBtnTop" class="btn btn-outline btn-xs hidden" data-i18n="install_app">Install App</button>
+      <div class="header-controls">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="globalSearch" type="search" data-i18n-placeholder="global_search" placeholder="Search mandals, RSKs, villages..." aria-label="Search villages and reports" />
+        </div>
+        <label for="periodInput" class="sr-only">Reporting month</label>
+        <input id="periodInput" class="month-pick" type="month" />
+        <button type="button" id="bellAlertBtn" class="btn btn-icon" aria-label="View critical and review alerts">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="bellCountBadge" class="bell-count hidden">0</span>
+        </button>
         <div id="healthPill" class="health-pill" role="status" aria-live="polite" title="API health status">
-          <span class="health-dot"></span><span class="health-text" data-i18n="health_checking">Checking API...</span>
+          <span class="health-dot"></span><span class="health-text" data-i18n="health_checking">Checking...</span>
         </div>
         <div class="lang-toggle" role="group" aria-label="Language switcher">
           <button type="button" data-lang="en" class="active">EN</button>
           <button type="button" data-lang="te">తెలుగు</button>
         </div>
-      </div>
-
-      <nav class="nav" aria-label="Primary navigation">
-        <button type="button" data-tab="dashboard" class="active" data-i18n="nav_dashboard">Dashboard</button>
-        <button type="button" data-tab="reports" data-i18n="nav_reports">Reports</button>
-        <button type="button" data-tab="mandals" data-i18n="nav_mandals">Mandals</button>
-        <button type="button" data-tab="admin" data-i18n="nav_admin">Admin &amp; APK</button>
-        <button type="button" id="logoutBtn" class="nav-logout" data-i18n="sign_out">Sign out</button>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- DASHBOARD TAB -->
-    <section id="tab-dashboard" aria-label="District Dashboard">
-      <div class="hero">
-        <img class="hero-bg" src="/assets/dashboard_hero.jpg" alt="" />
-        <div class="hero-scrim"></div>
-        <div class="hero-content">
-          <h1 data-i18n-html="hero_title">RSK-<span>FMIS</span> District Console</h1>
-          <p data-i18n="hero_desc">Shared live database synced with the offline-first Android app. Dry and green fodder are tracked separately; future production is excluded from current stock.</p>
-        </div>
-        <div class="hero-actions">
-          <button type="button" class="btn btn-primary" id="heroNewReportBtn" data-i18n="new_report">+ New Report</button>
-          <a id="heroApkLink" class="btn btn-outline" href="https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="android_apk">Android APK</a>
-        </div>
-      </div>
-
-      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        <div>
-          <div class="kpi-label" data-i18n="reporting_month">REPORTING MONTH</div>
-          <div id="coverageLine" style="font-size:15px;font-weight:800;color:var(--navy)"></div>
-        </div>
-        <div class="row-actions">
-          <label for="periodInput" class="sr-only">Reporting month</label>
-          <input id="periodInput" type="month" style="width:auto" />
-          <button type="button" class="btn btn-outline btn-sm" id="dashRefreshBtn" data-i18n="refresh">Refresh</button>
-          <button type="button" class="btn btn-outline btn-sm" id="dashExportBtn" data-i18n="export_csv">Export 49-col CSV</button>
-        </div>
-      </div>
-
-      <div class="grid-3" style="margin-bottom:14px">
-        <button type="button" class="snap snap-ok" data-jump="Adequate">
-          <span class="pill pill-ok" data-i18n="adequate_upper">ADEQUATE</span>
-          <b id="stAdequate">0</b>
-          <span data-i18n="adequate_sub">Villages meeting 30-day need</span>
-        </button>
-        <button type="button" class="snap snap-warn" data-jump="Deficit">
-          <span class="pill pill-warn" data-i18n="deficit_upper">DEFICIT</span>
-          <b id="stDeficit">0</b>
-          <span data-i18n="deficit_sub">Villages below 30-day need</span>
-        </button>
-        <button type="button" class="snap snap-crit" data-jump="Critical">
-          <span class="pill pill-crit" data-i18n="critical_upper">CRITICAL &lt;50%</span>
-          <b id="stCritical">0</b>
-          <span data-i18n="critical_sub">Urgent escalation needed</span>
-        </button>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px">
-            <b data-i18n="dry_fodder_card">Dry fodder (30-day stock)</b>
-            <span id="dryPct" class="pill pill-info">0%</span>
-          </div>
-          <div class="kpi-label"><span data-i18n="available">Available</span>: <b id="dryAvail">0 MT</b></div>
-          <div class="bar-track"><div id="dryAvailBar" class="bar-fill" style="background:var(--dry);width:0%"></div></div>
-          <div class="kpi-label"><span data-i18n="required_30d">Required (30d)</span>: <b id="dryReq">0 MT</b></div>
-          <div class="bar-track"><div id="dryReqBar" class="bar-fill" style="background:var(--navy);width:0%"></div></div>
-          <div class="pill pill-warn"><span data-i18n="local_deficit_sum">Local deficit sum</span>: <span id="dryDef">0 MT</span></div>
-        </div>
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px">
-            <b data-i18n="green_fodder_card">Green fodder (30-day stock)</b>
-            <span id="greenPct" class="pill pill-info">0%</span>
-          </div>
-          <div class="kpi-label"><span data-i18n="available">Available</span>: <b id="greenAvail">0 MT</b></div>
-          <div class="bar-track"><div id="greenAvailBar" class="bar-fill" style="background:var(--ok);width:0%"></div></div>
-          <div class="kpi-label"><span data-i18n="required_30d">Required (30d)</span>: <b id="greenReq">0 MT</b></div>
-          <div class="bar-track"><div id="greenReqBar" class="bar-fill" style="background:var(--navy);width:0%"></div></div>
-          <div class="pill pill-warn"><span data-i18n="local_deficit_sum">Local deficit sum</span>: <span id="greenDef">0 MT</span></div>
-        </div>
-      </div>
-
-      <div class="grid-4">
-        <div class="card">
-          <div class="kpi-label" data-i18n="expected_prod">Expected future production</div>
-          <div id="stExpected" class="kpi-val">0 MT</div>
-          <div class="muted-note" data-i18n="excluded_stock">Excluded from physical stock</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label" data-i18n="large_livestock">Cattle &amp; buffaloes</div>
-          <div id="stLarge" class="kpi-val">0</div>
-          <div id="stSmall" class="muted-note"></div>
-        </div>
-        <div class="card">
-          <div class="kpi-label" data-i18n="seed_balance">Seed balance</div>
-          <div id="stSeed" class="kpi-val">0 kg</div>
-          <div class="muted-note" data-i18n="seed_formula">Received − Distributed</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label" data-i18n="empty_troughs">Empty water troughs</div>
-          <div id="stEmpty" class="kpi-val">0</div>
-          <div id="stRepair" class="muted-note"></div>
-        </div>
-      </div>
-
-      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        <div>
-          <b style="color:var(--navy)" id="dashPendingCount">0</b>
-          <span class="muted-note" data-i18n="pending_banner_text">assigned villages pending submission for this month</span>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm" data-jump="Pending" data-i18n="view_pending">View Pending Villages</button>
-      </div>
-    </section>
-
-    <!-- REPORTS TAB -->
-    <section id="tab-reports" class="hidden" aria-label="Village Reports">
-      <div class="card">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-          <input id="reportSearch" style="max-width:360px" data-i18n-placeholder="search_placeholder" placeholder="Search village, GP, RSK code, or mandal..." aria-label="Search reports" />
-          <div class="row-actions">
-            <button type="button" class="btn btn-outline btn-sm" id="repExportBtn" data-i18n="export_short">Export CSV</button>
-            <button type="button" class="btn btn-primary btn-sm" id="repNewBtn" data-i18n="new_report">+ New Report</button>
+        <div class="user-chip">
+          <div id="userAvatar" class="user-avatar">AD</div>
+          <div class="user-meta">
+            <b id="userNameLabel">District Admin</b>
+            <span id="userScopeLabel">All Mandals</span>
           </div>
         </div>
-        <div id="mandalFilterBar" class="mandal-filter-bar hidden">
-          <span id="mandalFilterText"></span>
-          <button type="button" id="clearMandalFilterBtn" class="btn btn-outline btn-xs" data-i18n="clear_filter">Clear</button>
-        </div>
-        <div id="filterChips" class="chips" role="tablist" aria-label="Report filters"></div>
-        <div class="table-wrap">
-          <table>
-            <thead id="reportsHead"></thead>
-            <tbody id="reportsBody"></tbody>
-          </table>
-        </div>
       </div>
-    </section>
+    </header>
 
-    <!-- MANDALS TAB -->
-    <section id="tab-mandals" class="hidden" aria-label="Mandal Summary">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-          <h3 style="margin:0" data-i18n="mandal_summary">Mandal Summary</h3>
-          <span class="muted-note" data-i18n="mandal_hint">Click any mandal row to filter Reports to that mandal.</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th data-i18n="th_mandal">Mandal</th>
-                <th data-i18n="th_reported">Reported</th>
-                <th data-i18n="th_rsks">RSKs</th>
-                <th data-i18n="th_dry_def">Dry deficit MT</th>
-                <th data-i18n="th_green_def">Green deficit MT</th>
-                <th data-i18n="th_expected">Expected MT</th>
-                <th data-i18n="th_seed_bal">Seed bal kg</th>
-                <th data-i18n="th_empty_rep">Empty / Repair</th>
-                <th data-i18n="th_def_rev">Deficit / Review</th>
-              </tr>
-            </thead>
-            <tbody id="mandalsBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ADMIN & APK TAB -->
-    <section id="tab-admin" class="hidden" aria-label="Admin and Android APK">
-      <div class="grid-2">
-        <!-- APK Release Manager -->
-        <div class="card">
-          <h3 data-i18n="apk_title">Android App Auto-Update Release</h3>
-          <div id="latestReleaseInfo" class="muted-note" style="margin-bottom:10px">Loading release info...</div>
-          <a id="adminApkBtn" class="btn btn-primary btn-sm" href="https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="download_latest_apk">Download Latest APK</a>
-
-          <div id="releaseFormWrap" class="hidden" style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px">
-            <div style="font-weight:700;font-size:13px;margin-bottom:8px" data-i18n="publish_release">Publish new release to Android auto-updater</div>
-            <div class="grid-2">
-              <div class="field"><label for="relVer" data-i18n="rel_ver">Version (semver)</label><input id="relVer" placeholder="1.3.0" /></div>
-              <div class="field"><label for="relBuild" data-i18n="rel_build">Build number</label><input id="relBuild" type="number" min="1" placeholder="4" /></div>
+    <main class="content">
+      <!-- ==================== DASHBOARD COMMAND CENTER ==================== -->
+      <section id="tab-dashboard" aria-label="District Dashboard">
+        <!-- Row 1: Fodder Today + Reporting Status -->
+        <div class="bento-r1">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <svg class="icon-svg" style="color:var(--orange)" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                <span data-i18n="fodder_today">Fodder Status</span>
+                <small id="coverageLine">(0/0 reported)</small>
+              </h2>
+              <div class="row-actions">
+                <button type="button" class="btn btn-outline btn-xs" id="dashRefreshBtn" data-i18n="refresh">Refresh</button>
+                <button type="button" class="btn btn-outline btn-xs" id="dashExportBtn" data-i18n="export_short">Export CSV</button>
+                <button type="button" class="btn btn-primary btn-xs" id="heroNewReportBtn" data-i18n="new_report">+ New Report</button>
+              </div>
             </div>
-            <div class="field"><label for="relUrl" data-i18n="rel_url">HTTPS APK Download URL</label><input id="relUrl" type="url" placeholder="https://github.com/.../SSS-RSK-FMIS-v1.3.0-pilot.apk" /></div>
-            <div class="field"><label for="relSha" data-i18n="rel_sha">SHA-256 Checksum (optional, 64 hex chars)</label><input id="relSha" placeholder="e3b0c44298fc1c149afbf4c8996fb924..." autocomplete="off" /></div>
-            <div class="field"><label for="relNotes" data-i18n="rel_notes">Release notes</label><textarea id="relNotes" rows="2"></textarea></div>
-            <div class="field" style="display:flex;align-items:center;gap:8px">
-              <input id="relForce" type="checkbox" style="width:auto;min-height:auto" />
-              <label for="relForce" style="margin:0;cursor:pointer" data-i18n="rel_force">Require update (block older app versions)</label>
-            </div>
-            <button type="button" class="btn btn-navy btn-sm" id="publishReleaseBtn" data-i18n="update_latest_ver">Update latest version</button>
-          </div>
-        </div>
 
-        <!-- Google OAuth Setup Card -->
-        <div class="card">
-          <h3 data-i18n="google_card_title">Google OAuth 2.0 Setup</h3>
-          <p class="muted-note" style="margin-top:0" data-i18n="google_card_desc">
-            Create an OAuth 2.0 Web Client ID (and Android SHA-1 Client ID) in Google Cloud Console, add the exact Authorized JavaScript Origin below, and set <code>GOOGLE_CLIENT_ID</code> as a Worker secret. Both Web and Android Google buttons activate automatically.
-          </p>
-          <div class="field">
-            <label data-i18n="auth_origin">Authorized JavaScript Origin</label>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <div class="mono-box" style="flex:1 1 220px" id="originText">https://sss-rsk-fmis.sss-collector-peshi.workers.dev</div>
-              <button type="button" class="btn btn-outline btn-sm" id="copyOriginBtn" data-i18n="copy">Copy</button>
+            <div class="kpi-strip">
+              <div class="kpi-inline">
+                <div class="kpi-ico kpi-ico-dry">
+                  <svg class="icon-svg" viewBox="0 0 24 24"><path d="M4 19h16M6 15l3-9 3 9 3-6 3 6"/></svg>
+                </div>
+                <div class="kpi-body">
+                  <div class="kpi-lbl" data-i18n="kpi_dry_def">Dry Deficit</div>
+                  <div id="dryDefVal" class="kpi-num">0 MT</div>
+                  <div id="dryPct" class="kpi-sub">0% met</div>
+                  <div class="kpi-bar"><div id="dryAvailBar" class="kpi-bar-fill" style="background:var(--dry);width:0%"></div></div>
+                </div>
+              </div>
+              <div class="kpi-inline">
+                <div class="kpi-ico kpi-ico-green">
+                  <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 22V12M12 12C12 7 7 3 2 3c0 5 4 9 10 9zM12 12c0-5 5-9 10-9 0 5-4 9-10 9z"/></svg>
+                </div>
+                <div class="kpi-body">
+                  <div class="kpi-lbl" data-i18n="kpi_green_def">Green Deficit</div>
+                  <div id="greenDefVal" class="kpi-num">0 MT</div>
+                  <div id="greenPct" class="kpi-sub">0% met</div>
+                  <div class="kpi-bar"><div id="greenAvailBar" class="kpi-bar-fill" style="background:var(--ok);width:0%"></div></div>
+                </div>
+              </div>
+              <div class="kpi-inline">
+                <div class="kpi-ico kpi-ico-exp">
+                  <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+                </div>
+                <div class="kpi-body">
+                  <div class="kpi-lbl" data-i18n="expected_prod">Expected Prod.</div>
+                  <div id="stExpected" class="kpi-num">0 MT</div>
+                  <div class="kpi-sub" data-i18n="excluded_short">Excluded from stock</div>
+                  <div class="kpi-bar"><div id="expBar" class="kpi-bar-fill" style="background:var(--info);width:60%"></div></div>
+                </div>
+              </div>
+              <div class="kpi-inline">
+                <div class="kpi-ico kpi-ico-seed">
+                  <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+                </div>
+                <div class="kpi-body">
+                  <div class="kpi-lbl" data-i18n="seed_balance">Seed Balance</div>
+                  <div id="stSeed" class="kpi-num">0 kg</div>
+                  <div class="kpi-sub" data-i18n="seed_formula">Received − Dist.</div>
+                  <div class="kpi-bar"><div id="seedBar" class="kpi-bar-fill" style="background:var(--teal);width:70%"></div></div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="field">
-            <label data-i18n="google_status_lbl">Status</label>
-            <div id="googleConfigStatus" class="pill pill-warn">Checking...</div>
-          </div>
-          <div class="muted-note">
-            <b>CLI:</b> <code>npx wrangler secret put GOOGLE_CLIENT_ID</code>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <svg class="icon-svg" style="color:var(--navy)" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                <span data-i18n="reporting_status">Village Status</span>
+              </h2>
+              <button type="button" class="btn btn-ghost" data-jump="All" data-i18n="view_all">View All →</button>
+            </div>
+            <div class="status-tiles">
+              <button type="button" class="status-tile tile-ok" data-jump="Verified">
+                <div class="tile-ico"><svg class="icon-svg" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+                <span class="tile-name" data-i18n="filter_Verified">Verified</span>
+                <div class="tile-row"><b id="tileVerified">0</b><span id="tileVerifiedPct">0%</span></div>
+              </button>
+              <button type="button" class="status-tile tile-info" data-jump="Adequate">
+                <div class="tile-ico"><svg class="icon-svg" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                <span class="tile-name" data-i18n="filter_Adequate">Adequate</span>
+                <div class="tile-row"><b id="stAdequate">0</b><span id="tileAdequatePct">0%</span></div>
+              </button>
+              <button type="button" class="status-tile tile-warn" data-jump="Deficit">
+                <div class="tile-ico"><svg class="icon-svg" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+                <span class="tile-name" data-i18n="filter_Deficit">Deficit</span>
+                <div class="tile-row"><b id="stDeficit">0</b><span id="tileDeficitPct">0%</span></div>
+              </button>
+              <button type="button" class="status-tile tile-slate" data-jump="Pending">
+                <div class="tile-ico"><svg class="icon-svg" style="width:16px;height:16px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+                <span class="tile-name" data-i18n="filter_Pending">Pending</span>
+                <div class="tile-row"><b id="stPending">0</b><span id="tilePendingPct">0%</span></div>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Village Master Data (Admin) -->
-      <div id="adminVillagesWrap" class="grid-2 hidden">
-        <div class="card">
-          <h3 data-i18n="add_village_title">Add Single Village</h3>
-          <form id="singleVillageForm">
-            <div class="grid-2">
-              <div class="field"><label for="vRskCode" data-i18n="v_rsk_code">RSK code *</label><input id="vRskCode" placeholder="RSK-PTP-03" required /></div>
-              <div class="field"><label for="vRskName" data-i18n="v_rsk_name">RSK name</label><input id="vRskName" placeholder="Kothacheruvu RSK" /></div>
-              <div class="field"><label for="vMandal" data-i18n="th_mandal">Mandal *</label><input id="vMandal" placeholder="Puttaparthi" required /></div>
-              <div class="field"><label for="vGp" data-i18n="v_gp">Gram Panchayat</label><input id="vGp" placeholder="Kothacheruvu GP" /></div>
-              <div class="field"><label for="vName" data-i18n="v_village">Village *</label><input id="vName" placeholder="Kothacheruvu" required /></div>
-              <div class="field"><label for="vActive" data-i18n="v_active">Active</label><select id="vActive"><option value="true">Yes (Active)</option><option value="false">No (Inactive)</option></select></div>
+        <!-- Row 2: District Mandal Overview Map + Critical & Review Alerts -->
+        <div class="bento-r2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <svg class="icon-svg" style="color:var(--info)" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/></svg>
+                <span data-i18n="network_overview">District Mandal Overview</span>
+              </h2>
+              <div class="row-actions">
+                <span style="font-size:11.5px;font-weight:700;color:var(--ok);display:inline-flex;align-items:center;gap:5px"><span class="health-dot" style="background:var(--ok)"></span><span data-i18n="live_status">Live Status</span></span>
+                <select id="mapFilterSelect" aria-label="Filter map mandals" style="width:auto;min-height:30px;padding:2px 8px;font-size:11.5px;font-weight:700">
+                  <option value="all">All Mandals</option>
+                  <option value="issues">Deficit / Critical Only</option>
+                  <option value="ok">Adequate Only</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-xs" id="viewFullMandalsBtn" data-i18n="view_mandals">View Mandals →</button>
+              </div>
             </div>
-            <button type="submit" class="btn btn-navy btn-sm" data-i18n="add_village_btn">Add / Update Village</button>
+            <div class="map-stage">
+              <svg id="districtMapSvg" viewBox="0 0 680 320" role="img" aria-label="Interactive Sri Sathya Sai District Mandal fodder status map"></svg>
+              <div id="mapTooltip" class="map-tooltip hidden" role="tooltip"></div>
+              <div class="map-legend">
+                <div class="legend-row"><span class="legend-dot" style="background:#146C38"></span><span data-i18n="filter_Adequate">Adequate</span></div>
+                <div class="legend-row"><span class="legend-dot" style="background:#D97706"></span><span data-i18n="filter_Deficit">Deficit</span></div>
+                <div class="legend-row"><span class="legend-dot" style="background:#B42318"></span><span data-i18n="critical_upper">Critical &lt;50%</span></div>
+                <div class="legend-row"><span class="legend-dot" style="background:#64748B"></span><span data-i18n="no_data">Pending / No Data</span></div>
+              </div>
+            </div>
+            <div id="extraMandalsWrap" class="extra-mandal-chips hidden"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <svg class="icon-svg" style="color:var(--crit)" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                <span data-i18n="critical_alerts">Critical &amp; Review Alerts</span>
+              </h2>
+              <button type="button" class="btn btn-ghost" id="viewAllAlertsBtn" data-i18n="view_all">View All →</button>
+            </div>
+            <div id="alertsFeed" class="alerts-list"></div>
+          </div>
+        </div>
+
+        <!-- Row 3: Fodder Balance Chart + Issue Summary Donut -->
+        <div class="bento-r3">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <svg class="icon-svg" style="color:var(--navy)" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                <span data-i18n="fodder_trend_title">Fodder Balance by Mandal (MT)</span>
+              </h2>
+              <div class="chart-tabs" role="tablist" aria-label="Chart metric selector">
+                <button type="button" class="active" data-chart="dry">Dry</button>
+                <button type="button" data-chart="green">Green</button>
+                <button type="button" data-chart="expected">Expected</button>
+              </div>
+            </div>
+            <div class="chart-box">
+              <svg id="fodderChartSvg" viewBox="0 0 640 225" role="img" aria-label="Mandal fodder balance chart"></svg>
+            </div>
+            <div id="fodderChartLegend" class="chart-legend"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <svg class="icon-svg" style="color:var(--orange)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.3 6.3"/></svg>
+                <span data-i18n="issue_summary">Issue Summary</span>
+              </h2>
+              <div class="chart-tabs" role="tablist" aria-label="Donut mode selector">
+                <button type="button" class="active" data-donut="issues">Issues</button>
+                <button type="button" data-donut="troughs">Troughs</button>
+              </div>
+            </div>
+            <div class="donut-wrap">
+              <div class="donut-svg-box">
+                <svg id="donutSvg" viewBox="0 0 180 180" width="176" height="176" role="img" aria-label="Issue summary donut chart"></svg>
+                <div class="donut-center">
+                  <b id="donutTotal">0</b>
+                  <span id="donutLabel">Total Flags</span>
+                </div>
+              </div>
+              <div id="donutLegend" class="donut-legend"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: District Totals Strip -->
+        <div class="summary-strip">
+          <div class="ss-item">
+            <span class="ss-lbl" data-i18n="large_livestock">Cattle &amp; Buffaloes</span>
+            <span id="stLarge" class="ss-val">0</span>
+            <span id="stSmall" class="ss-sub">Sheep &amp; goats: 0</span>
+          </div>
+          <div class="ss-item">
+            <span class="ss-lbl" data-i18n="empty_troughs">Empty Water Troughs</span>
+            <span id="stEmpty" class="ss-val">0</span>
+            <span id="stRepair" class="ss-sub">Need repair: 0</span>
+          </div>
+          <div class="ss-item">
+            <span class="ss-lbl" data-i18n="critical_upper">Critical &lt;50%</span>
+            <span id="stCritical" class="ss-val" style="color:var(--crit)">0</span>
+            <span id="stReviewInline" class="ss-sub">Review flags: 0</span>
+          </div>
+          <div class="ss-item">
+            <span class="ss-lbl" data-i18n="quick_actions">Quick Actions</span>
+            <div class="row-actions" style="margin-top:4px">
+              <button type="button" class="btn btn-outline btn-xs" data-jump="Pending" data-i18n="view_pending">Pending Villages</button>
+              <a id="heroApkLink" class="btn btn-primary btn-xs" href="https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="android_apk">Android APK</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== REPORTS TAB ==================== -->
+      <section id="tab-reports" class="hidden" aria-label="Village Reports">
+        <div class="card">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+            <input id="reportSearch" style="max-width:360px" data-i18n-placeholder="search_placeholder" placeholder="Search village, GP, RSK code, or mandal..." aria-label="Search reports" />
+            <div class="row-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="repExportBtn" data-i18n="export_csv">Export 49-col CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" id="repNewBtn" data-i18n="new_report">+ New Report</button>
+            </div>
+          </div>
+          <div id="mandalFilterBar" class="mandal-filter-bar hidden">
+            <span id="mandalFilterText"></span>
+            <button type="button" id="clearMandalFilterBtn" class="btn btn-outline btn-xs" data-i18n="clear_filter">Clear</button>
+          </div>
+          <div id="filterChips" class="chips" role="tablist" aria-label="Report filters"></div>
+          <div class="table-wrap">
+            <table>
+              <thead id="reportsHead"></thead>
+              <tbody id="reportsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MANDALS TAB ==================== -->
+      <section id="tab-mandals" class="hidden" aria-label="Mandal Summary">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+            <h3 style="margin:0" data-i18n="mandal_summary">Mandal Summary</h3>
+            <span class="muted-note" data-i18n="mandal_hint">Click any mandal row to filter Reports to that mandal.</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_mandal">Mandal</th>
+                  <th data-i18n="th_reported">Reported</th>
+                  <th data-i18n="th_rsks">RSKs</th>
+                  <th data-i18n="th_dry_def">Dry deficit MT</th>
+                  <th data-i18n="th_green_def">Green deficit MT</th>
+                  <th data-i18n="th_expected">Expected MT</th>
+                  <th data-i18n="th_seed_bal">Seed bal kg</th>
+                  <th data-i18n="th_empty_rep">Empty / Repair</th>
+                  <th data-i18n="th_def_rev">Deficit / Review</th>
+                </tr>
+              </thead>
+              <tbody id="mandalsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ALERTS & ISSUES TAB ==================== -->
+      <section id="tab-alerts" class="hidden" aria-label="Alerts and Issues">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h3 style="margin:0" data-i18n="critical_alerts">Critical &amp; Review Alerts</h3>
+              <span class="muted-note" data-i18n="alerts_desc">Ranked villages with critical shortage (&lt;50%), fodder deficit, Excel REVIEW flags, Needs Revision status, or drinking water shortage.</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="alertsRefreshBtn" data-i18n="refresh">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_severity">Severity</th>
+                  <th data-i18n="th_mandal">Mandal</th>
+                  <th data-i18n="th_village">Village</th>
+                  <th data-i18n="th_issue">Details</th>
+                  <th data-i18n="th_status">Status</th>
+                  <th data-i18n="th_actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="alertsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ADMIN & APK TAB ==================== -->
+      <section id="tab-admin" class="hidden" aria-label="Admin and Android APK">
+        <div class="grid-2">
+          <div class="card">
+            <h3 data-i18n="apk_title">Android App Auto-Update Release</h3>
+            <div id="latestReleaseInfo" class="muted-note" style="margin-bottom:10px">Loading release info...</div>
+            <a id="adminApkBtn" class="btn btn-primary btn-sm" href="https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="download_latest_apk">Download Latest APK</a>
+
+            <div id="releaseFormWrap" class="hidden" style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px">
+              <div style="font-weight:700;font-size:13px;margin-bottom:8px" data-i18n="publish_release">Publish new release to Android auto-updater</div>
+              <div class="grid-2">
+                <div class="field"><label for="relVer" data-i18n="rel_ver">Version (semver)</label><input id="relVer" placeholder="1.3.0" /></div>
+                <div class="field"><label for="relBuild" data-i18n="rel_build">Build number</label><input id="relBuild" type="number" min="1" placeholder="4" /></div>
+              </div>
+              <div class="field"><label for="relUrl" data-i18n="rel_url">HTTPS APK Download URL</label><input id="relUrl" type="url" placeholder="https://github.com/.../SSS-RSK-FMIS-v1.3.0-pilot.apk" /></div>
+              <div class="field"><label for="relSha" data-i18n="rel_sha">SHA-256 Checksum (optional, 64 hex chars)</label><input id="relSha" placeholder="e3b0c44298fc1c149afbf4c8996fb924..." autocomplete="off" /></div>
+              <div class="field"><label for="relNotes" data-i18n="rel_notes">Release notes</label><textarea id="relNotes" rows="2"></textarea></div>
+              <div class="field" style="display:flex;align-items:center;gap:8px">
+                <input id="relForce" type="checkbox" style="width:auto;min-height:auto" />
+                <label for="relForce" style="margin:0;cursor:pointer" data-i18n="rel_force">Require update (block older app versions)</label>
+              </div>
+              <button type="button" class="btn btn-navy btn-sm" id="publishReleaseBtn" data-i18n="update_latest_ver">Update latest version</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 data-i18n="google_card_title">Google OAuth 2.0 Setup</h3>
+            <p class="muted-note" style="margin-top:0" data-i18n="google_card_desc">
+              Create an OAuth 2.0 Web Client ID (and Android SHA-1 Client ID) in Google Cloud Console, add the exact Authorized JavaScript Origin below, and set GOOGLE_CLIENT_ID as a Worker secret. Both Web and Android Google buttons activate automatically.
+            </p>
+            <div class="field">
+              <label data-i18n="auth_origin">Authorized JavaScript Origin</label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <div class="mono-box" style="flex:1 1 220px" id="originText">https://sss-rsk-fmis.sss-collector-peshi.workers.dev</div>
+                <button type="button" class="btn btn-outline btn-sm" id="copyOriginBtn" data-i18n="copy">Copy</button>
+              </div>
+            </div>
+            <div class="field">
+              <label data-i18n="google_status_lbl">Status</label>
+              <div id="googleConfigStatus" class="pill pill-warn">Checking...</div>
+            </div>
+            <div class="muted-note">
+              <b>CLI:</b> <code>npx wrangler secret put GOOGLE_CLIENT_ID</code>
+            </div>
+          </div>
+        </div>
+
+        <div id="adminVillagesWrap" class="grid-2 hidden">
+          <div class="card">
+            <h3 data-i18n="add_village_title">Add Single Village</h3>
+            <form id="singleVillageForm">
+              <div class="grid-2">
+                <div class="field"><label for="vRskCode" data-i18n="v_rsk_code">RSK code *</label><input id="vRskCode" placeholder="RSK-PTP-03" required /></div>
+                <div class="field"><label for="vRskName" data-i18n="v_rsk_name">RSK name</label><input id="vRskName" placeholder="Kothacheruvu RSK" /></div>
+                <div class="field"><label for="vMandal" data-i18n="th_mandal">Mandal *</label><input id="vMandal" placeholder="Puttaparthi" required /></div>
+                <div class="field"><label for="vGp" data-i18n="v_gp">Gram Panchayat</label><input id="vGp" placeholder="Kothacheruvu GP" /></div>
+                <div class="field"><label for="vName" data-i18n="v_village">Village *</label><input id="vName" placeholder="Kothacheruvu" required /></div>
+                <div class="field"><label for="vActive" data-i18n="v_active">Active</label><select id="vActive"><option value="true">Yes (Active)</option><option value="false">No (Inactive)</option></select></div>
+              </div>
+              <button type="submit" class="btn btn-navy btn-sm" data-i18n="add_village_btn">Add / Update Village</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 data-i18n="import_csv_title">Bulk Import Official RSK Master CSV</h3>
+            <p class="muted-note" style="margin-top:0" data-i18n="import_csv_desc">
+              RFC-4180 CSV parser (supports quoted commas &amp; UTF-8 BOM). Columns: RSK code, RSK name, Mandal, Gram Panchayat, Village, Active (Y/N)
+            </p>
+            <input id="csvFile" type="file" accept=".csv,.txt" style="margin-bottom:10px" />
+            <div class="row-actions">
+              <button type="button" class="btn btn-navy btn-sm" id="importCsvBtn" data-i18n="import_csv_btn">Import CSV into D1</button>
+            </div>
+            <div id="csvResultNote" class="muted-note" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <div id="adminUsersWrap" class="card hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h3 style="margin:0" data-i18n="users_title">User Management</h3>
+              <span class="muted-note" data-i18n="users_desc">Assign Mandal/RSK scope to newly onboarded Google accounts, create local officers, and activate/deactivate users.</span>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="refreshUsersBtn" data-i18n="refresh">Refresh</button>
+              <button type="button" class="btn btn-navy btn-sm" id="toggleCreateUserBtn" data-i18n="create_user">+ Create User</button>
+            </div>
+          </div>
+
+          <form id="createUserForm" class="hidden" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px">
+            <div class="grid-3">
+              <div class="field"><label for="uUsername" data-i18n="username">Username *</label><input id="uUsername" required autocomplete="off" placeholder="mandal_kdr" /></div>
+              <div class="field"><label for="uDisplay" data-i18n="display_name">Display name *</label><input id="uDisplay" required placeholder="Mandal Officer - Kadiri" /></div>
+              <div class="field"><label for="uPassword" data-i18n="password_min12">Password (12+ chars) *</label><input id="uPassword" type="password" minlength="12" required autocomplete="new-password" /></div>
+              <div class="field"><label for="uRole" data-i18n="role_lbl">Role *</label>
+                <select id="uRole">
+                  <option value="field">Field / RSK</option>
+                  <option value="mandal">Mandal Verifier</option>
+                  <option value="admin">District Admin</option>
+                </select>
+              </div>
+              <div class="field"><label for="uMandal" data-i18n="th_mandal">Mandal</label><input id="uMandal" placeholder="Kadiri" /></div>
+              <div class="field"><label for="uRsk" data-i18n="v_rsk_code">RSK code</label><input id="uRsk" placeholder="RSK-KDR-01" /></div>
+            </div>
+            <div class="row-actions">
+              <button type="submit" class="btn btn-primary btn-sm" data-i18n="save_user">Create User</button>
+              <button type="button" class="btn btn-outline btn-sm" id="cancelCreateUserBtn" data-i18n="cancel">Cancel</button>
+            </div>
           </form>
-        </div>
 
-        <div class="card">
-          <h3 data-i18n="import_csv_title">Bulk Import Official RSK Master CSV</h3>
-          <p class="muted-note" style="margin-top:0" data-i18n="import_csv_desc">
-            RFC-4180 CSV parser (supports quoted commas &amp; UTF-8 BOM). Columns: <code>RSK code, RSK name, Mandal, Gram Panchayat, Village, Active (Y/N)</code>
-          </p>
-          <input id="csvFile" type="file" accept=".csv,.txt" style="margin-bottom:10px" />
-          <div class="row-actions">
-            <button type="button" class="btn btn-navy btn-sm" id="importCsvBtn" data-i18n="import_csv_btn">Import CSV into D1</button>
-          </div>
-          <div id="csvResultNote" class="muted-note" style="margin-top:8px"></div>
-        </div>
-      </div>
-
-      <!-- User Management (Admin) -->
-      <div id="adminUsersWrap" class="card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-          <div>
-            <h3 style="margin:0" data-i18n="users_title">User Management</h3>
-            <span class="muted-note" data-i18n="users_desc">Assign Mandal/RSK scope to newly onboarded Google accounts, create local officers, and activate/deactivate users.</span>
-          </div>
-          <div class="row-actions">
-            <button type="button" class="btn btn-outline btn-sm" id="refreshUsersBtn" data-i18n="refresh">Refresh</button>
-            <button type="button" class="btn btn-navy btn-sm" id="toggleCreateUserBtn" data-i18n="create_user">+ Create User</button>
+          <div id="usersUnavailableNote" class="info-banner hidden"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_user">User</th>
+                  <th data-i18n="role_lbl">Role</th>
+                  <th data-i18n="th_scope">Scope</th>
+                  <th data-i18n="th_status">Status</th>
+                  <th data-i18n="th_actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody"></tbody>
+            </table>
           </div>
         </div>
 
-        <form id="createUserForm" class="hidden" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px">
-          <div class="grid-3">
-            <div class="field"><label for="uUsername" data-i18n="username">Username *</label><input id="uUsername" required autocomplete="off" placeholder="mandal_kdr" /></div>
-            <div class="field"><label for="uDisplay" data-i18n="display_name">Display name *</label><input id="uDisplay" required placeholder="Mandal Officer - Kadiri" /></div>
-            <div class="field"><label for="uPassword" data-i18n="password_min12">Password (12+ chars) *</label><input id="uPassword" type="password" minlength="12" required autocomplete="new-password" /></div>
-            <div class="field"><label for="uRole" data-i18n="role_lbl">Role *</label>
-              <select id="uRole">
-                <option value="field">Field / RSK</option>
-                <option value="mandal">Mandal Verifier</option>
-                <option value="admin">District Admin</option>
-              </select>
+        <div id="adminAuditWrap" class="card hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h3 style="margin:0" data-i18n="audit_title">Audit Log (Latest 100)</h3>
+              <span class="muted-note" data-i18n="audit_desc">Server-recorded trail of report submissions, verifications, returns, deletions, and admin actions.</span>
             </div>
-            <div class="field"><label for="uMandal" data-i18n="th_mandal">Mandal</label><input id="uMandal" placeholder="Kadiri" /></div>
-            <div class="field"><label for="uRsk" data-i18n="v_rsk_code">RSK code</label><input id="uRsk" placeholder="RSK-KDR-01" /></div>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshAuditBtn" data-i18n="refresh">Refresh</button>
           </div>
-          <div class="row-actions">
-            <button type="submit" class="btn btn-primary btn-sm" data-i18n="save_user">Create User</button>
-            <button type="button" class="btn btn-outline btn-sm" id="cancelCreateUserBtn" data-i18n="cancel">Cancel</button>
+          <div id="auditUnavailableNote" class="info-banner hidden"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_time">Time</th>
+                  <th data-i18n="th_actor">Actor</th>
+                  <th data-i18n="th_action">Action</th>
+                  <th data-i18n="th_report_id">Report #</th>
+                  <th data-i18n="th_note">Note</th>
+                </tr>
+              </thead>
+              <tbody id="auditBody"></tbody>
+            </table>
           </div>
-        </form>
-
-        <div id="usersUnavailableNote" class="info-banner hidden"></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th data-i18n="th_user">User</th>
-                <th data-i18n="role_lbl">Role</th>
-                <th data-i18n="th_scope">Scope</th>
-                <th data-i18n="th_status">Status</th>
-                <th data-i18n="th_actions">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="usersBody"></tbody>
-          </table>
         </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <img src="/assets/ap_govt_logo.png" alt="Government of Andhra Pradesh emblem" />
+        <span><b style="color:var(--navy)" data-i18n="gov_ap">Government of Andhra Pradesh</b> · <span data-i18n="footer_sub">Sri Sathya Sai District Administration · Cloudflare Worker + D1</span></span>
       </div>
-
-      <!-- Audit Log Viewer (Admin) -->
-      <div id="adminAuditWrap" class="card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-          <div>
-            <h3 style="margin:0" data-i18n="audit_title">Audit Log (Latest 100)</h3>
-            <span class="muted-note" data-i18n="audit_desc">Server-recorded trail of report submissions, verifications, returns, deletions, and admin actions.</span>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" id="refreshAuditBtn" data-i18n="refresh">Refresh</button>
-        </div>
-        <div id="auditUnavailableNote" class="info-banner hidden"></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th data-i18n="th_time">Time</th>
-                <th data-i18n="th_actor">Actor</th>
-                <th data-i18n="th_action">Action</th>
-                <th data-i18n="th_report_id">Report #</th>
-                <th data-i18n="th_note">Note</th>
-              </tr>
-            </thead>
-            <tbody id="auditBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <img src="/assets/ap_govt_logo.png" alt="Government of Andhra Pradesh emblem" />
-    <div>
-      <div style="font-size:12.5px;font-weight:700" data-i18n="gov_ap">Government of Andhra Pradesh</div>
-      <div style="font-size:11px;color:#E2E8F0" data-i18n="footer_sub">Sri Sathya Sai District Administration · Cloudflare Worker + D1</div>
-    </div>
-  </footer>
+      <span class="muted-note">Pilot build · Dry/Green separate · Future production excluded from stock</span>
+    </footer>
+  </div>
 </div>
 
 <!-- ==================== 37-FIELD REPORT MODAL ==================== -->
@@ -825,12 +1267,27 @@ const OFFICIAL_ORIGIN = 'https://sss-rsk-fmis.sss-collector-peshi.workers.dev';
 const DEFAULT_RELEASE_URL = 'https://github.com/fridayai1996/Sri-Sathya-Sai_RSK_Fodder_Management/releases/latest';
 const FILTERS = ['All', 'Pending', 'Alerts', 'Adequate', 'Deficit', 'Critical', 'Review', 'Submitted', 'Verified', 'Draft'];
 
+/* Approximate schematic coordinates for Sri Sathya Sai District hub mandals (SVG viewBox 680x320) */
+const MANDAL_COORDS = {
+  'Penukonda':   { x: 222, y: 158, label: 'Penukonda' },
+  'Dharmavaram': { x: 292, y: 92,  label: 'Dharmavaram' },
+  'Puttaparthi': { x: 382, y: 148, label: 'Puttaparthi' },
+  'Kadiri':      { x: 500, y: 186, label: 'Kadiri' },
+  'Hindupur':    { x: 242, y: 246, label: 'Hindupur' },
+  'Madakasira':  { x: 142, y: 218, label: 'Madakasira' },
+};
+
 const I18N = {
   en: {
-    brand_subtitle: 'Sri Sathya Sai District · Unified Web & Mobile Portal',
+    brand_subtitle: 'Sri Sathya Sai District · Fodder Operations Command Center',
+    sidebar_district: 'District · FMIS',
+    sidebar_tagline: 'Smart Fodder Operations for Resilient Livestock',
+    header_system: 'Fodder Management Information System',
+    header_sub: 'Sri Sathya Sai District  |  Adequate Fodder • Sustainable Tomorrow',
+    global_search: 'Search mandals, RSKs, villages...',
     pilot_banner: 'Pilot mode: shared cloud database (Cloudflare D1) with synthetic sample data. Import the official 348 RSK CSV before district rollout.',
     username: 'Username', password: 'Password', password_min12: 'Password (12+ chars) *',
-    sign_in: 'Sign in', sign_out: 'Sign out',
+    sign_in: 'Sign In', sign_out: 'Sign Out',
     google_setup_note: 'Google Login ready: set GOOGLE_CLIENT_ID on the Cloudflare Worker to activate live Google Sign-In.',
     quick_pilot: 'Quick pilot sign-in',
     role_admin: 'District Admin', role_mandal: 'Mandal Verifier', role_field: 'Field / RSK',
@@ -838,21 +1295,24 @@ const I18N = {
     gov_ap: 'Government of Andhra Pradesh',
     footer_sub: 'Sri Sathya Sai District Administration · Cloudflare Worker + D1',
     install_app: 'Install App',
-    health_checking: 'Checking API...', health_online: 'Online · D1 OK', health_online_basic: 'Online', health_offline: 'Offline',
-    nav_dashboard: 'Dashboard', nav_reports: 'Reports', nav_mandals: 'Mandals', nav_admin: 'Admin & APK',
-    hero_title: 'RSK-<span>FMIS</span> District Console',
-    hero_desc: 'Shared live database synced with the offline-first Android app. Dry and green fodder are tracked separately; future production is excluded from current stock.',
-    new_report: '+ New Report', reporting_month: 'REPORTING MONTH', refresh: 'Refresh',
+    health_checking: 'Checking...', health_online: 'System Online', health_online_basic: 'Online', health_offline: 'Offline',
+    nav_dashboard: 'Dashboard', nav_reports: 'Village Reports', nav_pending: 'Pending Villages',
+    nav_mandals: 'Mandal Summary', nav_alerts: 'Alerts & Issues', nav_admin: 'Admin & APK',
+    fodder_today: 'Fodder Status', reporting_status: 'Village Status', view_all: 'View All →',
+    kpi_dry_def: 'Dry Deficit', kpi_green_def: 'Green Deficit',
+    excluded_short: 'Excluded from stock', seed_formula: 'Received − Dist.',
+    network_overview: 'District Mandal Overview', live_status: 'Live Status', view_mandals: 'View Mandals →',
+    no_data: 'Pending / No Data', critical_alerts: 'Critical & Review Alerts',
+    fodder_trend_title: 'Fodder Balance by Mandal (MT)', issue_summary: 'Issue Summary',
+    alerts_desc: 'Ranked villages with critical shortage (<50%), fodder deficit, Excel REVIEW flags, Needs Revision status, or drinking water shortage.',
+    quick_actions: 'Quick Actions',
+    new_report: '+ New Report', refresh: 'Refresh',
     export_csv: 'Export 49-col CSV', export_short: 'Export CSV',
-    adequate_upper: 'ADEQUATE', deficit_upper: 'DEFICIT', critical_upper: 'CRITICAL <50%',
-    adequate_sub: 'Villages meeting 30-day need', deficit_sub: 'Villages below 30-day need', critical_sub: 'Urgent escalation needed',
-    dry_fodder_card: 'Dry fodder (30-day stock)', green_fodder_card: 'Green fodder (30-day stock)',
-    available: 'Available', required_30d: 'Required (30d)', local_deficit_sum: 'Local deficit sum',
-    expected_prod: 'Expected future production', excluded_stock: 'Excluded from physical stock',
-    large_livestock: 'Cattle & buffaloes', seed_balance: 'Seed balance', seed_formula: 'Received − Distributed',
-    empty_troughs: 'Empty water troughs',
-    pending_banner_text: 'assigned villages pending submission for this month',
-    view_pending: 'View Pending Villages',
+    critical_upper: 'CRITICAL <50%',
+    expected_prod: 'Expected Prod.',
+    large_livestock: 'Cattle & Buffaloes', seed_balance: 'Seed Balance',
+    empty_troughs: 'Empty Water Troughs',
+    view_pending: 'Pending Villages',
     search_placeholder: 'Search village, GP, RSK code, or mandal...', clear_filter: 'Clear',
     mandal_summary: 'Mandal Summary', mandal_hint: 'Click any mandal row to filter Reports to that mandal.',
     th_mandal: 'Mandal', th_reported: 'Reported', th_rsks: 'RSKs', th_dry_def: 'Dry deficit MT',
@@ -860,6 +1320,7 @@ const I18N = {
     th_empty_rep: 'Empty / Repair', th_def_rev: 'Deficit / Review',
     th_village: 'Village', th_dry_gap: 'Dry gap', th_green_gap: 'Green gap', th_empty: 'Empty',
     th_flags: 'Flags', th_status: 'Status', th_actions: 'Actions',
+    th_severity: 'Severity', th_issue: 'Details',
     th_user: 'User', th_scope: 'Scope', th_time: 'Time', th_actor: 'Actor', th_action: 'Action',
     th_report_id: 'Report #', th_note: 'Note',
     apk_title: 'Android App Auto-Update Release', publish_release: 'Publish new release to Android auto-updater',
@@ -903,7 +1364,12 @@ const I18N = {
     filter_Submitted: 'Submitted', filter_Verified: 'Verified', filter_Draft: 'Draft',
   },
   te: {
-    brand_subtitle: 'శ్రీ సత్యసాయి జిల్లా · ఏకీకృత వెబ్ & మొబైల్ పోర్టల్',
+    brand_subtitle: 'శ్రీ సత్యసాయి జిల్లా · పశుగ్రాస కమాండ్ సెంటర్',
+    sidebar_district: 'జిల్లా · FMIS',
+    sidebar_tagline: 'పశు సంపద రక్షణకు స్మార్ట్ పశుగ్రాస పర్యవేక్షణ',
+    header_system: 'పశుగ్రాస నిర్వహణ సమాచార వ్యవస్థ',
+    header_sub: 'శ్రీ సత్యసాయి జిల్లా  |  సమృద్ధి పశుగ్రాసం • సుస్థిర భవిష్యత్తు',
+    global_search: 'మండలాలు, RSKలు, గ్రామాలు వెతకండి...',
     pilot_banner: 'పైలట్ మోడ్: నమూనా డేటాతో కూడిన Cloudflare D1 క్లౌడ్ డేటాబేస్. జిల్లా వ్యాప్తంగా ప్రారంభించే ముందు అధికారిక 348 RSK CSVని దిగుమతి చేయండి.',
     username: 'వినియోగదారు పేరు', password: 'పాస్‌వర్డ్', password_min12: 'పాస్‌వర్డ్ (కనీసం 12 అక్షరాలు) *',
     sign_in: 'సైన్ ఇన్', sign_out: 'సైన్ అవుట్',
@@ -914,21 +1380,24 @@ const I18N = {
     gov_ap: 'ఆంధ్రప్రదేశ్ ప్రభుత్వం',
     footer_sub: 'శ్రీ సత్యసాయి జిల్లా పరిపాలన · Cloudflare Worker + D1',
     install_app: 'యాప్ ఇన్‌స్టాల్',
-    health_checking: 'తనిఖీ చేస్తోంది...', health_online: 'ఆన్‌లైన్ · D1 OK', health_online_basic: 'ఆన్‌లైన్', health_offline: 'ఆఫ్‌లైన్',
-    nav_dashboard: 'డ్యాష్‌బోర్డ్', nav_reports: 'నివేదికలు', nav_mandals: 'మండలాలు', nav_admin: 'అడ్మిన్ & APK',
-    hero_title: 'RSK-<span>FMIS</span> జిల్లా కన్సోల్',
-    hero_desc: 'ఆఫ్‌లైన్ ఆండ్రాయిడ్ యాప్‌తో సింక్ అయ్యే లైవ్ డేటాబేస్. ఎండుగడ్డి మరియు పచ్చిగడ్డి విడిగా ట్రాక్ చేయబడతాయి; భవిష్యత్తు ఉత్పత్తి ప్రస్తుత నిల్వలో కలపబడదు.',
-    new_report: '+ కొత్త నివేదిక', reporting_month: 'నివేదిక నెల', refresh: 'రిఫ్రెష్',
+    health_checking: 'తనిఖీ...', health_online: 'సిస్టమ్ ఆన్‌లైన్', health_online_basic: 'ఆన్‌లైన్', health_offline: 'ఆఫ్‌లైన్',
+    nav_dashboard: 'డ్యాష్‌బోర్డ్', nav_reports: 'గ్రామ నివేదికలు', nav_pending: 'పెండింగ్ గ్రామాలు',
+    nav_mandals: 'మండల సారాంశం', nav_alerts: 'హెచ్చరికలు & సమస్యలు', nav_admin: 'అడ్మిన్ & APK',
+    fodder_today: 'పశుగ్రాస స్థితి', reporting_status: 'గ్రామాల స్థితి', view_all: 'అన్నీ చూడండి →',
+    kpi_dry_def: 'ఎండు లోటు', kpi_green_def: 'పచ్చి లోటు',
+    excluded_short: 'నిల్వ నుండి మినహాయింపు', seed_formula: 'అందినవి − పంపిణీ',
+    network_overview: 'జిల్లా మండల మ్యాప్', live_status: 'లైవ్ స్థితి', view_mandals: 'మండలాలు చూడండి →',
+    no_data: 'పెండింగ్ / డేటా లేదు', critical_alerts: 'అత్యవసర & సమీక్ష హెచ్చరికలు',
+    fodder_trend_title: 'మండల వారీ పశుగ్రాస సమతుల్యత (MT)', issue_summary: 'సమస్యల సారాంశం',
+    alerts_desc: 'అత్యవసర కొరత (<50%), లోటు, Excel REVIEW ఫ్లాగ్‌లు, సవరణ అవసరం లేదా నీటి కొరత ఉన్న గ్రామాలు.',
+    quick_actions: 'త్వరిత చర్యలు',
+    new_report: '+ కొత్త నివేదిక', refresh: 'రిఫ్రెష్',
     export_csv: '49-కాలమ్ CSV ఎగుమతి', export_short: 'CSV ఎగుమతి',
-    adequate_upper: 'తగినంత', deficit_upper: 'లోటు', critical_upper: 'అత్యవసరం <50%',
-    adequate_sub: '30 రోజుల అవసరం తీరిన గ్రామాలు', deficit_sub: '30 రోజుల అవసరం కంటే తక్కువ', critical_sub: 'తక్షణ చర్య అవసరం',
-    dry_fodder_card: 'ఎండుగడ్డి (30 రోజుల నిల్వ)', green_fodder_card: 'పచ్చిగడ్డి (30 రోజుల నిల్వ)',
-    available: 'అందుబాటులో ఉన్నది', required_30d: 'అవసరం (30 రోజులు)', local_deficit_sum: 'మొత్తం స్థానిక లోటు',
-    expected_prod: 'ఆశించిన భవిష్యత్తు ఉత్పత్తి', excluded_stock: 'ప్రస్తుత నిల్వ నుండి మినహాయింపు',
-    large_livestock: 'ఆవులు & గేదెలు', seed_balance: 'విత్తన నిల్వ', seed_formula: 'వచ్చినవి − పంపిణీ',
+    critical_upper: 'అత్యవసరం <50%',
+    expected_prod: 'ఆశించిన ఉత్పా.',
+    large_livestock: 'ఆవులు & గేదెలు', seed_balance: 'విత్తన నిల్వ',
     empty_troughs: 'ఖాళీ నీటి తొట్టెలు',
-    pending_banner_text: 'ఈ నెలకు పెండింగ్‌లో ఉన్న కేటాయించిన గ్రామాలు',
-    view_pending: 'పెండింగ్ గ్రామాలు చూడండి',
+    view_pending: 'పెండింగ్ గ్రామాలు',
     search_placeholder: 'గ్రామం, GP, RSK కోడ్ లేదా మండలం వెతకండి...', clear_filter: 'తొలగించు',
     mandal_summary: 'మండల సారాంశం', mandal_hint: 'ఆ మండలం నివేదికలు చూడటానికి ఏదైనా వరుసను క్లిక్ చేయండి.',
     th_mandal: 'మండలం', th_reported: 'నివేదించినవి', th_rsks: 'RSKలు', th_dry_def: 'ఎండు లోటు MT',
@@ -936,6 +1405,7 @@ const I18N = {
     th_empty_rep: 'ఖాళీ / మరమ్మత్తు', th_def_rev: 'లోటు / సమీక్ష',
     th_village: 'గ్రామం', th_dry_gap: 'ఎండు వ్యత్యాసం', th_green_gap: 'పచ్చి వ్యత్యాసం', th_empty: 'ఖాళీ',
     th_flags: 'హెచ్చరికలు', th_status: 'స్థితి', th_actions: 'చర్యలు',
+    th_severity: 'తీవ్రత', th_issue: 'వివరాలు',
     th_user: 'వినియోగదారు', th_scope: 'పరిధి', th_time: 'సమయం', th_actor: 'ఎవరు', th_action: 'చర్య',
     th_report_id: 'నివేదిక #', th_note: 'గమనిక',
     apk_title: 'ఆండ్రాయిడ్ యాప్ ఆటో-అప్‌డేట్ విడుదల', publish_release: 'కొత్త APK విడుదలను ప్రచురించండి',
@@ -986,14 +1456,18 @@ const state = {
   user: null,
   villages: [],
   reports: [],
+  mandals: [],
+  stats: {},
   users: [],
   audit: [],
   filter: 'All',
   mandalFilter: '',
+  chartMode: 'dry',
+  donutMode: 'issues',
   config: null,
   release: null,
   deferredInstallPrompt: null,
-  lastHealth: { status: 'checking', text: '' },
+  lastHealth: { status: 'checking', detail: '' },
 };
 
 function t(key) {
@@ -1027,6 +1501,10 @@ function nowPeriod() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
+function closeDrawer() {
+  document.body.classList.remove('drawer-open');
+}
+
 async function api(path, opts = {}) {
   const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
@@ -1053,10 +1531,6 @@ function applyLanguage(lang) {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     el.textContent = t(el.dataset.i18n);
   });
-  document.querySelectorAll('[data-i18n-html]').forEach(el => {
-    // Only static trusted I18N strings are allowed here
-    el.innerHTML = t(el.dataset.i18nHtml);
-  });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
@@ -1066,6 +1540,9 @@ function applyLanguage(lang) {
     updateScopeLabel();
     renderChips();
     renderReports();
+    renderAlerts();
+    renderFodderChart();
+    renderDonut();
     updateLiveCalculations();
     renderUsers();
   }
@@ -1107,7 +1584,6 @@ async function checkHealth() {
         if (el) el.title = title;
       }
     } else if (res.status === 404) {
-      // Backend health endpoint not deployed yet; verify reachability via /api/config
       const cfg = await fetch('/api/config', { cache: 'no-store' });
       state.lastHealth = cfg.ok ? { status: 'ok', detail: 'basic' } : { status: 'offline', detail: '' };
     } else {
@@ -1128,15 +1604,13 @@ function renderReleaseInfo() {
     const el = document.getElementById(id);
     if (el) {
       el.href = url;
-      el.textContent = `${t('download_apk')} v${rel.version}`;
+      el.textContent = `${id === 'heroApkLink' ? 'APK' : t('download_apk')} v${rel.version}`;
     }
   }
   const shaHtml = rel.sha256
     ? `<div style="margin-top:6px"><b>SHA-256:</b> <code style="font-size:11px">${esc(rel.sha256)}</code></div>`
     : '';
-  const forceHtml = rel.force_update
-    ? ` <span class="pill pill-crit">REQUIRED</span>`
-    : '';
+  const forceHtml = rel.force_update ? ' <span class="pill pill-crit">REQUIRED</span>' : '';
   const pubHtml = rel.published_at
     ? `<div class="muted-note" style="margin-top:4px">${esc(new Date(rel.published_at).toLocaleString())}</div>`
     : '';
@@ -1244,10 +1718,13 @@ async function logout() {
   state.user = null;
   state.villages = [];
   state.reports = [];
+  state.mandals = [];
+  state.stats = {};
   state.users = [];
   state.audit = [];
   state.mandalFilter = '';
   state.filter = 'All';
+  closeDrawer();
   document.getElementById('appView').classList.add('hidden');
   document.getElementById('loginView').classList.remove('hidden');
   for (const id of ['releaseFormWrap', 'adminVillagesWrap', 'adminUsersWrap', 'adminAuditWrap']) {
@@ -1262,7 +1739,11 @@ function updateScopeLabel() {
     : (state.user.role === 'mandal'
       ? `Mandal: ${state.user.mandal || 'Unassigned'}`
       : `RSK: ${state.user.rsk_code || 'Unassigned'}`);
-  document.getElementById('userScopeLabel').textContent = `${state.user.display_name} · ${scope}`;
+  document.getElementById('userNameLabel').textContent = state.user.display_name || state.user.username;
+  document.getElementById('userScopeLabel').textContent = scope;
+  const initials = String(state.user.display_name || state.user.username || 'U')
+    .split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'U';
+  document.getElementById('userAvatar').textContent = initials;
 }
 
 function enterApp() {
@@ -1273,6 +1754,7 @@ function enterApp() {
   for (const id of ['releaseFormWrap', 'adminVillagesWrap', 'adminUsersWrap', 'adminAuditWrap']) {
     document.getElementById(id).classList.toggle('hidden', !isAdmin);
   }
+  showTab('dashboard');
   loadAll();
   if (isAdmin) {
     loadUsers();
@@ -1281,13 +1763,14 @@ function enterApp() {
 }
 
 function showTab(name) {
-  for (const tab of ['dashboard', 'reports', 'mandals', 'admin']) {
+  closeDrawer();
+  for (const tab of ['dashboard', 'reports', 'mandals', 'alerts', 'admin']) {
     document.getElementById(`tab-${tab}`).classList.toggle('hidden', tab !== name);
   }
-  document.querySelectorAll('.nav button[data-tab]').forEach(b => {
+  document.querySelectorAll('.sidebar-nav .nav-item').forEach(b => {
     const active = b.dataset.tab === name;
     b.classList.toggle('active', active);
-    b.setAttribute('aria-current', active ? 'page' : 'false');
+    if (b.dataset.tab) b.setAttribute('aria-current', active ? 'page' : 'false');
   });
   if (name === 'admin' && state.user?.role === 'admin') {
     loadUsers();
@@ -1299,6 +1782,11 @@ function jumpFilter(f, mandal = '') {
   state.filter = f;
   state.mandalFilter = mandal;
   showTab('reports');
+  if (f === 'Pending' && !mandal) {
+    document.querySelectorAll('.sidebar-nav .nav-item').forEach(b => {
+      b.classList.toggle('active', b.dataset.jump === 'Pending');
+    });
+  }
   renderMandalFilterBar();
   renderChips();
   renderReports();
@@ -1325,8 +1813,14 @@ async function loadAll() {
     ]);
     state.villages = v.villages || [];
     state.reports = r.reports || [];
-    renderDashboard(d.stats || {});
-    renderMandals(d.mandal_summary || []);
+    state.stats = d.stats || {};
+    state.mandals = d.mandal_summary || [];
+    renderDashboard(state.stats);
+    renderDistrictMap();
+    renderAlerts();
+    renderFodderChart();
+    renderDonut();
+    renderMandals(state.mandals);
     renderMandalFilterBar();
     renderChips();
     renderReports();
@@ -1349,13 +1843,77 @@ function getPendingVillages() {
     .map(v => ({ ...v, draft: draftByVillage.get(v.id) || null }));
 }
 
+function collectAlerts() {
+  const items = [];
+  for (const r of state.reports) {
+    if (r.status === 'Draft') continue;
+    const dryDef = Number(r.dry_deficit || 0);
+    const grnDef = Number(r.green_deficit || 0);
+    if (r.is_critical) {
+      items.push({
+        report: r,
+        rank: 1,
+        badge: 'CRITICAL',
+        cls: 'sev-crit',
+        detail: [dryDef > 0 ? `Dry -${dryDef.toFixed(1)} MT` : '', grnDef > 0 ? `Green -${grnDef.toFixed(1)} MT` : '', r.water_shortage ? 'Water shortage' : ''].filter(Boolean).join(' · ') || 'Below 50% requirement',
+      });
+    } else if (r.data_check === 'REVIEW') {
+      items.push({
+        report: r,
+        rank: 2,
+        badge: 'REVIEW',
+        cls: 'sev-rev',
+        detail: (r.review_issues || []).join('; ') || 'Data check flagged',
+      });
+    } else if (r.status === 'Needs Revision') {
+      items.push({
+        report: r,
+        rank: 3,
+        badge: 'REVISION',
+        cls: 'sev-high',
+        detail: r.review_note || 'Returned for correction',
+      });
+    } else if (r.has_deficit) {
+      items.push({
+        report: r,
+        rank: 4,
+        badge: 'DEFICIT',
+        cls: 'sev-high',
+        detail: [dryDef > 0 ? `Dry -${dryDef.toFixed(1)} MT` : '', grnDef > 0 ? `Green -${grnDef.toFixed(1)} MT` : ''].filter(Boolean).join(' · '),
+      });
+    } else if (r.water_shortage) {
+      items.push({
+        report: r,
+        rank: 5,
+        badge: 'WATER',
+        cls: 'sev-water',
+        detail: `Drinking water shortage (${r.troughs_empty || 0} empty troughs)`,
+      });
+    }
+  }
+  return items.sort((a, b) => a.rank - b.rank || a.report.mandal.localeCompare(b.report.mandal));
+}
+
 function renderDashboard(st) {
-  document.getElementById('coverageLine').textContent =
-    `${st.submitted_reports || 0}/${st.assigned_villages || 0} villages reported · ${st.distinct_rsks || 0} RSKs · ${st.verified_reports || 0} verified`;
-  document.getElementById('stAdequate').textContent = st.adequate_villages || 0;
-  document.getElementById('stDeficit').textContent = st.deficit_villages || 0;
-  document.getElementById('stCritical').textContent = st.critical_villages || 0;
-  document.getElementById('dashPendingCount').textContent = st.pending_villages ?? getPendingVillages().length;
+  const assigned = Number(st.assigned_villages || 0);
+  const submitted = Number(st.submitted_reports || 0);
+  const verified = Number(st.verified_reports || 0);
+  const adequate = Number(st.adequate_villages || 0);
+  const deficit = Number(st.deficit_villages || 0);
+  const critical = Number(st.critical_villages || 0);
+  const reviewFlags = Number(st.review_flags || 0);
+  const pending = st.pending_villages ?? getPendingVillages().length;
+  const pct = n => assigned > 0 ? `${Math.round((n / assigned) * 100)}%` : '0%';
+
+  document.getElementById('coverageLine').textContent = `(${submitted}/${assigned} villages · ${st.distinct_rsks || 0} RSKs)`;
+  document.getElementById('tileVerified').textContent = verified;
+  document.getElementById('tileVerifiedPct').textContent = pct(verified);
+  document.getElementById('stAdequate').textContent = adequate;
+  document.getElementById('tileAdequatePct').textContent = pct(adequate);
+  document.getElementById('stDeficit').textContent = deficit;
+  document.getElementById('tileDeficitPct').textContent = pct(deficit);
+  document.getElementById('stPending').textContent = pending;
+  document.getElementById('tilePendingPct').textContent = pct(pending);
 
   const dryA = Number(st.dry_available_mt || 0);
   const dryR = Number(st.dry_required_mt || 0);
@@ -1363,31 +1921,304 @@ function renderDashboard(st) {
   const grnA = Number(st.green_available_mt || 0);
   const grnR = Number(st.green_required_mt || 0);
   const grnD = Number(st.green_deficit_mt || 0);
-  const dm = Math.max(1, dryA, dryR);
-  const gm = Math.max(1, grnA, grnR);
+  const dryMet = dryR > 0 ? Math.min(100, Math.round((dryA / dryR) * 100)) : 100;
+  const grnMet = grnR > 0 ? Math.min(100, Math.round((grnA / grnR) * 100)) : 100;
 
-  document.getElementById('dryAvail').textContent = `${dryA.toFixed(1)} MT`;
-  document.getElementById('dryReq').textContent = `${dryR.toFixed(1)} MT`;
-  document.getElementById('dryDef').textContent = `${dryD.toFixed(1)} MT`;
-  document.getElementById('dryAvailBar').style.width = `${Math.min(100, (dryA / dm) * 100)}%`;
-  document.getElementById('dryReqBar').style.width = `${Math.min(100, (dryR / dm) * 100)}%`;
-  document.getElementById('dryPct').textContent = `${dryR ? Math.round((dryA / dryR) * 100) : 100}% met`;
-
-  document.getElementById('greenAvail').textContent = `${grnA.toFixed(1)} MT`;
-  document.getElementById('greenReq').textContent = `${grnR.toFixed(1)} MT`;
-  document.getElementById('greenDef').textContent = `${grnD.toFixed(1)} MT`;
-  document.getElementById('greenAvailBar').style.width = `${Math.min(100, (grnA / gm) * 100)}%`;
-  document.getElementById('greenReqBar').style.width = `${Math.min(100, (grnR / gm) * 100)}%`;
-  document.getElementById('greenPct').textContent = `${grnR ? Math.round((grnA / grnR) * 100) : 100}% met`;
+  document.getElementById('dryDefVal').textContent = `${dryD.toFixed(0)} MT`;
+  document.getElementById('dryPct').textContent = `${dryMet}% met (${dryA.toFixed(0)}/${dryR.toFixed(0)})`;
+  document.getElementById('dryAvailBar').style.width = `${dryMet}%`;
+  document.getElementById('greenDefVal').textContent = `${grnD.toFixed(0)} MT`;
+  document.getElementById('greenPct').textContent = `${grnMet}% met (${grnA.toFixed(0)}/${grnR.toFixed(0)})`;
+  document.getElementById('greenAvailBar').style.width = `${grnMet}%`;
 
   document.getElementById('stExpected').textContent = `${Number(st.expected_production_mt || 0).toFixed(1)} MT`;
+  document.getElementById('stSeed').textContent = `${Number(st.seed_balance_kg || 0).toFixed(0)} kg`;
   document.getElementById('stLarge').textContent = (Number(st.cattle || 0) + Number(st.buffalo || 0)).toLocaleString();
   document.getElementById('stSmall').textContent = `Sheep & goats: ${(Number(st.sheep || 0) + Number(st.goats || 0)).toLocaleString()}`;
-  document.getElementById('stSeed').textContent = `${Number(st.seed_balance_kg || 0).toFixed(1)} kg`;
   document.getElementById('stEmpty').textContent = st.trough_empty || 0;
   document.getElementById('stRepair').textContent = `Need repair: ${st.trough_repair || 0}`;
+  document.getElementById('stCritical').textContent = critical;
+  document.getElementById('stReviewInline').textContent = `Review flags: ${reviewFlags}`;
+
+  // Sidebar & bell badges
+  document.getElementById('navBadgeReports').textContent = String(submitted);
+  document.getElementById('navBadgePending').textContent = String(pending);
+  const alertCount = state.reports.filter(r => r.status !== 'Draft' && (r.is_critical || r.data_check === 'REVIEW' || r.status === 'Needs Revision')).length;
+  document.getElementById('navBadgeAlerts').textContent = String(alertCount);
+  const bell = document.getElementById('bellCountBadge');
+  bell.textContent = String(alertCount);
+  bell.classList.toggle('hidden', alertCount === 0);
 }
 
+/* ==================== INTERACTIVE SVG DISTRICT MAP ==================== */
+function renderDistrictMap() {
+  const svg = document.getElementById('districtMapSvg');
+  if (!svg) return;
+  const filterMode = document.getElementById('mapFilterSelect').value;
+
+  const mandalStats = new Map();
+  for (const m of state.mandals) {
+    const reports = state.reports.filter(r => r.mandal === m.mandal && r.status !== 'Draft');
+    const hasCritical = reports.some(r => r.is_critical);
+    let status = 'nodata';
+    if (reports.length > 0) {
+      status = hasCritical ? 'critical' : (m.deficit_villages > 0 ? 'deficit' : 'adequate');
+    }
+    mandalStats.set(m.mandal, { ...m, status, hasCritical });
+  }
+
+  const colorFor = s => s === 'critical' ? '#B42318' : (s === 'deficit' ? '#D97706' : (s === 'adequate' ? '#146C38' : '#64748B'));
+
+  const links = [
+    ['Madakasira', 'Hindupur'],
+    ['Madakasira', 'Penukonda'],
+    ['Hindupur', 'Penukonda'],
+    ['Penukonda', 'Dharmavaram'],
+    ['Penukonda', 'Puttaparthi'],
+    ['Dharmavaram', 'Puttaparthi'],
+    ['Puttaparthi', 'Kadiri'],
+    ['Dharmavaram', 'Kadiri'],
+  ];
+
+  const linksSvg = links.map(([a, b]) => {
+    const pa = MANDAL_COORDS[a], pb = MANDAL_COORDS[b];
+    if (!pa || !pb) return '';
+    return `<line x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}" stroke="#2563EB" stroke-opacity="0.35" stroke-width="2.2" stroke-dasharray="5 4"/>`;
+  }).join('');
+
+  const pinsSvg = Object.entries(MANDAL_COORDS).map(([name, pos]) => {
+    const info = mandalStats.get(name) || { mandal: name, status: 'nodata', reported_villages: 0, assigned_villages: 0, dry_deficit_mt: 0, green_deficit_mt: 0, deficit_villages: 0, review_flags: 0 };
+    if (filterMode === 'issues' && !['critical', 'deficit'].includes(info.status)) return '';
+    if (filterMode === 'ok' && info.status !== 'adequate') return '';
+    const fill = colorFor(info.status);
+    const halo = info.status === 'critical' ? `<circle cx="${pos.x}" cy="${pos.y}" r="20" fill="${fill}" fill-opacity="0.2"/>` : '';
+    return `<g class="map-pin" tabindex="0" role="button" data-map-mandal="${esc(name)}"
+      aria-label="${esc(name)} mandal: ${esc(info.status)}, ${esc(info.reported_villages)}/${esc(info.assigned_villages)} reported, dry deficit ${Number(info.dry_deficit_mt || 0).toFixed(0)} MT">
+      ${halo}
+      <circle cx="${pos.x}" cy="${pos.y}" r="13" fill="#fff" stroke="${fill}" stroke-width="3.5"/>
+      <circle cx="${pos.x}" cy="${pos.y}" r="5.5" fill="${fill}"/>
+      <text x="${pos.x}" y="${pos.y + 27}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B2D5C">${esc(pos.label)}</text>
+    </g>`;
+  }).join('');
+
+  svg.innerHTML = `
+    <defs>
+      <pattern id="gridPat" width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#CBD5E1" stroke-opacity="0.35" stroke-width="0.8"/>
+      </pattern>
+    </defs>
+    <rect width="680" height="320" fill="url(#gridPat)"/>
+    <!-- Neighbor district labels -->
+    <text x="165" y="42" font-size="11" font-weight="700" fill="#64748B">Anantapur</text>
+    <text x="340" y="28" font-size="11" font-weight="700" fill="#64748B">Kurnool</text>
+    <text x="530" y="54" font-size="11" font-weight="700" fill="#64748B">Nandyal</text>
+    <text x="590" y="155" font-size="11" font-weight="700" fill="#64748B">Kadapa</text>
+    <text x="485" y="294" font-size="11" font-weight="700" fill="#64748B">Chittoor</text>
+    <text x="54" y="158" font-size="11" font-weight="700" fill="#64748B">Karnataka</text>
+    <!-- Stylized Sri Sathya Sai District silhouette -->
+    <path d="M180,108 L268,54 L362,62 L442,96 L548,142 L568,204 L516,252 L428,236 L342,272 L248,284 L168,264 L106,232 L114,174 Z"
+      fill="#DDEFE0" stroke="#7BA688" stroke-width="2" stroke-linejoin="round"/>
+    <text x="336" y="206" text-anchor="middle" font-size="12" font-weight="800" fill="#2A5B40" letter-spacing="1.2" opacity="0.62">SRI SATHYA SAI</text>
+    <text x="336" y="220" text-anchor="middle" font-size="10" font-weight="700" fill="#2A5B40" letter-spacing="1.5" opacity="0.55">DISTRICT</text>
+    ${linksSvg}
+    ${pinsSvg}
+  `;
+
+  // Show any extra imported mandals outside the 6 pilot hubs as interactive chips
+  const extras = state.mandals.filter(m => !MANDAL_COORDS[m.mandal]);
+  const extraWrap = document.getElementById('extraMandalsWrap');
+  if (extras.length) {
+    extraWrap.classList.remove('hidden');
+    extraWrap.innerHTML = `<span class="muted-note" style="align-self:center">Additional mandals:</span>` + extras.map(m => {
+      const info = mandalStats.get(m.mandal);
+      const pillCls = info?.status === 'critical' ? 'pill-crit' : (info?.status === 'deficit' ? 'pill-warn' : (info?.status === 'adequate' ? 'pill-ok' : 'pill-draft'));
+      return `<button type="button" class="chip" data-extra-mandal="${esc(m.mandal)}">${esc(m.mandal)} <span class="pill ${pillCls}">${Number(m.dry_deficit_mt || 0).toFixed(0)} MT</span></button>`;
+    }).join('');
+  } else {
+    extraWrap.classList.add('hidden');
+    extraWrap.innerHTML = '';
+  }
+}
+
+function showMapTooltip(mandalName) {
+  const tip = document.getElementById('mapTooltip');
+  const m = state.mandals.find(x => x.mandal === mandalName);
+  if (!m) {
+    tip.innerHTML = `<b>${esc(mandalName)}</b><br/>No active villages assigned yet.`;
+  } else {
+    tip.innerHTML = `<b>${esc(m.mandal)}</b><br/>Reported: ${esc(m.reported_villages)}/${esc(m.assigned_villages)} (${esc(m.distinct_rsks)} RSKs)<br/>Dry def: ${Number(m.dry_deficit_mt || 0).toFixed(1)} MT · Green def: ${Number(m.green_deficit_mt || 0).toFixed(1)} MT<br/>Click to filter reports →`;
+  }
+  tip.classList.remove('hidden');
+}
+
+/* ==================== ALERTS FEED & FULL ALERTS TAB ==================== */
+function renderAlerts() {
+  const alerts = collectAlerts();
+  const feed = document.getElementById('alertsFeed');
+  feed.innerHTML = alerts.slice(0, 6).map(a => {
+    const r = a.report;
+    return `<button type="button" class="alert-row" data-alert-id="${r.id}">
+      <span class="sev-badge ${a.cls}">${esc(a.badge)}</span>
+      <div class="alert-main">
+        <b>${esc(r.village)} (${esc(r.mandal)})</b>
+        <span>${esc(a.detail)}</span>
+      </div>
+      <div class="alert-meta">${esc(r.period)}<br/>${esc(r.rsk_code)}</div>
+    </button>`;
+  }).join('') || '<div class="muted-note" style="padding:28px 8px;text-align:center">No active critical or review alerts for this month.</div>';
+
+  const canV = state.user && ['admin', 'mandal'].includes(state.user.role);
+  const tBody = document.getElementById('alertsTableBody');
+  if (tBody) {
+    tBody.innerHTML = alerts.map(a => {
+      const r = a.report;
+      return `<tr>
+        <td><span class="sev-badge ${a.cls}" style="display:inline-block">${esc(a.badge)}</span></td>
+        <td><b>${esc(r.mandal)}</b><div class="muted-note">${esc(r.rsk_code)}</div></td>
+        <td><b>${esc(r.village)}</b><div class="muted-note">${esc(r.gp)}</div></td>
+        <td>${esc(a.detail)}</td>
+        <td><span class="pill pill-draft">${esc(r.status)}</span></td>
+        <td>
+          <div class="row-actions">
+            <button type="button" class="btn btn-outline btn-xs" data-act="edit" data-id="${r.id}">${esc(t('btn_view_edit'))}</button>
+            ${canV && r.status !== 'Verified' ? `<button type="button" class="btn btn-ok btn-xs" data-act="verify" data-id="${r.id}">${esc(t('btn_verify'))}</button>` : ''}
+          </div>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No active alerts for this month.</td></tr>';
+  }
+}
+
+/* ==================== INTERACTIVE SVG FODDER CHART ==================== */
+function renderFodderChart() {
+  const svg = document.getElementById('fodderChartSvg');
+  const legend = document.getElementById('fodderChartLegend');
+  if (!svg || !legend) return;
+
+  const mode = state.chartMode;
+  const mandals = state.mandals.slice(0, 10);
+  if (!mandals.length) {
+    svg.innerHTML = '<text x="320" y="115" text-anchor="middle" font-size="13" fill="#64748B">No mandal data loaded yet.</text>';
+    legend.innerHTML = '';
+    return;
+  }
+
+  const series = mandals.map(m => {
+    const mr = state.reports.filter(r => r.mandal === m.mandal && r.status !== 'Draft');
+    const sum = k => mr.reduce((a, r) => a + Number(r[k] || 0), 0);
+    if (mode === 'dry') return { label: m.mandal, a: sum('dry_available'), b: sum('dry_required') };
+    if (mode === 'green') return { label: m.mandal, a: sum('green_available'), b: sum('green_required') };
+    return { label: m.mandal, a: Number(m.expected_production_mt || 0), b: 0 };
+  });
+
+  const maxVal = Math.max(10, ...series.flatMap(s => [s.a, s.b])) * 1.15;
+  const padL = 48, padR = 16, padT = 18, padB = 42;
+  const W = 640, H = 225, plotW = W - padL - padR, plotH = H - padT - padB;
+  const y = v => padT + plotH - (v / maxVal) * plotH;
+
+  let gridSvg = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxVal / 4) * i;
+    const py = y(v);
+    gridSvg += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#E2E8F0" stroke-width="1"/>
+      <text x="${padL - 7}" y="${py + 4}" text-anchor="end" font-size="10" font-weight="600" fill="#64748B">${Math.round(v)}</text>`;
+  }
+
+  const groupW = plotW / series.length;
+  const colorA = mode === 'dry' ? '#B45309' : (mode === 'green' ? '#146C38' : '#154B91');
+  const barsSvg = series.map((s, idx) => {
+    const cx = padL + idx * groupW + groupW / 2;
+    const shortName = s.label.length > 10 ? s.label.slice(0, 9) + '…' : s.label;
+    if (mode === 'expected') {
+      const bw = Math.min(34, groupW * 0.52);
+      const ha = Math.max(2, plotH - (y(s.a) - padT));
+      return `<g><rect x="${cx - bw / 2}" y="${y(s.a)}" width="${bw}" height="${ha}" rx="4" fill="${colorA}"><title>${esc(s.label)}: ${s.a.toFixed(1)} MT expected (excluded from stock)</title></rect>
+        <text x="${cx}" y="${y(s.a) - 5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0B2D5C">${s.a.toFixed(0)}</text>
+        <text x="${cx}" y="${H - 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">${esc(shortName)}</text></g>`;
+    }
+    const bw = Math.min(20, groupW * 0.30);
+    const ha = Math.max(2, plotH - (y(s.a) - padT));
+    const hb = Math.max(2, plotH - (y(s.b) - padT));
+    return `<g>
+      <rect x="${cx - bw - 2}" y="${y(s.a)}" width="${bw}" height="${ha}" rx="3" fill="${colorA}"><title>${esc(s.label)} Available: ${s.a.toFixed(1)} MT</title></rect>
+      <rect x="${cx + 2}" y="${y(s.b)}" width="${bw}" height="${hb}" rx="3" fill="#0B2D5C"><title>${esc(s.label)} Required (30d): ${s.b.toFixed(1)} MT</title></rect>
+      <text x="${cx}" y="${H - 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">${esc(shortName)}</text>
+    </g>`;
+  }).join('');
+
+  svg.innerHTML = gridSvg + barsSvg;
+
+  if (mode === 'expected') {
+    legend.innerHTML = `<span><i class="chart-swatch" style="background:${colorA}"></i>Expected Future Production MT (excluded from current stock)</span>`;
+  } else {
+    legend.innerHTML = `
+      <span><i class="chart-swatch" style="background:${colorA}"></i>${mode === 'dry' ? 'Dry Available (MT)' : 'Green Available (MT)'}</span>
+      <span><i class="chart-swatch" style="background:#0B2D5C"></i>30-Day Required (MT)</span>
+    `;
+  }
+}
+
+/* ==================== INTERACTIVE SVG DONUT CHART ==================== */
+function renderDonut() {
+  const svg = document.getElementById('donutSvg');
+  const legend = document.getElementById('donutLegend');
+  const totalEl = document.getElementById('donutTotal');
+  const lblEl = document.getElementById('donutLabel');
+  if (!svg || !legend) return;
+
+  let slices = [];
+  if (state.donutMode === 'troughs') {
+    const filled = Number(state.stats.trough_water || 0);
+    const empty = Number(state.stats.trough_empty || 0);
+    const repair = Number(state.stats.trough_repair || 0);
+    slices = [
+      { label: 'With Water', value: filled, color: '#146C38' },
+      { label: 'Empty', value: empty, color: '#B54B06' },
+      { label: 'Need Repair', value: repair, color: '#154B91' },
+    ];
+    lblEl.textContent = 'Trough States';
+  } else {
+    const counted = state.reports.filter(r => r.status !== 'Draft');
+    const crit = counted.filter(r => r.is_critical).length;
+    const defOnly = counted.filter(r => r.has_deficit && !r.is_critical).length;
+    const rev = counted.filter(r => r.data_check === 'REVIEW').length;
+    const water = counted.filter(r => r.water_shortage).length;
+    slices = [
+      { label: 'Critical <50%', value: crit, color: '#B42318' },
+      { label: 'Deficit', value: defOnly, color: '#B54B06' },
+      { label: 'Review Flag', value: rev, color: '#5B21B6' },
+      { label: 'Water Shortage', value: water, color: '#154B91' },
+    ];
+    lblEl.textContent = 'Total Flags';
+  }
+
+  const total = slices.reduce((a, s) => a + s.value, 0);
+  totalEl.textContent = String(total);
+
+  const cx = 90, cy = 90, r = 64, circ = 2 * Math.PI * r;
+  let offset = 0;
+  const rings = total === 0
+    ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="24"/>`
+    : slices.filter(s => s.value > 0).map(s => {
+        const dash = (s.value / total) * circ;
+        const html = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="24"
+          stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"
+          transform="rotate(-90 ${cx} ${cy})"><title>${esc(s.label)}: ${s.value}</title></circle>`;
+        offset += dash;
+        return html;
+      }).join('');
+  svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#F1F5F9" stroke-width="24"/>${rings}`;
+
+  legend.innerHTML = slices.map(s => {
+    const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
+    return `<div class="dl-item">
+      <span class="dl-dot" style="background:${s.color}"></span>
+      <div><b>${esc(s.label)}</b><span>${s.value} (${pct}%)</span></div>
+    </div>`;
+  }).join('');
+}
+
+/* ==================== REPORTS & MANDALS ==================== */
 function matchesReportFilter(r, f) {
   switch (f) {
     case 'Alerts': return r.status !== 'Draft' && (r.is_critical || r.data_check === 'REVIEW' || r.status === 'Needs Revision');
@@ -1451,7 +2282,7 @@ function renderReports() {
         <td>${statusBadge}</td>
         <td>${actionBtn}</td>
       </tr>`;
-    }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">No pending villages for this filter.</td></tr>`;
+    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">No pending villages for this filter.</td></tr>';
     return;
   }
 
@@ -1719,7 +2550,6 @@ async function addSingleVillage(e) {
   } catch (err) { toast(err.message); }
 }
 
-/* Proper RFC-4180 CSV Parser (supports quoted commas, escaped quotes, CRLF/LF, multiline cells, UTF-8 BOM) */
 function parseCsvRfc4180(rawText) {
   const text = String(rawText || '').replace(/^\uFEFF/, '');
   const rows = [];
@@ -1731,31 +2561,22 @@ function parseCsvRfc4180(rawText) {
     const ch = text[i];
     if (inQuotes) {
       if (ch === '"') {
-        if (text[i + 1] === '"') {
-          field += '"';
-          i++;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        field += ch;
-      }
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else inQuotes = false;
+      } else field += ch;
     } else if (ch === '"') {
       inQuotes = true;
     } else if (ch === ',') {
-      row.push(field.trim());
-      field = '';
+      row.push(field.trim()); field = '';
     } else if (ch === '\r') {
       if (text[i + 1] === '\n') i++;
       row.push(field.trim());
       if (row.some(cell => cell.length > 0)) rows.push(row);
-      row = [];
-      field = '';
+      row = []; field = '';
     } else if (ch === '\n') {
       row.push(field.trim());
       if (row.some(cell => cell.length > 0)) rows.push(row);
-      row = [];
-      field = '';
+      row = []; field = '';
     } else {
       field += ch;
     }
@@ -1802,14 +2623,10 @@ async function loadUsers() {
     note.classList.add('hidden');
     renderUsers();
   } catch (e) {
-    if (e.status === 404 || e.status === 501) {
-      note.textContent = 'User Management API (/api/users) is not deployed yet on the current Worker revision.';
-      note.classList.remove('hidden');
-      document.getElementById('usersBody').innerHTML = '';
-    } else {
-      note.textContent = e.message;
-      note.classList.remove('hidden');
-    }
+    note.textContent = e.status === 404 || e.status === 501
+      ? 'User Management API (/api/users) is not deployed yet on the current Worker revision.'
+      : e.message;
+    note.classList.remove('hidden');
   }
 }
 
@@ -1820,17 +2637,10 @@ function renderUsers() {
     const isActive = u.active === true || Number(u.active) === 1;
     const isUnscoped = u.role === 'field' && !u.rsk_code;
     const rolePill = u.role === 'admin' ? 'pill-rev' : (u.role === 'mandal' ? 'pill-info' : 'pill-draft');
-    const scopeTxt = u.role === 'admin'
-      ? 'All Mandals'
-      : (u.role === 'mandal' ? (u.mandal || 'Unassigned') : (u.rsk_code || 'Unassigned'));
-    const authBadge = u.auth_type === 'google'
-      ? '<span class="pill pill-info">Google</span>'
-      : (u.auth_type === 'both' ? '<span class="pill pill-ok">Google + Local</span>' : '');
+    const scopeTxt = u.role === 'admin' ? 'All Mandals' : (u.role === 'mandal' ? (u.mandal || 'Unassigned') : (u.rsk_code || 'Unassigned'));
+    const authBadge = u.auth_type === 'google' ? '<span class="pill pill-info">Google</span>' : (u.auth_type === 'both' ? '<span class="pill pill-ok">Google + Local</span>' : '');
     return `<tr>
-      <td>
-        <b>${esc(u.display_name || u.username)}</b> ${authBadge}
-        <div class="muted-note">${esc(u.username)}${u.email ? ` · ${esc(u.email)}` : ''}</div>
-      </td>
+      <td><b>${esc(u.display_name || u.username)}</b> ${authBadge}<div class="muted-note">${esc(u.username)}${u.email ? ` · ${esc(u.email)}` : ''}</div></td>
       <td><span class="pill ${rolePill}">${esc(u.role)}</span></td>
       <td>${esc(scopeTxt)} ${isUnscoped ? '<span class="pill pill-warn">Needs scope</span>' : ''}</td>
       <td><span class="pill ${isActive ? 'pill-ok' : 'pill-crit'}">${isActive ? 'Active' : 'Inactive'}</span></td>
@@ -1855,9 +2665,7 @@ function openUserModal(u) {
   document.getElementById('euRole').focus();
 }
 
-function closeUserModal() {
-  document.getElementById('userModal').classList.add('hidden');
-}
+function closeUserModal() { document.getElementById('userModal').classList.add('hidden'); }
 
 async function createUser(e) {
   e.preventDefault();
@@ -1915,14 +2723,10 @@ async function loadAudit() {
     note.classList.add('hidden');
     renderAudit();
   } catch (e) {
-    if (e.status === 404 || e.status === 501) {
-      note.textContent = 'Audit Log API (/api/audit) is not deployed yet on the current Worker revision.';
-      note.classList.remove('hidden');
-      document.getElementById('auditBody').innerHTML = '';
-    } else {
-      note.textContent = e.message;
-      note.classList.remove('hidden');
-    }
+    note.textContent = e.status === 404 || e.status === 501
+      ? 'Audit Log API (/api/audit) is not deployed yet on the current Worker revision.'
+      : e.message;
+    note.classList.remove('hidden');
   }
 }
 
@@ -1941,19 +2745,16 @@ function renderAudit() {
   }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px">No audit entries yet.</td></tr>';
 }
 
-/* ==================== EVENT WIRING (No inline untrusted JS) ==================== */
+/* ==================== EVENT WIRING (Zero inline JS) ==================== */
 document.querySelectorAll('.lang-toggle button[data-lang]').forEach(btn => {
   btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
 });
-
-document.querySelectorAll('.nav button[data-tab]').forEach(btn => {
+document.querySelectorAll('.sidebar-nav .nav-item[data-tab]').forEach(btn => {
   btn.addEventListener('click', () => showTab(btn.dataset.tab));
 });
-
 document.querySelectorAll('[data-jump]').forEach(btn => {
   btn.addEventListener('click', () => jumpFilter(btn.dataset.jump));
 });
-
 document.querySelectorAll('[data-quick-u]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.getElementById('loginUser').value = btn.dataset.quickU;
@@ -1962,11 +2763,35 @@ document.querySelectorAll('[data-quick-u]').forEach(btn => {
   });
 });
 
+document.getElementById('menuToggleBtn').addEventListener('click', () => document.body.classList.toggle('drawer-open'));
+document.getElementById('sidebarBackdrop').addEventListener('click', closeDrawer);
+document.getElementById('bellAlertBtn').addEventListener('click', () => showTab('alerts'));
+document.getElementById('viewAllAlertsBtn').addEventListener('click', () => showTab('alerts'));
+document.getElementById('viewFullMandalsBtn').addEventListener('click', () => showTab('mandals'));
+document.getElementById('alertsRefreshBtn').addEventListener('click', loadAll);
+
+document.getElementById('globalSearch').addEventListener('input', e => {
+  const val = e.target.value;
+  document.getElementById('reportSearch').value = val;
+  if (val.trim().length > 0 && !document.getElementById('tab-reports').classList.contains('hidden')) {
+    renderReports();
+  }
+});
+document.getElementById('globalSearch').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    state.filter = 'All';
+    state.mandalFilter = '';
+    showTab('reports');
+    renderMandalFilterBar();
+    renderChips();
+    renderReports();
+  }
+});
+
 document.getElementById('loginForm').addEventListener('submit', e => {
   e.preventDefault();
   doLogin(document.getElementById('loginUser').value, document.getElementById('loginPass').value);
 });
-
 document.getElementById('logoutBtn').addEventListener('click', logout);
 document.getElementById('heroNewReportBtn').addEventListener('click', () => openReportModal());
 document.getElementById('repNewBtn').addEventListener('click', () => openReportModal());
@@ -1982,6 +2807,50 @@ document.getElementById('clearMandalFilterBtn').addEventListener('click', () => 
   renderReports();
 });
 
+document.getElementById('mapFilterSelect').addEventListener('change', renderDistrictMap);
+document.getElementById('districtMapSvg').addEventListener('click', e => {
+  const pin = e.target.closest('[data-map-mandal]');
+  if (pin) jumpFilter('All', pin.dataset.mapMandal);
+});
+document.getElementById('districtMapSvg').addEventListener('mouseover', e => {
+  const pin = e.target.closest('[data-map-mandal]');
+  if (pin) showMapTooltip(pin.dataset.mapMandal);
+});
+document.getElementById('districtMapSvg').addEventListener('mouseout', e => {
+  if (e.target.closest('[data-map-mandal]')) document.getElementById('mapTooltip').classList.add('hidden');
+});
+document.getElementById('districtMapSvg').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const pin = e.target.closest('[data-map-mandal]');
+  if (pin) { e.preventDefault(); jumpFilter('All', pin.dataset.mapMandal); }
+});
+document.getElementById('extraMandalsWrap').addEventListener('click', e => {
+  const btn = e.target.closest('[data-extra-mandal]');
+  if (btn) jumpFilter('All', btn.dataset.extraMandal);
+});
+
+document.getElementById('alertsFeed').addEventListener('click', e => {
+  const row = e.target.closest('[data-alert-id]');
+  if (!row) return;
+  const r = state.reports.find(x => x.id === Number(row.dataset.alertId));
+  if (r) openReportModal(r);
+});
+
+document.querySelectorAll('[data-chart]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.chartMode = btn.dataset.chart;
+    document.querySelectorAll('[data-chart]').forEach(b => b.classList.toggle('active', b === btn));
+    renderFodderChart();
+  });
+});
+document.querySelectorAll('[data-donut]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.donutMode = btn.dataset.donut;
+    document.querySelectorAll('[data-donut]').forEach(b => b.classList.toggle('active', b === btn));
+    renderDonut();
+  });
+});
+
 document.getElementById('filterChips').addEventListener('click', e => {
   const btn = e.target.closest('button[data-filter]');
   if (!btn) return;
@@ -1990,14 +2859,11 @@ document.getElementById('filterChips').addEventListener('click', e => {
   renderReports();
 });
 
-document.getElementById('reportsBody').addEventListener('click', e => {
+function handleReportActionClick(e) {
   const btn = e.target.closest('button[data-act]');
   if (!btn) return;
   const act = btn.dataset.act;
-  if (act === 'start') {
-    openReportModal(null, Number(btn.dataset.vid));
-    return;
-  }
+  if (act === 'start') { openReportModal(null, Number(btn.dataset.vid)); return; }
   const id = Number(btn.dataset.id);
   if (act === 'edit') {
     const r = state.reports.find(x => x.id === id);
@@ -2005,7 +2871,9 @@ document.getElementById('reportsBody').addEventListener('click', e => {
   } else if (act === 'verify') verifyRep(id);
   else if (act === 'return') returnRep(id);
   else if (act === 'delete') deleteRep(id);
-});
+}
+document.getElementById('reportsBody').addEventListener('click', handleReportActionClick);
+document.getElementById('alertsTableBody').addEventListener('click', handleReportActionClick);
 
 document.getElementById('mandalsBody').addEventListener('click', e => {
   const row = e.target.closest('tr[data-mandal]');
@@ -2014,10 +2882,7 @@ document.getElementById('mandalsBody').addEventListener('click', e => {
 document.getElementById('mandalsBody').addEventListener('keydown', e => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   const row = e.target.closest('tr[data-mandal]');
-  if (row) {
-    e.preventDefault();
-    jumpFilter('All', row.dataset.mandal);
-  }
+  if (row) { e.preventDefault(); jumpFilter('All', row.dataset.mandal); }
 });
 
 document.getElementById('reportForm').addEventListener('input', updateLiveCalculations);
@@ -2031,21 +2896,13 @@ document.getElementById('publishReleaseBtn').addEventListener('click', publishRe
 document.getElementById('singleVillageForm').addEventListener('submit', addSingleVillage);
 document.getElementById('importCsvBtn').addEventListener('click', importRskCsv);
 document.getElementById('copyOriginBtn').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(OFFICIAL_ORIGIN);
-    toast('Authorized origin copied');
-  } catch {
-    toast(OFFICIAL_ORIGIN);
-  }
+  try { await navigator.clipboard.writeText(OFFICIAL_ORIGIN); toast('Authorized origin copied'); }
+  catch { toast(OFFICIAL_ORIGIN); }
 });
 
 document.getElementById('refreshUsersBtn').addEventListener('click', loadUsers);
-document.getElementById('toggleCreateUserBtn').addEventListener('click', () => {
-  document.getElementById('createUserForm').classList.toggle('hidden');
-});
-document.getElementById('cancelCreateUserBtn').addEventListener('click', () => {
-  document.getElementById('createUserForm').classList.add('hidden');
-});
+document.getElementById('toggleCreateUserBtn').addEventListener('click', () => document.getElementById('createUserForm').classList.toggle('hidden'));
+document.getElementById('cancelCreateUserBtn').addEventListener('click', () => document.getElementById('createUserForm').classList.add('hidden'));
 document.getElementById('createUserForm').addEventListener('submit', createUser);
 document.getElementById('usersBody').addEventListener('click', e => {
   const btn = e.target.closest('button[data-uact]');
@@ -2066,6 +2923,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (!document.getElementById('userModal').classList.contains('hidden')) closeUserModal();
     else if (!document.getElementById('reportModal').classList.contains('hidden')) closeReportModal();
+    else if (document.body.classList.contains('drawer-open')) closeDrawer();
   }
 });
 
@@ -2073,18 +2931,16 @@ document.addEventListener('keydown', e => {
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   state.deferredInstallPrompt = e;
-  document.getElementById('installBtnLogin').classList.remove('hidden');
-  document.getElementById('installBtnTop').classList.remove('hidden');
+  for (const id of ['installBtnLogin', 'installBtnSide']) document.getElementById(id).classList.remove('hidden');
 });
 
-for (const id of ['installBtnLogin', 'installBtnTop']) {
+for (const id of ['installBtnLogin', 'installBtnSide']) {
   document.getElementById(id).addEventListener('click', async () => {
     if (!state.deferredInstallPrompt) return;
     state.deferredInstallPrompt.prompt();
     await state.deferredInstallPrompt.userChoice.catch(() => {});
     state.deferredInstallPrompt = null;
-    document.getElementById('installBtnLogin').classList.add('hidden');
-    document.getElementById('installBtnTop').classList.add('hidden');
+    for (const bid of ['installBtnLogin', 'installBtnSide']) document.getElementById(bid).classList.add('hidden');
   });
 }
 
